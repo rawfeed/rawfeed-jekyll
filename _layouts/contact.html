@@ -3,13 +3,20 @@ layout: default
 ---
 
 {%- include assigned -%}
+{%- include contact/captcha -%}
 
-{%- if head.google.recaptcha.pubkey and head.google.apps_script.url -%}
+{%- if captcha_enabled -%}
 
-  <script
-    src="https://www.google.com/recaptcha/api.js"
-    async
-    defer></script>
+  {%- case captcha_type -%}
+    {%- when 'score' -%}
+      <script src="https://www.google.com/recaptcha/enterprise.js?render={{ captcha_site_key | url_encode }}" async defer></script>
+    {%- when 'checkbox' -%}
+      <script src="https://www.google.com/recaptcha/enterprise.js" async defer></script>
+    {%- when 'legacy' -%}
+      <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    {%- when 'widget' -%}
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {%- endcase %}
 
   <div id="contact" class="contact{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
 
@@ -71,12 +78,26 @@ layout: default
           style="min-height: 150px"
           required></textarea>
         <small style="display: block; font-size: 8pt; opacity: .6">{{ contact.message.characters.warning.content }}</small>
-        <!-- TODO: version: 0.3.0 Make reCaptcha change themes instantly -->
-        <div
-          id="g-recaptcha"
-          class="g-recaptcha mt-2"
-          data-sitekey="{{ head.google.recaptcha.pubkey }}"
-          style="display: inline-block; margin: 5px 0;"></div>
+        {%- case captcha_type -%}
+          {%- when 'checkbox' or 'legacy' %}
+            <!-- TODO: Make reCAPTCHA change themes instantly -->
+            <div
+              id="g-recaptcha"
+              class="g-recaptcha contact-form__captcha"
+              data-sitekey="{{ captcha_site_key }}"
+              {% if captcha_type == 'checkbox' %}data-action="{{ captcha_action }}"{% endif %}></div>
+          {%- when 'widget' %}
+            <div
+              id="cf-turnstile"
+              class="cf-turnstile contact-form__captcha"
+              data-sitekey="{{ captcha_site_key }}"
+              data-action="{{ captcha_action }}"
+              data-theme="{{ captcha_theme }}"></div>
+          {%- when 'score' %}
+            <small class="contact-form__captcha-notice">
+              {{ contact.captcha.notice | default: 'This form is protected by Google Cloud Fraud Defense (reCAPTCHA).' }}
+            </small>
+        {%- endcase %}
         <div class="d-flex justify-content-end mb-5">
           <button
             id="submitButton"
@@ -94,208 +115,6 @@ layout: default
 
 {%- else -%}
 
-  <div class="contact-disabled{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
-    <h1 style="background-color: yellow;color: black;padding: 10px">Warning: Email form disabled</h1>
-    <p>To use the email submission form, you need to:</p>
-    <p>1 - Copy the script below and implement it in
-      <a href="https://script.google.com" target="_blank">Google Apps Script</a>:</p>
-    <blockquote>
-      <p>Note1: Don't forget to change the constants: TO_ADDRESS, SITE, LOGO_URL, MINIMUM_MESSAGE.</p>
-      <p>Note2: Without editing the script in Google Apps Script, you will need to redeploy it.</p>
-    </blockquote>
+  {%- include contact/setup-guide -%}
 
-    {% highlight javascript linenos %}
-      /** 
-  * GOOGLE APPS SCRIPT - HYBRID VERSION (RECAPTCHA & TURNSTYLE)
-  * by William C. Canin
-  */
-
-  const TO_ADDRESS = "example@mail.com";
-  const SITE = "https://example.com";
-  const LOGO_URL = "https://example.com/assets/images/logo.png";
-  const MINIMUM_MESSAGE = 50;
-
-  // Accessing script properties
-  const props = PropertiesService.getScriptProperties();
-
-  /**
-  * HTML sanitization and Header Injection prevention
-  */
-  function sanitize(str, isHeader = false) {
-    if (!str) return "";
-    let clean = str.trim();
-    if (isHeader) clean = clean.replace(/[\r\n]/g, "");
-    return clean.replace(/[&<>"']/g, function(m) { 
-      return { '&': '&amp;', '<':'&lt;','>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]; 
-    });
-  }
-
-  /**
-  * Cloudflare Turnstile Validation
-  */
-  function validateTurnstile(token) {
-    if (!token) throw new Error("[Script]: Turnstile token missing.");
-    const secret = props.getProperty("TURNSTILE_SECRET_KEY");
-
-    const response = UrlFetchApp.fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "post",
-      payload: { secret: secret, response: token }
-    });
-
-    const result = JSON.parse(response.getContentText());
-    if (!result.success) throw new Error("[Script]: Turnstile validation failed.");
-    return true;
-  }
-
-  /**
-  * Google reCAPTCHA Validation
-  */
-  function validateRecaptcha(token) {
-    if (!token) throw new Error("[Script]: reCAPTCHA token missing.");
-    const secret = props.getProperty("RECAPTCHA_SECRET_KEY");
-
-    const response = UrlFetchApp.fetch("https://www.google.com/recaptcha/api/siteverify", {
-      method: "post",
-      payload: { secret: secret, response: token }
-    });
-
-    const result = JSON.parse(response.getContentText());
-    if (!result.success) throw new Error("[Script]: reCAPTCHA failed.");
-    return true;
-  }
-
-  /**
-  * Main Function
-  */
-  function doPost(e) {
-    try {
-      const contents = e.postData ? e.postData.contents : null;
-      if (!contents) throw new Error("No data received");
-
-      const data = JSON.parse(contents);
-
-      // Identifies the token coming from the front-end (accepts both names)
-      const token = data['g-recaptcha-response'] || data['turnstileToken'] || data['cf-turnstile-response'];
-
-      let antiRobot = "Unknown";
-
-      // Hybrid Logic: Validates according to the key present in the Script.
-      if (props.getProperty('RECAPTCHA_SECRET_KEY')) {
-        antiRobot = "Google reCAPTCHA";
-        validateRecaptcha(token);
-      } else if (props.getProperty('TURNSTILE_SECRET_KEY')) {
-        validateTurnstile(token);
-        antiRobot = "Cloudflare Turnstile";
-      } else {
-        throw new Error("No Captcha Secret Key configured in Script Properties.");
-      }
-
-      const name = sanitize(data.name, true);
-      const email = sanitize(data.email, true);
-      const message = data.message || "";
-      const pageUrl = data.page_url ? sanitize(data.page_url, true) : SITE;
-      const locationInfo = data.location_info || "Unknown";
-
-      if (!name || !email || !message) throw new Error("[Script]: Missing form data.");
-      if (message.length < MINIMUM_MESSAGE) throw new Error("[Script]: Message too short.");
-
-      // Anti-Spam Rate Limit
-      const lastSent = props.getProperty(`last_sent_${email}`);
-      const now = Date.now();
-      if (lastSent && (now - lastSent < 60000)) throw new Error("[Script]: Please wait 1 minute.");
-      props.setProperty(`last_sent_${email}`, now.toString());
-
-      // --- MESSAGE PROCESSING ---
-      let escapedContent = sanitize(message);
-      let codeBlocks = [];
-      let placeholder = "___CODE_BLOCK_";
-
-      let cleanMessage = escapedContent.replace(/```([\s\S]+?)```/g, function(match, code) {
-        const id = codeBlocks.length;
-
-        const codeHtml = `<pre style="background: #f6f8fa; color: #24292e; padding: 15px; border-radius: 6px; overflow-x: auto; font-family: 'Fira Code','Consolas',SFMono-Regular, SF Mono, Menlo, monospace; font-size: 15px; line-height: 1.85; border: 1px solid #d1d5da; border-bottom: 3px solid #a1a2a7; border-right: 1px solid #a1a2a7; border-top: 1px solid #a1a2a7; border-left: 1px solid #a1a2a7;">${code.trim()}</pre>
-`; 
-
-        codeBlocks.push(codeHtml);
-        return placeholder + id + "___";
-      });
-
-      cleanMessage = cleanMessage.replace(/\n/g, '<br>'); 
-      codeBlocks.forEach((block, index) => {
-        cleanMessage = cleanMessage.replace(placeholder + index + "___", block);
-      });
-
-      const subject = `Message from: ${name} (${SITE})`;
-      const htmlBody = `
-          <div style="font-family: sans-serif; color: #333; max-width: 820px; border: 1px solid #eee; padding: 20px;">
-            ${LOGO_URL ? `
-            <div style="text-align: center; margin-bottom: 20px;">
-              <img
-                src="${LOGO_URL}"
-                alt="Logo"
-                style="width: 150px; padding: 10px; border-radius: 50%; border: 1px solid #ddd;">
-            </div>
-            ` : ''}
-
-            <h2 style="color: #333; border-bottom: 2px solid #333; padding-bottom: 10px;"></h2>
-
-            <div style="margin-top: 20px;">
-              <p>
-                <b>Name:</b>
-                ${name}</p>
-              <p>
-                <b>From:</b>
-                <a href="mailto:${email}">${email}</a>
-              </p>
-              <p>
-                <b>Message:</b>
-              </p>
-              <div style="background: #fff; font-size: 15px; color: black; border: 1px solid transparent; padding: 15px; border-radius: 5px;">
-                ${cleanMessage}
-              </div>
-            </div>
-
-            <footer style="margin-top: 30px; font-size: 12px; color: #888; border-top: 1px solid #eee; padding-top: 10px;">
-              This is an automated email sent by your form ${pageUrl} using ${antiRobot}/Google Script.<br>
-              &copy; ${new Date().getFullYear()} ${SITE.replace('https://', '')} - ${new Date().toLocaleString('pt-BR')} -
-              <b>${locationInfo}</b>
-            </footer>
-          </div>`; 
-
-      MailApp.sendEmail({ to: TO_ADDRESS, subject: subject, htmlBody: htmlBody, replyTo: email });
-
-      return ContentService.createTextOutput(JSON.stringify({ 'result': 'success' })).setMimeType(ContentService.MimeType.JSON);
-
-    } catch (err) {
-      return ContentService.createTextOutput(JSON.stringify({ 'result': 'error', 'debug': err.message })).setMimeType(ContentService.MimeType.JSON);
-    }
-  }
-        {% endhighlight %}
-
-        <p>2 - Create a
-          <a href="https://console.cloud.google.com/security/recaptcha" target="_blank">reCaptcha</a>
-          on Google and add the reCaptcha
-          <strong>PRIVATE</strong>
-          key to the
-          <strong>Google Apps Script</strong>
-          script property.</p>
-        <p>3 - Copy the reCaptcha
-          <strong>PUBLIC</strong>
-          key and the
-          <strong>Google Apps Script</strong>
-          URL and place them in
-          <strong>_config.yml:</strong>
-        </p>
-
-        {% highlight yml linenos %}
-          google: 
-    ###
-    ###
-    apps_script:
-      url: "https://script.google.com/macros/s/BuD..."
-    recaptcha:
-      pubkey: "8Lci194rAAAAA70Sv..."
-        {% endhighlight %}
-
-      </div>
-    {%- endif -%}
+{%- endif -%}

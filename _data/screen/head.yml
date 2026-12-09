@@ -44,6 +44,20 @@ head:
       enable: false
       id: "" # tracking id, e.g. "UA-200341029-1"
     apps_script:
-      url:
+      url: # Web app URL, e.g. "https://script.google.com/macros/s/AKfy.../exec"
+    # DEPRECATED (v1.0.4): use "head.captcha" below. Still honored when
+    # "head.captcha.provider" is empty (old reCAPTCHA v2 checkbox).
     recaptcha:
       pubkey:
+  # Anti-robot verification of the contact form (/contact/).
+  # The tutorial is shown on /contact/ while this is not configured.
+  captcha:
+    provider: "" # "fraud_defense" | "turnstile" | "" (form disabled)
+    fraud_defense: # Google Cloud Fraud Defense (formerly reCAPTCHA)
+      site_key: "" # Key ID (console.cloud.google.com/security/recaptcha)
+      type: "score" # "score" (invisible, recommended) | "checkbox"
+      action: "contact" # must match EXPECTED_ACTION in the Apps Script
+    turnstile: # Cloudflare Turnstile
+      site_key: "" # Site Key (dash.cloudflare.com > Turnstile)
+      theme: "auto" # "auto" | "light" | "dark"
+      action: "contact" # must match EXPECTED_ACTION in the Apps Script

@@ -1,0 +1,55 @@
+{%- comment -%}
+  Resolves the anti-robot (captcha) settings of the contact page.
+  Requires the "assigned" include before it (uses `head`).
+
+  Settings: _data/screen/head.yml -> head.captcha
+
+  Outputs:
+    captcha_provider  "fraud_defense" | "turnstile" | ""
+    captcha_type      "score" | "checkbox" (Fraud Defense), "legacy" (deprecated
+                      head.google.recaptcha.pubkey), "widget" (Turnstile)
+    captcha_site_key  public site key / Key ID
+    captcha_action    action name (must match EXPECTED_ACTION in the Apps Script)
+    captcha_theme     Turnstile widget theme (auto | light | dark)
+    captcha_enabled   true when provider, site key and Apps Script URL are set
+{%- endcomment -%}
+
+{%- assign captcha_cfg = head.captcha -%}
+{%- assign captcha_provider = captcha_cfg.provider | default: '' | strip | downcase -%}
+{%- assign captcha_site_key = '' -%}
+{%- assign captcha_type = '' -%}
+{%- assign captcha_action = 'contact' -%}
+{%- assign captcha_theme = 'auto' -%}
+
+{%- case captcha_provider -%}
+  {%- when 'fraud_defense' -%}
+    {%- assign captcha_site_key = captcha_cfg.fraud_defense.site_key | default: '' | strip -%}
+    {%- assign captcha_type = captcha_cfg.fraud_defense.type | default: 'score' | strip | downcase -%}
+    {%- if captcha_type != 'checkbox' -%}
+      {%- assign captcha_type = 'score' -%}
+    {%- endif -%}
+    {%- assign captcha_action = captcha_cfg.fraud_defense.action | default: 'contact' | strip -%}
+  {%- when 'turnstile' -%}
+    {%- assign captcha_site_key = captcha_cfg.turnstile.site_key | default: '' | strip -%}
+    {%- assign captcha_type = 'widget' -%}
+    {%- assign captcha_action = captcha_cfg.turnstile.action | default: 'contact' | strip -%}
+    {%- assign captcha_theme = captcha_cfg.turnstile.theme | default: 'auto' | strip | downcase -%}
+  {%- else -%}
+    {%- comment -%} DEPRECATED (v1.0.4): head.google.recaptcha.pubkey {%- endcomment -%}
+    {%- assign captcha_legacy_key = head.google.recaptcha.pubkey | default: '' | strip -%}
+    {%- if captcha_legacy_key != '' -%}
+      {%- assign captcha_provider = 'fraud_defense' -%}
+      {%- assign captcha_type = 'legacy' -%}
+      {%- assign captcha_site_key = captcha_legacy_key -%}
+    {%- else -%}
+      {%- assign captcha_provider = '' -%}
+    {%- endif -%}
+{%- endcase -%}
+
+{%- assign captcha_apps_script_url = head.google.apps_script.url | default: '' | strip -%}
+
+{%- if captcha_provider != '' and captcha_site_key != '' and captcha_apps_script_url != '' -%}
+  {%- assign captcha_enabled = true -%}
+{%- else -%}
+  {%- assign captcha_enabled = false -%}
+{%- endif -%}

@@ -65,14 +65,31 @@
   {%- if jekyll.environment == 'production' %}
     <script src="{{ '/assets/js/no_inframe.js' | relative_url }}"></script>
 
+    {%- comment -%} Contact form: domains required by the active captcha provider {%- endcomment -%}
+    {%- include contact/captcha -%}
+    {%- assign csp_captcha_script = '' -%}
+    {%- assign csp_captcha_frame = '' -%}
+    {%- assign csp_captcha_connect = '' -%}
+    {%- if captcha_enabled -%}
+      {%- assign csp_captcha_connect = 'https://script.google.com https://script.googleusercontent.com' -%}
+      {%- if captcha_provider == 'turnstile' -%}
+        {%- assign csp_captcha_script = 'https://challenges.cloudflare.com' -%}
+        {%- assign csp_captcha_frame = 'https://challenges.cloudflare.com' -%}
+      {%- else -%}
+        {%- assign csp_captcha_script = 'https://www.google.com https://www.gstatic.com' -%}
+        {%- assign csp_captcha_frame = 'https://www.google.com https://recaptcha.google.com' -%}
+        {%- assign csp_captcha_connect = csp_captcha_connect | append: ' https://www.google.com' -%}
+      {%- endif -%}
+    {%- endif %}
+
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self';
         img-src 'self' data: {{ head.csp["img-src"] | join: ' ' }};
-        script-src 'self' 'unsafe-inline' {{ head.csp["script-src"] | join: ' ' }};
+        script-src 'self' 'unsafe-inline' {{ head.csp["script-src"] | join: ' ' }} {{ csp_captcha_script }};
         style-src 'self' 'unsafe-inline' {{ head.csp["style-src"] | join: ' ' }};
         font-src 'self' {{ head.csp["font-src"] | join: ' ' }} data:;
-        connect-src 'self' {{ head.csp["connect-src"] | join: ' ' }};
-        frame-src {{ head.csp["frame-src"] | join: ' ' }};
+        connect-src 'self' {{ head.csp["connect-src"] | join: ' ' }} {{ csp_captcha_connect }};
+        frame-src {{ head.csp["frame-src"] | join: ' ' }} {{ csp_captcha_frame }};
         object-src 'none';
         base-uri 'self';
         form-action 'self';

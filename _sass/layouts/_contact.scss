@@ -52,5 +52,41 @@
     &__help {
       margin-bottom: 50px;
     }
+
+    // Fraud Defense checkbox / Turnstile widget
+    &__captcha {
+      display: inline-block;
+      margin: 8px 0;
+      min-height: 65px;
+    }
+
+    // Fraud Defense score key (invisible)
+    &__captcha-notice {
+      display: block;
+      margin: 8px 0;
+      font-size: 8pt;
+      opacity: .6;
+    }
+  }
+}
+
+.contact-disabled {
+  &__title {
+    background-color: yellow;
+    color: black;
+    padding: 10px;
+  }
+
+  &__status {
+    width: auto !important;
+  }
+
+  // numbered steps (the markdown style forces "disc" on every <li>)
+  ol > li {
+    list-style: decimal !important;
+  }
+
+  ol ul {
+    margin-top: 5px;
   }
 }
