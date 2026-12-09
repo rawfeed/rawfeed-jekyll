@@ -53,7 +53,7 @@ These features are written only when `JEKYLL_ENV=production` is set during the b
 |---|---|
 | Content Security Policy (CSP) meta tag | `head.csp` in `_data/screen/head.yml` |
 | Anti-iframe script (`no_inframe.js`) | Built in |
-| HSTS, COOP and COEP meta tags | Built in (see below) |
+| Security headers | Not written by the theme. Set them on your server (see below) |
 | Comments (Giscus or Disqus) | `_data/screen/blog.yml` |
 | Google Analytics | `head.google.analytics` in `_data/screen/head.yml` |
 | Contact form captcha domains | Added automatically from `head.captcha` |
@@ -70,11 +70,13 @@ The `head.csp` section lists the origins the site may load from, grouped by dire
 | `frame-src` | Iframes | Google, YouTube, Giscus, Disqus |
 | `connect-src` | `fetch` and XHR requests | Google, GitHub API, Google Apps Script |
 | `img-src` | Images | Google, Giphy, GitHub assets |
-| `script-src` | JavaScript | Google, gstatic, jsDelivr, cdnjs, Giscus, Disqus |
+| `script-src` | JavaScript | Google, gstatic, cdnjs, Giscus; Disqus, Google Analytics and the captcha only when enabled |
 | `style-src` | Stylesheets | cdnjs, Google Fonts, jsDelivr, Giscus, Disqus |
 | `font-src` | Fonts | Google Fonts static host, cdnjs |
 
-The theme already allows `'self'` and, for scripts and styles, `'unsafe-inline'`. Other origins must be listed.
+The theme allows `'self'` for scripts and styles. Scripts do not allow `'unsafe-inline'`: the theme's JavaScript lives
+in `assets/js/`, and per-page data is passed with `data-*` attributes or `jsonify`. Styles still allow
+`'unsafe-inline'`. Other origins must be listed.
 
 ### Add an origin
 
@@ -99,11 +101,12 @@ When the contact form is configured, the theme adds the domains of the active pr
 Cloudflare Turnstile) and the Apps Script domains by itself. You do not need to list them. See
 [Contact form](09-contact-form.md).
 
-## HSTS, COOP and COEP
+## Security headers: HSTS, COOP, COEP and frame-ancestors
 
-In production the theme writes three meta tags: `Strict-Transport-Security`, `Cross-Origin-Opener-Policy` and
-`Cross-Origin-Embedder-Policy`. Browsers honor these only as real HTTP response headers. A meta tag is a weak
-fallback, so configure the headers on your server or CDN as well.
+The theme does not write `Strict-Transport-Security`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy` or
+`frame-ancestors`. Browsers ignore these when they come in a `<meta>` tag, so the tags gave a false sense of
+security. Set them as HTTP response headers on your server or CDN. The anti-iframe script (`no_inframe.js`) is only
+a fallback for old browsers.
 
 - `Strict-Transport-Security` tells browsers to use HTTPS only for your domain.
 - `Cross-Origin-Embedder-Policy: require-corp` can block third-party resources that do not send the matching

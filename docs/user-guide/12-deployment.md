@@ -183,7 +183,7 @@ For Netlify, Cloudflare Pages, a VPS or any static host:
    unless the host expects it.
 3. Make sure `url` and `baseurl` in `_config.yml` match the address where the site is served.
 4. Serve the site over HTTPS. Configure the security headers on the host, because the theme's meta tags are
-   only a fallback. See [SEO, security and analytics](11-seo-security-analytics.md#hsts-coop-and-coep).
+   only a fallback. See [SEO, security and analytics](11-seo-security-analytics.md#security-headers-hsts-coop-coep-and-frame-ancestors).
 5. Make sure `404.html` is served for unknown paths, so the 404 page is shown.
 
 To preview production behavior locally (CSP, analytics, comments), run:

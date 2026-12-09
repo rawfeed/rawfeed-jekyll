@@ -33,6 +33,25 @@ The `.rspec` file sets `--format documentation`, so each example prints a line. 
 | `spec/command/backup_spec.rb` | `Rawfeed::Backup`: error exits (run outside a site, missing destination) and parsing of `-d`, `--destination` and `--append` |
 | `spec/command/tools_spec.rb` | `Rawfeed::Tools`, including the `install` command |
 | `spec/spec_helper.rb` | Shared setup: loads `lib/rawfeed`, sets RSpec options (no monkey patching, verified partial doubles) |
+| `spec/build_spec.rb` | Minifier: `<script>`, `<style>`, `<pre>` and `<textarea>` content is kept intact; UTF-8 files are read and written as UTF-8 |
+| `spec/content_spec.rb` | Generators: titles are escaped in the YAML front matter; author substitution does not expand `\\1` |
+| `spec/layout_spec.rb` | Front-matter edits: CRLF line endings, inline comments, missing keys stop with an error, `_config.yml.bak` is written once, and a column-0 comment inside a section |
+| `spec/safety_spec.rb` | Path and input safety: backup refuses paths outside the project, installer refuses the gem's own folder, `--force` does not delete into the theme |
+
+## Lessons from the audit (what the specs now guard against)
+
+- **`exit` inside a spec stops the whole run.** RSpec does not catch `SystemExit` from `exit 1`. Before the fix,
+  `spec/cli_spec.rb` stopped after 27 of 34 examples with status 1 and no failure report, so the other examples never
+  ran. Any example that reaches a CLI error path must expect the exit:
+  `expect { ... }.to raise_error(SystemExit) { |e| expect(e.status).to eq(1) }`.
+- **`exit!` skips `at_exit` and cannot be caught.** The Ctrl+C handlers use it on purpose. Do not call such code in an
+  example without stubbing it.
+- **Per-process memo state leaks between examples.** `Rawfeed::Layout` writes `_config.yml.bak` once per process
+  (`@backup_written`). The layout spec resets that memo in `before`.
+- **Check the example count.** After a change, compare `bundle exec rspec` with `bundle exec rspec --dry-run`. Both must
+  report the same number of examples; a gap means the run stopped early.
+- **Gem dependencies must be requirable by gem name.** Jekyll requires every runtime dependency of the theme by its
+  gem name. `rubyzip` is therefore declared in the site `Gemfile` with `require: "zip"`, not in the gemspec.
 
 ## Known side effects
 

@@ -103,7 +103,7 @@ command prints an error.
 
 ### `backup`
 
-Creates `backup-YYYY-MM-DD_HH-MM-SS.zip` in the project folder. The zip contains:
+Creates `backup-YYYY-MM-DD_HH-MM-SS.zip` in the `tmp/` folder of the project (change it with `-d`). The zip contains:
 
 - the folders `assets`, `pub`, `.vscode`, `_posts`, `_pages`, `_data`;
 - the files `_config.yml`, `index.md`, `robots.txt`, `CNAME`;
@@ -126,8 +126,9 @@ npm run backup -- -d ~/backups -a _pixels -a _drafts -a blog -a pixels
 
 - `rawfeed install` runs `bundle install`. `npm install` runs it for you.
 - `rawfeed new <path>` creates a new site from the gem files. Without a path, the folder is `my-site`. Use `.`
-  for the current folder and add `--force` to use a folder that is not empty. See
-  [Installation](01-installation.md).
+  for the current folder and add `--force` to use a folder that is not empty. With `--force`, existing files that
+  the new site would replace are moved to a `rawfeed-backup-<date>/` folder, not deleted. The command also refuses
+  to create a site inside the theme's own source folder. See [Installation](01-installation.md).
 
 ## Content generators
 

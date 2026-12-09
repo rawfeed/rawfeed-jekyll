@@ -109,8 +109,9 @@ Use the address from the `src` attribute of the YouTube embed code.
 
 ## Charts
 
-Draws a chart with Chart.js. The chart script is loaded from the jsDelivr CDN the first time a chart is on the
-page. Chart.js supports many chart types; the most common are `line`, `bar`, `pie`, `doughnut` and `radar`.
+Draws a chart with Chart.js. The script is vendored with the theme (`assets/vendors/chartjs-4.4.1/`, MIT licence) and
+loaded from your own site the first time a chart is on the page, so the chart works under the Content Security
+Policy without `'unsafe-inline'`. Chart.js supports many chart types; the most common are `line`, `bar`, `pie`, `doughnut` and `radar`.
 
 | Parameter | Default   | Description                                                                 |
 | --------- | --------- | --------------------------------------------------------------------------- |

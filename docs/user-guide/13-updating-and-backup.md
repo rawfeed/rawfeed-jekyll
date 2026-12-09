@@ -88,8 +88,10 @@ npm run backup
 bundle exec rawfeed backup
 ```
 
-The archive is written to the current folder as `backup-YYYY-MM-DD_HH-MM-SS.zip`. The command refuses to run in
-the theme's own source folder (the one that contains `rawfeed.gemspec`).
+The archive is written to the `tmp/` folder of your site as `backup-YYYY-MM-DD_HH-MM-SS.zip`. The `tmp/` folder and
+`backup-*.zip` files are not published with the site and are listed in `.gitignore`, so they are not committed. Use
+`-d` to write the archive somewhere else. The command refuses to run in the theme's own source folder (the one that
+contains `rawfeed.gemspec`).
 
 ### Options
 
