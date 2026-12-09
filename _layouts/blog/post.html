@@ -36,7 +36,7 @@ layout: default
               itemscope
               itemtype="http://schema.org/Person">
               <span class="p-author h-card" itemprop="name">
-                {{ blog.post.author | default: "author" }}:&nbsp;{{ page.author }}</span>
+                {{ blog.post.author | default: "author" }}:&nbsp;{{ page.author | escape }}</span>
             </span>
           {%- endif -%}
         </div>
@@ -76,7 +76,7 @@ layout: default
         {%- for tag in tags -%}
           <li class="tag-list__item">
             <a class="tag-list__link" href="{{ '/blog/tags/' | append: tag | relative_url }}">
-              {{ tag }}
+              {{ tag | escape }}
             </a>
           </li>
           <strong class="separator">{{ menu_separator }}</strong>
@@ -117,7 +117,7 @@ layout: default
               {%- else -%}
                 <span class="related-posts-list__meta">{{ post.date | date: "%b %-d, %Y" }}</span>&nbsp;»&nbsp;
               {%- endif -%}
-              <a class="related-posts-list__link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+              <a class="related-posts-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
               {%- if post.draft -%}
                 <span class="draft-badge">[&nbsp;this is a draft&nbsp;]</span>
               {%- endif -%}

@@ -8,7 +8,7 @@ layout: default
   <div class="row">
     <h1 class="posts_by_tag__title">
       <span>[&nbsp;{{ blog.post.posts_by_tags.title }}:&nbsp;</span>
-      {{ page.title }}<span>&nbsp;]</span>
+      {{ page.title | escape }}<span>&nbsp;]</span>
     </h1>
 
     <ul class="row posts_by_tag__list">

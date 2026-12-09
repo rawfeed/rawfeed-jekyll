@@ -38,7 +38,9 @@ $font-size: 18px;
   }
 
   &-header {
-    display: flex;
+    // Title in the centre column; the window buttons sit on the right.
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     gap: 10px;
     align-items: center;
     padding: 12px 16px;
@@ -70,11 +72,18 @@ $font-size: 18px;
     }
 
     &__title {
-      flex: 1;
+      grid-column: 2;
       text-align: center;
       font-size: 13px;
       color: var(--terminal-title-color);
-      margin-left: -11.5%;
+    }
+
+    &__controls {
+      grid-column: 3;
+      justify-self: end;
+      display: flex;
+      gap: 10px;
+      align-items: center;
     }
   }
 

@@ -11,8 +11,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".donation__btn--copy").forEach(btn => {
     btn.addEventListener("click", function() {
       navigator.clipboard.writeText(this.dataset.copy).then(() => {
-        this.innerText = "{{ donate.copy_button.clicked }}";
-        setTimeout(() => this.innerText = "{{ donate.copy_button.text }}", 2000);
+        this.innerText = {{ donate.copy_button.clicked | jsonify }};
+        setTimeout(() => this.innerText = {{ donate.copy_button.text | jsonify }}, 2000);
+      }).catch(() => {
+        // Clipboard blocked (permissions or insecure context). The address stays on the page to copy by hand.
       });
     });
   });

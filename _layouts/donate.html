@@ -31,7 +31,7 @@ layout: default
               <img
                 src="{{ service.logo | relative_url }}"
                 class="img-fluid donation__logo"
-                alt="{{ service.name }}">
+                alt="{{ service.name | escape }}">
             </div>
 
             <!-- INFO -->
@@ -41,7 +41,8 @@ layout: default
                 {{ service.description | markdownify }}
               </p>
 
-              {%- unless service.name contains 'bitcoin' or service.name == 'pix' -%}
+              {%- assign service_key = service.name | downcase -%}
+              {%- unless service_key contains 'bitcoin' or service_key == 'pix' -%}
                 <div class="row">
                   <div class="col">
                     <a
@@ -72,10 +73,10 @@ layout: default
 
           <div class="row">
             <div class="col-12 mt-4 donation__offset_input">
-              {%- if service.name == 'pix' or service.name contains 'bitcoin' -%}
+              {%- if service_key == 'pix' or service_key contains 'bitcoin' -%}
                 <div class="row">
                   <div class="input-group">
-                    {%- if service.name contains 'pix' -%}
+                    {%- if service_key contains 'pix' -%}
                       <span class="input-group-text donation__input__label">{{ donate.input.label.key }}</span>
                     {%- else -%}
                       <span class="input-group-text donation__input__label">{{ donate.input.label.address }}</span>

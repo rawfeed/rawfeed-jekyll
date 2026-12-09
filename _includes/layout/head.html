@@ -18,45 +18,49 @@
   {%- endif -%}
 
   <!-- SEO -->
-  <meta name="description" content="{{ page.description | capitalize | default: navbar.description | strip_html | truncate: 50 }}">
-  <meta name="author" content="{{ page.author | default: author }}">
-  <meta property="og:title" content="{{ page.title | capitalize | default: site_title }}">
+  <meta name="description" content="{{ page.description | default: navbar.description | strip_html | truncate: 160 | escape }}">
+  <meta name="author" content="{{ page.author | default: author | escape }}">
+  <meta property="og:title" content="{{ page.title | default: site_title | escape }}">
   <meta property="og:locale" content="{{ default.lang | replace: "-", "_" | default: "en_US" }}">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:description" content="{{ page.description | capitalize | default: navbar.description | strip_html | truncate: 50 }}">
-  <link rel="canonical" href="{{ page.url | prepend: site.url }}">
-  <meta property="og:url" content="{{ page.url | prepend: site.url }}">
-  <meta property="og:site_name" content="{{ site_title }}">
+  <meta property="og:description" content="{{ page.description | default: navbar.description | strip_html | truncate: 160 | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:site_name" content="{{ site_title | escape }}">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="{{ site_title }}">
+  <meta name="twitter:title" content="{{ site_title | escape }}">
   {%- for item in socials.links -%}
     {%- if item.url contains 'x.com' -%}
       {%- assign username = item.url | remove: 'https://x.com/' -%}
       {%- if username != blank -%}
-        <meta name="twitter:site" content="@{{ username }}">
-        <meta name="twitter:creator" content="@{{ username }}">
+        <meta name="twitter:site" content="@{{ username | escape }}">
+        <meta name="twitter:creator" content="@{{ username | escape }}">
       {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
   <meta name="robots" content="index, follow">
+  {%- comment -%}
+    JSON-LD values go through jsonify (valid JSON even with quotes or line breaks).
+    "<" is written as \u003c, so a value can never close the script element.
+  {%- endcomment -%}
   <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        {%- if page.url == "/blog/" -%}
-        "@type" : "BlogPosting",
-        "datePublished" : "{{ page.date | date_to_xmlschema }}",
-        "author" : {
+        {%- if page.layout == 'blog/post' %}
+        "@type": "BlogPosting",
+        "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+        "author": {
           "@type": "Person",
-          "name": "{{ author.name }}"
+          "name": {{ page.author | default: author | jsonify | replace: '<', '\u003c' }}
         },
-        {%- else -%}
-        "@type" : "WebSite",
-        {%- endif -%}
-        "description": "{{ page.description | default: navbar.description | strip_html | truncate: 160 | escape }}",
-        "headline": "{{ page.title | default: site_title | escape }}",
-        "name": "{{ site_title }}",
-        "url": "{{ page.url | prepend: site.url }}"
+        {%- else %}
+        "@type": "WebSite",
+        {%- endif %}
+        "description": {{ page.description | default: navbar.description | strip_html | truncate: 160 | jsonify | replace: '<', '\u003c' }},
+        "headline": {{ page.title | default: site_title | jsonify | replace: '<', '\u003c' }},
+        "name": {{ site_title | jsonify | replace: '<', '\u003c' }},
+        "url": {{ page.url | absolute_url | jsonify }}
       }
   </script>
   <!-- SEO -->
@@ -80,25 +84,48 @@
         {%- assign csp_captcha_frame = 'https://www.google.com https://recaptcha.google.com' -%}
         {%- assign csp_captcha_connect = csp_captcha_connect | append: ' https://www.google.com' -%}
       {%- endif -%}
+    {%- endif -%}
+
+    {%- comment -%} Google Analytics and Disqus: only the hosts of the services that are enabled {%- endcomment -%}
+    {%- assign csp_ga_script = '' -%}
+    {%- assign csp_ga_connect = '' -%}
+    {%- assign csp_ga_img = '' -%}
+    {%- if head.google.analytics.enable == true and head.google.analytics.id != '' -%}
+      {%- assign csp_ga_script = 'https://www.googletagmanager.com' -%}
+      {%- assign csp_ga_connect = 'https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' -%}
+      {%- assign csp_ga_img = 'https://www.google-analytics.com https://www.googletagmanager.com' -%}
+    {%- endif -%}
+    {%- assign csp_disqus_script = '' -%}
+    {%- assign csp_disqus_connect = '' -%}
+    {%- assign csp_disqus_style = '' -%}
+    {%- assign csp_disqus_img = '' -%}
+    {%- if blog.post.comments.provider == 'disqus' -%}
+      {%- assign csp_disqus_script = 'https://*.disqus.com https://*.disquscdn.com' -%}
+      {%- assign csp_disqus_connect = 'https://*.disqus.com https://*.disquscdn.com' -%}
+      {%- assign csp_disqus_style = 'https://*.disquscdn.com' -%}
+      {%- assign csp_disqus_img = 'https://*.disqus.com https://*.disquscdn.com' -%}
     {%- endif %}
 
+    {%- comment -%}
+      No 'unsafe-inline' in script-src: every script is a file on this site or a listed host.
+      style-src keeps 'unsafe-inline' because the theme and posts use style attributes.
+    {%- endcomment %}
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self';
-        img-src 'self' data: {{ head.csp["img-src"] | join: ' ' }};
-        script-src 'self' 'unsafe-inline' {{ head.csp["script-src"] | join: ' ' }} {{ csp_captcha_script }};
-        style-src 'self' 'unsafe-inline' {{ head.csp["style-src"] | join: ' ' }};
+        img-src 'self' data: {{ head.csp["img-src"] | join: ' ' }} {{ csp_ga_img }} {{ csp_disqus_img }};
+        script-src 'self' {{ head.csp["script-src"] | join: ' ' }} {{ csp_captcha_script }} {{ csp_ga_script }} {{ csp_disqus_script }};
+        style-src 'self' 'unsafe-inline' {{ head.csp["style-src"] | join: ' ' }} {{ csp_disqus_style }};
         font-src 'self' {{ head.csp["font-src"] | join: ' ' }} data:;
-        connect-src 'self' {{ head.csp["connect-src"] | join: ' ' }} {{ csp_captcha_connect }};
+        connect-src 'self' {{ head.csp["connect-src"] | join: ' ' }} {{ csp_captcha_connect }} {{ csp_ga_connect }} {{ csp_disqus_connect }};
         frame-src {{ head.csp["frame-src"] | join: ' ' }} {{ csp_captcha_frame }};
         object-src 'none';
         base-uri 'self';
         form-action 'self';
       ">
-      <!-- ⚠️ CSP,HSTS,COOP and enabled in the theme, remember to also configure it in Cloudflare or your server -->
-    <meta http-equiv="Strict-Transport-Security" content="max-age=31536000; includeSubDomains; preload">
-    <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin">
-    <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp">
-    <!-- ⚠️ CSP,HSTS,COOP enabled in the theme, remember to also configure it in Cloudflare or your server -->
+    {%- comment -%}
+      HSTS, COOP, COEP and frame-ancestors only work as HTTP response headers. Browsers ignore them
+      in a meta tag, so configure them in your server or CDN (see the SEO, security and analytics guide).
+    {%- endcomment -%}
   {%- endif -%}
 
   {%- comment -%} favicon {%- endcomment -%}
@@ -156,40 +183,11 @@
   <link
     rel="alternate"
     type="application/atom+xml"
-    title="{{ site_title }}"
+    title="{{ site_title | escape }}"
     href="{{ '/feed.xml' | relative_url }}">
 
   <!-- Google Analytics -->
-  {%- if jekyll.environment == 'production' and head.google.analytics.enable == true and head.google.analytics.id != ''
-  -%}
-    <script>
-      (function () {
-        function activeTrackers() {
-          var ga_id = '{{ head.google.analytics.id }}';
-
-          var script = document.createElement('script');
-          script.async = true;
-          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ga_id;
-          document.head.appendChild(script);
-
-          window.dataLayer = window.dataLayer || [];
-          function gtag() {
-            dataLayer.push(arguments);
-          }
-          gtag('js', new Date());
-          gtag('config', ga_id, {
-            cookie_domain: '{{ site.url | replace: "https://", "" | replace: "http://", "" | split: "/" | first }}',
-            anonymize_ip: true,
-            cookie_flags: 'SameSite=None;Secure',
-            update: true,
-          });
-
-          console.log('Google Analytics loaded!');
-        }
-
-        // Call directly, without waiting for DOMContentLoaded, to capture the visit as soon as possible.
-        activeTrackers();
-      })();
-    </script>
-  {%- endif -%}
+  {%- if jekyll.environment == 'production' and head.google.analytics.enable == true and head.google.analytics.id != '' %}
+    <script src="{{ '/assets/js/analytics.js' | relative_url }}" data-id="{{ head.google.analytics.id | escape }}" data-domain="{{ site.url | replace: 'https://', '' | replace: 'http://', '' | split: '/' | first | escape }}"></script>
+  {%- endif %}
 </head>

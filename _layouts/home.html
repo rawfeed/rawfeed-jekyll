@@ -7,10 +7,12 @@ layout: default
   <div class="d-flex justify-content-center align-items-center mb-5 home home-terminal">
     <div id="terminal" class="terminal">
       <div class="terminal-header">
-        <div class="terminal-header__btn terminal-header__close" title="close"></div>
-        <div class="terminal-header__btn terminal-header__min" title="minimize"></div>
-        <div class="terminal-header__btn terminal-header__max" title="maximize"></div>
         <div class="terminal-header__title">{{ home.terminal.user }}@{{ home.terminal.hostname }}</div>
+        <div class="terminal-header__controls">
+          <div class="terminal-header__btn terminal-header__min" title="minimize"></div>
+          <div class="terminal-header__btn terminal-header__max" title="maximize"></div>
+          <div class="terminal-header__btn terminal-header__close" title="close"></div>
+        </div>
       </div>
 
       <div id="screen" class="terminal-screen">
@@ -25,9 +27,9 @@ layout: default
           {%- for item in links -%}
             <a
               class="socials-link"
-              title="{{ item.title }}"
+              title="{{ item.title | escape }}"
               href="{{ item.url }}"
-              target="_blank">{{ item.title }}</a>
+              target="_blank" rel="noopener noreferrer">{{ item.title | escape }}</a>
             <strong class="separator">{{ menu_separator }}</strong>
           {%- endfor -%}
         </div>

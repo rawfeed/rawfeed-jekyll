@@ -10,7 +10,7 @@ layout: default
     <div class="row">
       <div class="tags__description">
         <span>»&nbsp;</span>
-        {{ page.description }}</div>
+        {{ page.description | escape }}</div>
     </div>
   {%- endif -%}
 
@@ -22,7 +22,7 @@ layout: default
         {%- assign tag_name = tag[0] -%}
         <li class="tags__list__item">
           <a class="tags__list__link" href="{{ '/blog/tags/' | append: tag_name | relative_url }}">
-            {{ tag_name }}
+            {{ tag_name | escape }}
           </a>
         </li>
         <strong>{{ menu_separator }}</strong>

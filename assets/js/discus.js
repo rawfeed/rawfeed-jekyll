@@ -11,12 +11,12 @@ document.addEventListener("DOMContentLoaded", () => {
     /**
      * RECOMMENDED CONFIGURATION VARIABLES: EDIT AND UNCOMMENT THE SECTION BELOW TO INSERT DYNAMIC VALUES
      */
-    var disqus_shortname = '{{ blog.post.comments.disqus.shortname }}';
+    var disqus_shortname = {{ blog.post.comments.disqus.shortname | jsonify }};
 
     // The unique URL for the discussion, usually the post's permalink.
     var disqus_config = function () {
-      this.page.url = '{{ page.url | absolute_url }}'; // Replace with your full permalink
-      this.page.identifier = '{{ page.id }}'; // Unique ID for the discussion, use page.id or page.url
+      this.page.url = {{ page.url | absolute_url | jsonify }}; // Replace with your full permalink
+      this.page.identifier = {{ page.id | jsonify }}; // Unique ID for the discussion, use page.id or page.url
       this.page.disable_ads = true; // disabled ads
       this.page.recommendations = false; // disabled recommendations
     };

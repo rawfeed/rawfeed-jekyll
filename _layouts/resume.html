@@ -65,7 +65,7 @@
                           <span class="section-item__title">{{ item.key }}:&nbsp;</span>
                         {%- endif -%}
                         {%- if item.link -%}
-                          <a href="{{ item.link }}" target="_blank">{{ item.value }}</a>
+                          <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.value }}</a>
                         {%- else -%}
                           {{ item.value }}
                         {%- endif -%}
@@ -104,7 +104,7 @@
                           {{ education.degree }}</div>
                         {%- if education.link -%}
                           <div class="item link">
-                            -&nbsp;<a href="{{ education.link }}" target="_blank">{{ education.university }}</a>
+                            -&nbsp;<a href="{{ education.link }}" target="_blank" rel="noopener noreferrer">{{ education.university }}</a>
                           </div>
                         {%- else -%}
                           <div class="item university">-&nbsp;{{ education.university }}</div>
@@ -155,7 +155,7 @@
                               <a
                                 class="company"
                                 href="{{ exp.link }}"
-                                target="_blank">{{ exp.company }}</a>&nbsp;
+                                target="_blank" rel="noopener noreferrer">{{ exp.company }}</a>&nbsp;
                             {%- else -%}
                               <span class="company">{{ exp.company }}</span>&nbsp;
                             {%- endif -%}
@@ -181,7 +181,7 @@
                           <div class="title">
                             <span class="marker">•&nbsp;</span>
                             {%- if cert.certificate -%}
-                              <a href="{{ cert.certificate }}" target="_blank">
+                              <a href="{{ cert.certificate }}" target="_blank" rel="noopener noreferrer">
                                 {{- cert.course }}
                                 <small>{{ cert.certificate }}</small>
                               </a>
@@ -204,7 +204,7 @@
                         <div class="row">
                           <div class="company">
                             {%- if cert.company.site -%}
-                              -&nbsp;&nbsp;<a href="{{ cert.company.site }}" target="_blank">
+                              -&nbsp;&nbsp;<a href="{{ cert.company.site }}" target="_blank" rel="noopener noreferrer">
                                 {{- cert.company.name }}
                               </a>
                             {%- else -%}
@@ -226,7 +226,7 @@
                             <p>
                               <span class="marker">•&nbsp;</span>
                               {%- if pub.link -%}
-                                <a href="{{ pub.link }}" target="_blank">
+                                <a href="{{ pub.link }}" target="_blank" rel="noopener noreferrer">
                                   {{- pub.title }}
                                   <small>{{ pub.link }}</small>
                                 </a>
@@ -260,7 +260,7 @@
                             <p>
                               <span class="marker">•&nbsp;</span>
                               {%- if proj.link -%}
-                                <a href="{{ proj.link }}" target="_blank">
+                                <a href="{{ proj.link }}" target="_blank" rel="noopener noreferrer">
                                   {{- proj.title }}
                                   <small>{{ proj.link }}</small>
                                 </a>
@@ -290,7 +290,7 @@
                               <a
                                 class="company"
                                 href="{{ vol.link }}"
-                                target="_blank">{{ vol.company }}</a>&nbsp;
+                                target="_blank" rel="noopener noreferrer">{{ vol.company }}</a>&nbsp;
                             {%- else -%}
                               <span class="company">{{ vol.company }}</span>&nbsp;
                             {%- endif -%}

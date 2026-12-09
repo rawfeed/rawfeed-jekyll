@@ -6,6 +6,7 @@ layout: default
 {%- if page.pagination.enabled == true and site.pagination.enabled == true -%}
   {%- assign count_posts = paginator.total_posts -%}
 {%- else -%}
+  {%- assign count_posts = 0 -%}
   {%- for _ in site.posts -%}
     {%- capture count_posts -%} {{ count_posts | plus: 1 }} {%- endcapture -%}
   {%- endfor -%}

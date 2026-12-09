@@ -75,13 +75,13 @@
                   id="avatarImgLight"
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_light | relative_url }}"
-                  alt="{{ site_title }}">
+                  alt="{{ site_title | escape }}">
               </div>
               <div class="avatar-back">
                 <img
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_back | relative_url }}"
-                  alt="{{ site_title }}">
+                  alt="{{ site_title | escape }}">
               </div>
             </div>
           </div>
@@ -93,13 +93,13 @@
                   id="avatarImgDark"
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_dark | relative_url }}"
-                  alt="{{ site_title }}">
+                  alt="{{ site_title | escape }}">
               </div>
               <div class="avatar-back">
                 <img
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_back | relative_url }}"
-                  alt="{{ site_title }}">
+                  alt="{{ site_title | escape }}">
               </div>
             </div>
           </div>

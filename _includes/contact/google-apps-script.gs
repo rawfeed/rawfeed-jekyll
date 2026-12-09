@@ -34,6 +34,7 @@ const EXPECTED_ACTION = "contact";                              // same as the c
 const MIN_SCORE = 0.5;                                          // Fraud Defense: 0.0 (bot) ... 1.0 (human)
 const ALLOWED_HOSTNAMES = ["example.com", "localhost"];         // subdomains included; [] disables the check
 const RATE_LIMIT_SECONDS = 60;                                  // one message per e-mail address per period
+const MAX_MESSAGES_PER_MINUTE = 20;                             // all senders together (stops floods of new addresses)
 const DATE_LOCALE = "en-US";                                    // e.g. "pt-BR"
 
 // ---------------------------------------------------------------------------
@@ -71,8 +72,9 @@ function stripLineBreaks(str) {
   return String(str || "").replace(/[\r\n]+/g, " ").trim();
 }
 
+// Only plain characters: no "?", "&" or "=", so the address cannot add fields to a mailto: link.
 function isValidEmail(email) {
-  return email.length <= 254 && /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(email);
+  return email.length <= 254 && /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email);
 }
 
 function isAllowedHostname(hostname) {
@@ -239,14 +241,36 @@ function rateLimitKey(email) {
   return "rl_" + Utilities.base64EncodeWebSafe(digest);
 }
 
-function checkRateLimit(email) {
-  if (CacheService.getScriptCache().get(rateLimitKey(email))) {
-    fail("rate_limit", "Please wait " + RATE_LIMIT_SECONDS + " seconds before sending another message.");
-  }
+// Lowercase, and without "+tag" in the local part, so aliases share one limit.
+function normalizeEmail(email) {
+  const at = email.lastIndexOf("@");
+  const local = email.slice(0, at).toLowerCase().split("+")[0];
+  return local + email.slice(at).toLowerCase();
 }
 
-function markRateLimit(email) {
-  CacheService.getScriptCache().put(rateLimitKey(email), "1", RATE_LIMIT_SECONDS);
+// Checks and reserves a slot under a script lock, so parallel requests cannot all pass the check.
+// The slot is reserved before the captcha check; a failed attempt also waits, which is intended.
+function reserveRateLimit(email) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const cache = CacheService.getScriptCache();
+    const key = rateLimitKey(normalizeEmail(email));
+    if (cache.get(key)) {
+      fail("rate_limit", "Please wait " + RATE_LIMIT_SECONDS + " seconds before sending another message.");
+    }
+
+    const minuteKey = "rawfeed_contact_min_" + Math.floor(Date.now() / 60000);
+    const sentThisMinute = Number(cache.get(minuteKey) || 0);
+    if (sentThisMinute >= MAX_MESSAGES_PER_MINUTE) {
+      fail("rate_limit", "The form is busy right now. Please try again in a minute.");
+    }
+
+    cache.put(minuteKey, String(sentThisMinute + 1), 120);
+    cache.put(key, "1", RATE_LIMIT_SECONDS);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -269,7 +293,8 @@ function formatMessage(message) {
 
   cleanMessage = cleanMessage.replace(/\n/g, "<br>");
   codeBlocks.forEach(function (block, index) {
-    cleanMessage = cleanMessage.replace(placeholder + index + "___", block);
+    // A function as replacement: "$&", "$'" and "$$" in the message are not special here.
+    cleanMessage = cleanMessage.replace(placeholder + index + "___", function () { return block; });
   });
   return cleanMessage;
 }
@@ -285,7 +310,7 @@ function buildHtmlBody(fields) {
       </div>` : ""}
       <div style="margin-top: 20px;">
         <p><b>Name:</b> ${fields.name}</p>
-        <p><b>From:</b> <a href="mailto:${fields.email}">${fields.email}</a></p>
+        <p><b>From:</b> <a href="mailto:${encodeURIComponent(fields.email)}">${fields.email}</a></p>
         <p><b>Message:</b></p>
         <div style="background: #fff; font-size: 15px; color: black; padding: 15px; border-radius: 5px;">
           ${fields.message}
@@ -324,8 +349,8 @@ function doPost(e) {
     if (message.length < MINIMUM_MESSAGE) fail("validation", "Message too short.");
     if (message.length > MAXIMUM_MESSAGE) fail("validation", "Message too long.");
 
-    // 2. Anti-spam rate limit (before spending a captcha verification)
-    checkRateLimit(rawEmail);
+    // 2. Anti-spam rate limit (reserved before spending a captcha verification)
+    reserveRateLimit(rawEmail);
 
     // 3. Anti-robot verification
     const provider = resolveProvider();
@@ -342,7 +367,8 @@ function doPost(e) {
     // 4. Send
     if (MailApp.getRemainingDailyQuota() < 1) fail("quota", "Daily e-mail quota reached.");
 
-    const pageUrl = /^https?:\/\//i.test(String(data.page_url || "")) ? sanitize(data.page_url, true) : sanitize(SITE);
+    const rawPageUrl = String(data.page_url || "").slice(0, 200);
+    const pageUrl = /^https?:\/\//i.test(rawPageUrl) ? sanitize(rawPageUrl, true) : sanitize(SITE);
 
     MailApp.sendEmail({
       to: TO_ADDRESS,
@@ -353,29 +379,25 @@ function doPost(e) {
         message: formatMessage(message),
         pageUrl: pageUrl,
         antiRobot: antiRobot,
-        locationInfo: sanitize(data.location_info, true) || "Unknown"
+        locationInfo: sanitize(String(data.location_info || "").slice(0, 100), true) || "Unknown"
       }),
       replyTo: rawEmail
     });
 
-    markRateLimit(rawEmail);
     return jsonResponse({ result: "success" });
 
   } catch (err) {
+    // Details go to the Apps Script log only. The client gets the code and a message it can show.
     console.error(err);
-    return jsonResponse({ result: "error", code: err.code || "server", debug: err.message });
+    const code = err.code || "server";
+    const message = code === "server" ? "Unexpected error. Please try again later." : err.message;
+    return jsonResponse({ result: "error", code: code, message: message });
   }
 }
 
 /** Open the /exec URL in the browser to check that the deployment is alive. */
 function doGet() {
-  let provider;
-  try {
-    provider = resolveProvider();
-  } catch (err) {
-    provider = "not configured";
-  }
-  return jsonResponse({ result: "ok", service: "rawfeed-contact", provider: provider });
+  return jsonResponse({ result: "ok" });
 }
 
 /**

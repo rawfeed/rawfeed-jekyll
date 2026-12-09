@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     contentWrapper.className = 'auto-toc-content';
 
     const title = document.createElement('h2');
-    title.textContent = '{{ page_data.toc.title }}';
+    title.textContent = {{ page_data.toc.title | jsonify }};
     contentWrapper.appendChild(title);
 
     const tocList = document.createElement('ul');

@@ -24,11 +24,11 @@
               <div class="row pub-line">
                 <div class="col-sm">
                   {%- if item.type == 'directory' -%}
-                    <a href="{{ item.url | relative_url }}">{{ item.name }}/</a>
+                    <a href="{{ item.url | relative_url }}">{{ item.name | escape }}/</a>
                   {%- elsif item.type == 'parent' -%}
-                    <a href="{{ item.url | relative_url }}">{{ item.name }}</a>
+                    <a href="{{ item.url | relative_url }}">{{ item.name | escape }}</a>
                   {%- else -%}
-                    <a href="{{ item.url | relative_url }}">{{ item.name }}</a>
+                    <a href="{{ item.url | relative_url }}">{{ item.name | escape }}</a>
                   {%- endif -%}
                 </div>
 

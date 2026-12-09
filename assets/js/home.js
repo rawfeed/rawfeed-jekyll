@@ -30,9 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const commands = {
       // Multiple string is the same as using ` in Javascript
-      help: `{{ home.terminal.help.menu }}`,
+      help: {{ home.terminal.help.menu | jsonify }},
       about: document.getElementById("home-content").innerHTML,
-      socials: socialsEl ? socialsEl.innerHTML : "{{ home.terminal.no_socials }}"
+      socials: socialsEl ? socialsEl.innerHTML : {{ home.terminal.no_socials | jsonify }}
     };
 
     const createInputLine = () => {
@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const prompt = document.createElement("span");
       prompt.className = "prompt";
-      prompt.textContent = "[{{ home.terminal.user }}@{{ home.terminal.hostname }} ~]{{ home.terminal.signal }}";
+      prompt.textContent = "[" + {{ home.terminal.user | jsonify }} + "@" + {{ home.terminal.hostname | jsonify }} + " ~]" + {{ home.terminal.signal | jsonify }};
 
       // wrapper para conter input, cursor e measure
       const wrapper = document.createElement("span");
@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const input = document.createElement("input");
       input.type = "text";
       input.className = "input";
-      input.placeholder = `{{ home.terminal.welcome }}`;
+      input.placeholder = {{ home.terminal.welcome | jsonify }};
       input.spellcheck = false;
       input.autocomplete = "off";
       input.autocorrect = "off";
@@ -193,7 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (cmd === "clear") {
         screen.innerHTML = "";
       } else if (cmd) {
-        commandsPrint(cmd + `{{ home.terminal.error }}`, "text");
+        commandsPrint(cmd + {{ home.terminal.error | jsonify }}, "text");
       }
     };
 
@@ -202,13 +202,13 @@ document.addEventListener("DOMContentLoaded", () => {
       wrapper.className = "line-wrapper";
       const helpDescription = document.createElement("span");
       helpDescription.className = "help-description";
-      helpDescription.innerHTML = `{{ home.terminal.help.description | markdownify }}`;
+      helpDescription.innerHTML = {{ home.terminal.help.description | markdownify | jsonify }};
       const helpCommandTitle = document.createElement("span");
       helpCommandTitle.className = "help-commands__title";
-      helpCommandTitle.textContent = "{{ home.terminal.help.commands.title }}";
+      helpCommandTitle.textContent = {{ home.terminal.help.commands.title | jsonify }};
       const helpCommandDesc = document.createElement("span");
       helpCommandDesc.className = "help-commands__desc";
-      helpCommandDesc.textContent = `{{ home.terminal.help.commands.description }}`;
+      helpCommandDesc.textContent = {{ home.terminal.help.commands.description | jsonify }};
 
       wrapper.appendChild(helpDescription);
       wrapper.appendChild(helpCommandTitle);
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
       wrapper.className = "line-wrapper";
       const socialsCommandDesc = document.createElement("span");
       socialsCommandDesc.className = "socials-command__desc";
-      socialsCommandDesc.textContent = `{{ socials.description.terminal.command.description }}`;
+      socialsCommandDesc.textContent = {{ socials.description.terminal.command.description | jsonify }};
 
       screen.appendChild(socialsCommandDesc);
 

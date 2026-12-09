@@ -162,17 +162,19 @@ document.addEventListener("DOMContentLoaded", () => {
   # ------------------------------------------------------------------------------------------------
   */
 
-  const chart_elements = document.querySelectorAll('[id^="chart-"]');
-
-  if (typeof Chart === 'undefined') {
-    console.warn('Chart.js not loaded — skipping chart rendering');
-  } else {
+  // Chart.js is loaded by chart-loader.js, which fires "rawfeed:chart-ready" when it is available.
+  // Rendering runs now (if Chart.js is already there) and again on that event, once per canvas.
+  const renderCharts = () => {
+    if (typeof Chart === 'undefined') return;
+    const chart_elements = document.querySelectorAll('[id^="chart-"]');
     for (const ctx of chart_elements) {
+      if (ctx.dataset.rendered) continue;
       const data = ctx.dataset;
       if (!data || !data.type || !data.labels || !data.data) {
         console.warn('Chart element missing required data attributes — skipping');
         continue;
       }
+      ctx.dataset.rendered = '1';
 
       new Chart(ctx, {
         type: data.type,
@@ -223,6 +225,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     }
-  }
+  };
+
+  renderCharts();
+  window.addEventListener('rawfeed:chart-ready', renderCharts);
 
 });

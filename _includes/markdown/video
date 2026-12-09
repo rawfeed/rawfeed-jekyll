@@ -2,11 +2,11 @@
 
 
 <div class="video-wrapper{% if default.rounding %} rounding-plugins{% endif %}">
-  <iframe src="{{ include.url }}" title="{{ include.title | default: 'Video' }}"
+  <iframe src="{{ include.url }}" title="{{ include.title | default: 'Video' | escape }}"
     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
   </iframe>
   <noscript>
-    <p>The video is not available for embedding. Watch it on <a href="{{ include.url }}" target="_blank">YouTube</a>.
+    <p>The video is not available for embedding. Watch it on <a href="{{ include.url }}" target="_blank" rel="noopener noreferrer">YouTube</a>.
     </p>
   </noscript>
 </div>

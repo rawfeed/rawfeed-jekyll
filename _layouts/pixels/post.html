@@ -31,9 +31,9 @@ layout: default
         {%- else -%}
         <figure>
         {%- endif -%}
-          <img src="{{ page.image.path | relative_url }}" alt="{{ page.title }}">
+          <img src="{{ page.image.path | relative_url }}" alt="{{ page.title | escape }}">
           {%- if page.image.caption -%}
-            <figcaption>{{ page.image.caption }}</figcaption>
+            <figcaption>{{ page.image.caption | escape }}</figcaption>
           {%- endif -%}
         </figure>
       </div>

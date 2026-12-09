@@ -46,11 +46,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // if are already in /blog/, toggle
     const pathname = location.pathname.replace(/\/$/, '');
-    const isBlog = pathname === '/blog' || pathname === '/blog/index.html';
+    const blogPath = {{ '/blog' | relative_url | jsonify }};
+    const isBlog = pathname === blogPath || pathname === blogPath + '/index.html';
 
     if (!isBlog) {
       // if are on another page, go to /blog/ and open it
-      window.location.href = "{{ search_url }}";
+      window.location.href = {{ search_url | jsonify }};
       return;
     }
 
@@ -96,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
   --------------------------------------------------------------------------------------------------
   */
   let fuse;
-  const searchJsonUrl = "{{ '/assets/json/blog_search.json' | relative_url }}";
+  const searchJsonUrl = {{ '/assets/json/blog_search.json' | relative_url | jsonify }};
 
   fetch(searchJsonUrl)
     .then(response => response.json())
@@ -113,17 +114,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderResults(results) {
     if (results.length === 0) {
-      searchResults.innerHTML = '<p>{{ blog.no_results | default: "No results found" }}</p>';
+      searchResults.innerHTML = "";
+      const noResults = document.createElement("p");
+      noResults.textContent = {{ blog.no_results | default: "No results found" | jsonify }};
+      searchResults.appendChild(noResults);
       return;
     }
 
-    const html = results.map(result => {
+    // Built with DOM methods: titles, dates and URLs are text, never HTML.
+    searchResults.innerHTML = "";
+    for (const result of results) {
       const item = result.item;
-      // Using existing template logic
-      return `<li><span class="blog-list__meta"><time datetime="${item.date}">${item.date}</time></span>&nbsp;»&nbsp; <a class="blog-list__link" href="${item.url}">${item.title}</a></li>`;
-    }).join('');
 
-    searchResults.innerHTML = html;
+      const li = document.createElement("li");
+      const meta = document.createElement("span");
+      meta.className = "blog-list__meta";
+      const time = document.createElement("time");
+      time.setAttribute("datetime", item.date);
+      time.textContent = item.date;
+      meta.appendChild(time);
+
+      const link = document.createElement("a");
+      link.className = "blog-list__link";
+      link.setAttribute("href", item.url);
+      link.textContent = item.title;
+
+      li.appendChild(meta);
+      li.appendChild(document.createTextNode("\u00a0»\u00a0 "));
+      li.appendChild(link);
+      searchResults.appendChild(li);
+    }
   }
 
   searchInput.addEventListener('input', () => {
