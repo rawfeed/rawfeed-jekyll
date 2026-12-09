@@ -10,6 +10,7 @@ files and do not need to edit the theme code.
 | `_config.yml`               | Site URL and base URL (the top part). Jekyll and rawfeed wiring below it.    |
 | `_data/generic.yml`         | Site title, author, date language, fonts, width and other global settings.   |
 | `_data/screen/*.yml`        | One file per screen or section: navbar, home, blog, contact, and so on.     |
+| `_data/screen/<code>/*.yml` | Translated screen texts, when several languages are on. See [Languages](15-languages.md). |
 | Front matter of each file   | Per-page and per-post options such as `title`, `published` and `tags`.       |
 
 All paths in this guide are relative to the site root, for example `_data/screen/blog.yml`.

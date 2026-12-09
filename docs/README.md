@@ -23,6 +23,7 @@ For people who build and publish a site with rawfeed.
 - [SEO, security and analytics](user-guide/11-seo-security-analytics.md): meta tags, CSP, Analytics and Search Console.
 - [Deployment](user-guide/12-deployment.md): production builds and publishing with GitHub Actions or GitLab CI.
 - [Updating and backup](user-guide/13-updating-and-backup.md): upgrade the theme gem and back up your site.
+- [Languages](user-guide/15-languages.md): serve the site in several languages.
 - [Troubleshooting](user-guide/14-troubleshooting.md): common problems and how to fix them.
 
 The same list, with links relative to the user guide folder, is in the [user guide index](user-guide/README.md).

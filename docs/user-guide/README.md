@@ -18,4 +18,5 @@ configuring the theme, and deploying. Start with [Installation](01-installation.
 - [SEO, security and analytics](11-seo-security-analytics.md): meta tags, CSP, Analytics and Search Console.
 - [Deployment](12-deployment.md): production builds and publishing with GitHub Actions or GitLab CI.
 - [Updating and backup](13-updating-and-backup.md): upgrade the theme gem and back up your site.
+- [Languages](15-languages.md): serve the site in several languages.
 - [Troubleshooting](14-troubleshooting.md): common problems and how to fix them.
