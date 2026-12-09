@@ -15,8 +15,8 @@
     min-height: 24px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     padding: 0 4px;
+    font-size: 1.1rem;
 
     &::-webkit-details-marker {
       display: none;
@@ -29,9 +29,23 @@
     }
   }
 
+  // Two icons, like the theme toggle: language when closed, globe while the list is open.
+  .lang-switch__icon {
+    cursor: pointer;
+  }
+
+  .lang-switch__icon--open,
+  details[open] > summary .lang-switch__icon--closed {
+    display: none;
+  }
+
+  details[open] > summary .lang-switch__icon--open {
+    display: inline-block;
+  }
+
   &__list {
     position: absolute;
-    right: 0;
+    left: 0;
     z-index: 1000;
     margin: 4px 0 0;
     padding: 6px 0;
@@ -58,8 +72,18 @@
     }
   }
 
+  // The navbar lowercases every link with !important; the language names keep their casing.
+  .navigation &__list a,
+  .navigation &__list span {
+    text-transform: none !important;
+  }
+
   &__current {
     font-weight: bold;
     color: var(--primary-color) !important;
+
+    &::before {
+      content: "✓ ";
+    }
   }
 }

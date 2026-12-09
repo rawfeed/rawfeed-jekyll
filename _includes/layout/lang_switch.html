@@ -7,11 +7,12 @@
 {%- endcomment -%}
 {%- if multilang -%}
   {%- assign lang_label = navbar.language.label | default: 'Language' -%}
+  {%- comment -%} Only the icon is visible; the current language is named in the tooltip and marked in the list. {%- endcomment -%}
   {%- assign is_post = false -%}
   {%- if page.layout == 'blog/post' -%}{%- assign is_post = true -%}{%- endif -%}
   <nav class="lang-switch" aria-label="{{ lang_label | escape }}">
     <details>
-      <summary lang="{{ lang_info.bcp47 }}"><span class="lang-switch__icon" aria-hidden="true">🌐</span>{{ lang_info.label | escape }}</summary>
+      <summary title="{{ lang_label | escape }}: {{ lang_info.label | escape }}" aria-label="{{ lang_label | escape }}: {{ lang_info.label | escape }}"><i class="fa-solid fa-language lang-switch__icon lang-switch__icon--closed" aria-hidden="true"></i><i class="fa-solid fa-earth-americas lang-switch__icon lang-switch__icon--open" aria-hidden="true"></i></summary>
       <ul class="lang-switch__list">
         {%- for item in lang_list -%}
           {%- assign target = page.translations[item.code] -%}
