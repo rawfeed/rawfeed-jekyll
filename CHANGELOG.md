@@ -1,6 +1,22 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v1.1.0] - 2026-12-09
+
+### Bug Fixes
+
+- Declare bigdecimal and bump version to 1.1.0 ([`0bd85b0`](https://github.com/rawfeed/rawfeed-jekyll/commit/0bd85b02b9d2063340512da5e2c06cc43894a3a1))
+- Escape output, tighten CSP, vendor Chart.js, move terminal buttons ([`c41fa5d`](https://github.com/rawfeed/rawfeed-jekyll/commit/c41fa5d6b2e425409bcca2eeea6aedbdb656f03f))
+- Correct CLI exit codes, generators, build and config editing ([`59d6aaa`](https://github.com/rawfeed/rawfeed-jekyll/commit/59d6aaad16289d62a0f6d1a70f9e984be4ac736b))
+
+### Features
+
+- Icon-only language selector on the left ([`99218e8`](https://github.com/rawfeed/rawfeed-jekyll/commit/99218e8370d2f060b5d1b8fe81cf1de2c9a7a58f))
+- Add --lang and --ref options and lang:add ([`c329c7f`](https://github.com/rawfeed/rawfeed-jekyll/commit/c329c7f5ce7c8c6ece2bd52e3aacca9540e1b391))
+- Language selector, hreflang and per-language layouts ([`356ed52`](https://github.com/rawfeed/rawfeed-jekyll/commit/356ed52168ba5df36f0b8840c874d74d3de1a7b5))
+- Add dynamic multi-language generator ([`29d2624`](https://github.com/rawfeed/rawfeed-jekyll/commit/29d262429f8a323ac5f93de0f7c75a0d8b5926e1))
+- Support Google Cloud Fraud Defense and Cloudflare Turnstile ([`7310226`](https://github.com/rawfeed/rawfeed-jekyll/commit/7310226c076d854b848bb5b0e960decdebd105c2))
+
 ## [v1.0.3] - 2026-06-29
 
 ### Bug Fixes
