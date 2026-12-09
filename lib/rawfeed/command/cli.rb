@@ -80,6 +80,13 @@ module Rawfeed
           puts "Unknown restore task: #{task}"
           exit 1
         end
+      when "lang"
+        case task
+        when "add" then Rawfeed::Lang.add(args)
+        else
+          puts "Unknown lang task: #{task}"
+          exit 1
+        end
       when "list"
         case task
         when "posts" then Rawfeed::PostList.display

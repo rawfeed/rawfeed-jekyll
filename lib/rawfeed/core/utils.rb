@@ -1,5 +1,7 @@
 require "colorize"
 require "time"
+require "yaml"
+require_relative "language"
 
 module Rawfeed
   CONFIG = {
@@ -16,6 +18,87 @@ module Rawfeed
   # Provides helper functionality such as directory creation, slug generation,
   # date formatting, user prompts, and file payload compilation.
   class Utils
+    # Languages from layout.language.available in _data/generic.yml, as normalized codes.
+    # Empty when the file or the key is missing.
+    #
+    # @param generic_yml [String] path of generic.yml
+    # @return [Array<String>]
+    def self.languages(generic_yml = File.join(CONFIG['RESUME_DIR'], "generic.yml"))
+      return [] unless File.file?(generic_yml)
+
+      data = YAML.safe_load_file(generic_yml, permitted_classes: [Date, Time]) || {}
+      raw = data.dig("layout", "language", "available") if data.is_a?(Hash)
+      Rawfeed::I18n.parse_languages(raw).map(&:code)
+    rescue Psych::SyntaxError, SystemCallError => e
+      puts "[x] Could not read #{generic_yml}: #{e.message}".red
+      exit 1
+    end
+
+    # Decides which language a new file belongs to.
+    # With fewer than two languages configured, nothing changes (returns nil) and --lang is an
+    # error. With two or more, no --lang means the default (first) language.
+    #
+    # @param requested [String, nil] value of --lang
+    # @return [String, nil] language code, or nil when the site is not multi-language
+    def self.resolve_lang(requested)
+      langs = languages
+      if langs.size < 2
+        return nil if requested.nil?
+
+        puts "[x] --lang needs two or more languages in layout.language.available (_data/generic.yml).".red
+        exit 1
+      end
+
+      if requested.nil?
+        puts "[!] No --lang given, using the default language: #{langs.first}".yellow
+        return langs.first
+      end
+
+      code = Rawfeed::I18n::Language.normalize(requested)
+      unless code && langs.include?(code)
+        puts "[x] Unknown language #{requested.inspect}. Available: #{langs.join(', ')}".red
+        exit 1
+      end
+      code
+    end
+
+    # Reads --lang and --ref from the command line. Returns [lang, ref]; lang is nil for a
+    # single-language site.
+    def self.lang_args(argv = ARGV)
+      options, _rest = cli_options(argv, %w[lang ref])
+      [resolve_lang(options[:lang]), options[:ref]]
+    end
+
+    # "_posts" + "pt-br" => "_posts/pt-br"; without a language the folder is unchanged.
+    def self.lang_dir(base, lang)
+      lang ? File.join(base, lang) : base
+    end
+
+    # Takes --name VALUE and --name=VALUE out of the arguments.
+    #
+    # @return [Array(Hash, Array)] the options (symbol keys) and the arguments that are left
+    def self.cli_options(args, names)
+      options = {}
+      rest = []
+      list = args.dup
+      until list.empty?
+        arg = list.shift
+        name = names.find { |n| arg == "--#{n}" || arg.start_with?("--#{n}=") }
+        if name.nil?
+          rest << arg
+          next
+        end
+
+        value = arg.include?("=") ? arg.split("=", 2).last : list.shift
+        if value.nil? || value.empty? || value.start_with?("-")
+          puts "[x] Option --#{name} needs a value".red
+          exit 1
+        end
+        options[name.to_sym] = value
+      end
+      [options, rest]
+    end
+
     # Safely creates a directory if it does not already exist.
     #
     # @param path [String] The path of the directory to create.
@@ -86,7 +169,8 @@ module Rawfeed
     # @param message [String] The prompt message to ask the user for a title.
     # @param type [String] The type of content ('page' or other for time-prefixed files).
     # @return [Array<String>] An array containing [title, date, datetime, filename].
-    def self.engineer(directory, message, type)
+    def self.engineer(directory, message, type, lang: nil)
+      directory = lang_dir(directory, lang)
       self.create_directory(directory)
       # abort("Rake aborted: #{directory} directory not found.") unless FileTest.directory?(directory)
       begin

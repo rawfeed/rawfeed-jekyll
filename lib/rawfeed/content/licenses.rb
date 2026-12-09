@@ -8,9 +8,11 @@ require_relative "../core/utils"
 module Rawfeed
   class Licenses
     def self.restore_page
-      Rawfeed::Utils.create_directory(Rawfeed::CONFIG['PAGES_DIR'])
+      lang, _ref = Rawfeed::Utils.lang_args
+      pages_dir = Rawfeed::Utils.lang_dir(Rawfeed::CONFIG['PAGES_DIR'], lang)
+      Rawfeed::Utils.create_directory(pages_dir)
       slug = "licenses"
-      filepath = File.join(Rawfeed::CONFIG['PAGES_DIR'], "#{slug}.#{CONFIG['markdown_extension']}")
+      filepath = File.join(pages_dir, "#{slug}.#{CONFIG['markdown_extension']}")
 
       # capture ctrl+c
       trap("INT") do

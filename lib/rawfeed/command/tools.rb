@@ -59,6 +59,9 @@ module Rawfeed
         puts "  restore:contact   Restore the contact page"
         puts "  restore:licenses  Restore the licenses page"
         puts "  post:draft        Opens a selector to move drafts to posting"
+        puts "  lang:add CODE     Create the folders and data files of a language (e.g. pt-br)"
+        puts "                    create:draft|page and restore:* accept --lang CODE (and --ref NAME)"
+        puts "                    list:posts accepts --lang CODE"
         puts "\nLayout Commands:".bold
         puts "  home:about        Set the home page as the about page"
         puts "  home:blog         Set the home page as the weblog page"

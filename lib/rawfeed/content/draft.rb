@@ -7,7 +7,8 @@ require_relative "../core/utils"
 module Rawfeed
   class Draft
     def self.draft_create
-      array = Rawfeed::Utils.engineer(Rawfeed::CONFIG['DRAFTS_DIR'], 'Enter new draft title:', 'draft')
+      lang, ref = Rawfeed::Utils.lang_args
+      array = Rawfeed::Utils.engineer(Rawfeed::CONFIG['DRAFTS_DIR'], 'Enter new draft title:', 'draft', lang: lang)
 
       puts "Creating new draft: #{array[3]}"
 
@@ -16,6 +17,7 @@ module Rawfeed
         file.puts("layout: blog/post")
         file.puts("author: # \"Your Name\"")
         file.puts("title: #{array[0].to_json}")
+        file.puts("ref: #{ref.to_json}") if ref
         file.puts("description: \"Description of your post\"")
         file.puts("date: #{array[2]} -0300")
         file.puts("update_date: ")

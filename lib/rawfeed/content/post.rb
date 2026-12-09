@@ -1,12 +1,15 @@
 #encoding: utf-8
 
 require "colorize"
+require "fileutils"
+require "pathname"
+require "yaml"
 require_relative "../core/utils"
 
 module Rawfeed
   class Post
     def self.post
-      drafts = Dir.glob(File.join(Rawfeed::CONFIG['DRAFTS_DIR'], "*.#{Rawfeed::CONFIG['markdown_extension']}"))
+      drafts = Dir.glob(File.join(Rawfeed::CONFIG['DRAFTS_DIR'], "**", "*.#{Rawfeed::CONFIG['markdown_extension']}")).sort
 
       if drafts.empty?
         puts "No files found in #{Rawfeed::CONFIG['DRAFTS_DIR']}".yellow
@@ -16,7 +19,7 @@ module Rawfeed
       puts "Select the file to move:\n".cyan
 
       drafts.each_with_index do |file, index|
-        puts "#{index + 1} - #{File.basename(file)}"
+        puts "#{index + 1} - #{relative_to_drafts(file)}"
       end
       puts "#{drafts.size + 1} - move all"
       puts "#{drafts.size + 2} - cancel"
@@ -43,18 +46,23 @@ module Rawfeed
       end
     end
 
+    def self.relative_to_drafts(file)
+      Pathname.new(file).relative_path_from(Pathname.new(Rawfeed::CONFIG['DRAFTS_DIR'])).to_s
+    end
+
+    # Moves a draft to _posts, keeping its language folder (_drafts/pt-br/x.md -> _posts/pt-br/x.md).
     def self.move_file(file)
-      filename = File.basename(file)
-      destination = File.join(Rawfeed::CONFIG['POSTS_DIR'], filename)
+      relative = relative_to_drafts(file)
+      destination = File.join(Rawfeed::CONFIG['POSTS_DIR'], relative)
 
       if File.exist?(destination)
-        puts "[!] The file #{filename} already exists in #{Rawfeed::CONFIG['POSTS_DIR']}".yellow
+        puts "[!] The file #{relative} already exists in #{Rawfeed::CONFIG['POSTS_DIR']}".yellow
         return
       end
 
+      FileUtils.mkdir_p(File.dirname(destination))
       FileUtils.mv(file, destination)
-      puts "[*] #{filename} moved to #{Rawfeed::CONFIG['POSTS_DIR']}".green
-
+      puts "[*] #{relative} moved to #{Rawfeed::CONFIG['POSTS_DIR']}".green
     end
   end
 
@@ -62,7 +70,14 @@ module Rawfeed
   class PostList
     def self.display
       directory_base = Rawfeed::CONFIG['POSTS_DIR']
-      posts = Dir.glob(File.join(directory_base, "*.{md,markdown}"))
+      lang_opt, _rest = Rawfeed::Utils.cli_options(ARGV, %w[lang])
+      lang = nil
+      if lang_opt[:lang]
+        lang = Rawfeed::Utils.resolve_lang(lang_opt[:lang])
+        directory_base = Rawfeed::Utils.lang_dir(directory_base, lang)
+      end
+      pattern = lang ? "*.{md,markdown}" : File.join("**", "*.{md,markdown}")
+      posts = Dir.glob(File.join(directory_base, pattern))
 
       # Capture arguments in format --key=value
       args = {}
