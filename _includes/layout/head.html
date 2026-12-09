@@ -3,7 +3,7 @@
   <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta charset="utf-8">
-  {%- if page.url == '/' -%}
+  {%- if page.url == home_path -%}
     <title>
       {{ site_title | replace: '/', '' | default: theme_name }}
       |
@@ -21,11 +21,40 @@
   <meta name="description" content="{{ page.description | default: navbar.description | strip_html | truncate: 160 | escape }}">
   <meta name="author" content="{{ page.author | default: author | escape }}">
   <meta property="og:title" content="{{ page.title | default: site_title | escape }}">
-  <meta property="og:locale" content="{{ default.lang | replace: "-", "_" | default: "en_US" }}">
-  <meta property="og:locale:alternate" content="en_US">
+  {%- if multilang -%}
+    {%- assign canonical_url = page.url -%}
+    {%- comment -%} A post without a translation is the same text in every language: the default language is canonical. {%- endcomment -%}
+    {%- if page.neutral and page.collection == 'posts' and lang_code != i18n.default -%}
+      {%- assign canonical_url = page.translations[i18n.default] | default: page.url -%}
+    {%- endif -%}
+    <meta property="og:locale" content="{{ lang_info.og }}">
+    {%- for item in lang_list -%}
+      {%- if item.code != lang_code and page.translations[item.code] -%}
+        <meta property="og:locale:alternate" content="{{ item.og }}">
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
+    {%- assign canonical_url = page.url -%}
+    <meta property="og:locale" content="{{ default.lang | replace: "-", "_" | default: "en_US" }}">
+    <meta property="og:locale:alternate" content="en_US">
+  {%- endif -%}
   <meta property="og:description" content="{{ page.description | default: navbar.description | strip_html | truncate: 160 | escape }}">
-  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <link rel="canonical" href="{{ canonical_url | absolute_url }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
+  {%- if multilang -%}
+    {%- comment -%} hreflang: this page and the translations that exist. x-default is the default language. {%- endcomment -%}
+    <link rel="alternate" hreflang="{{ lang_info.bcp47 }}" href="{{ page.url | absolute_url }}">
+    {%- for item in lang_list -%}
+      {%- if item.code != lang_code and page.translations[item.code] -%}
+        <link rel="alternate" hreflang="{{ item.bcp47 }}" href="{{ page.translations[item.code] | absolute_url }}">
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if lang_code == i18n.default -%}
+      <link rel="alternate" hreflang="x-default" href="{{ page.url | absolute_url }}">
+    {%- elsif page.translations[i18n.default] -%}
+      <link rel="alternate" hreflang="x-default" href="{{ page.translations[i18n.default] | absolute_url }}">
+    {%- endif -%}
+  {%- endif -%}
   <meta property="og:site_name" content="{{ site_title | escape }}">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">

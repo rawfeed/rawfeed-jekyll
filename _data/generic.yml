@@ -4,6 +4,13 @@
 title: rawfeed
 author: "William C. Canin"
 
+# Multiple languages (optional). With two or more codes, every page gets a language prefix
+# (/pt-br/...) and the header shows a language selector. The first one is the default.
+# Create the folders and data files with: rawfeed lang:add pt-br
+# layout:
+#   language:
+#     available: ["pt-br", "en-us", "es-es"]
+
 # Here you change the language of the months of the date
 datelang:
   format: "%b %d, %Y"

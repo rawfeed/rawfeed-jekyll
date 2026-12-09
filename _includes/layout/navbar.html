@@ -39,11 +39,11 @@
     <div class="col-sm-3 d-flex flex-column justify-content-end navigation__column-home">
       {%- if index.layout == 'blog' -%}
         <span>[{{ navbar.menu.home.emoji | with_class: 'spacer' -}}
-          <a class="{% if page.url == "/" or page.url == "/index.html" %}menu-active{% endif %}" href="{{home_url}}">
+          <a class="{% if page.url == home_path or page.url == home_index_path %}menu-active{% endif %}" href="{{home_url}}">
             {{- navbar.menu.blog.title | default: 'blog' | downcase -}}</a>&nbsp;]</span>
       {%- else -%}
         <span>[{{ navbar.menu.home.emoji | with_class: 'spacer' -}}
-          <a class="{% if page.url == "/" or page.url == "/index.html" %}menu-active{% endif %}" href="{{home_url}}">
+          <a class="{% if page.url == home_path or page.url == home_index_path %}menu-active{% endif %}" href="{{home_url}}">
             {{- navbar.menu.home.title | default: 'home' | downcase -}}</a>&nbsp;]</span>
       {%- endif -%}
     </div>
@@ -131,11 +131,13 @@
           </div>
           <div class="menu-wrap-link">
             {{ navbar.menu.blog.tags.emoji | with_class: 'spacer' -}}
-            <a class="{% if page.url == "/blog/tags/" or page.url == "/blog/tags/index.html" %} menu-active{% endif %}" href="{{tags_url}}">{{- navbar.menu.blog.tags.title | default: 'tags' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
+            <a class="{% if page.url == tags_path or page.url == tags_index_path %} menu-active{% endif %}" href="{{tags_url}}">{{- navbar.menu.blog.tags.title | default: 'tags' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
           </div>
           {%- assign sorted_pages = site.pages | sort: 'order' -%}
           {%- for item in sorted_pages -%}
-            {%- if item.path contains '_pages/' and item.published != false and item.in_menu -%}
+            {%- assign in_lang = true -%}
+            {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
+            {%- if in_lang and item.path contains '_pages/' and item.published != false and item.in_menu -%}
               {%- unless item.url contains '/tags/' or item.url contains '404.html' -%}
                 <div class="menu-wrap-link">
                   {{ item.emoji | with_class: 'spacer' -}}
@@ -150,12 +152,12 @@
           </div>
         </div>
       {%- else -%}
-        {%- if page.url contains '/blog/' -%}
+        {%- if page.url contains blog_path -%}
           <div>
             {{ navbar.menu.blog.title | replace: '/', '' | replace: 'ls ', '' }}&nbsp;»
             <div class="menu-wrap-link">
               {{ navbar.menu.blog.emoji | with_class: 'spacer' -}}
-              <a class="{% if page.url == "/blog/" or page.url == "/blog/index.html" or page.url contains "/blog/page/" %} menu-active{% endif %}" href="{{blog_url}}">{{- navbar.menu.blog.subtitle -}}</a><strong class="separator">{{- menu_separator -}}</strong>
+              <a class="{% if page.url == blog_path or page.url == blog_index_path or page.url contains blog_page_path %} menu-active{% endif %}" href="{{blog_url}}">{{- navbar.menu.blog.subtitle -}}</a><strong class="separator">{{- menu_separator -}}</strong>
             </div>
             {%- if blog.search.enable -%}
               <span style="display: inline-block;">
@@ -165,7 +167,7 @@
             {%- endif -%}
             <div class="menu-wrap-link">
               {{ navbar.menu.blog.tags.emoji | with_class: 'spacer' -}}
-              <a class="{% if page.url == "/blog/tags/" or page.url == "/blog/tags/index.html" %} menu-active{% endif %}" href="{{tags_url}}">{{- navbar.menu.blog.tags.title | default: 'tags' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
+              <a class="{% if page.url == tags_path or page.url == tags_index_path %} menu-active{% endif %}" href="{{tags_url}}">{{- navbar.menu.blog.tags.title | default: 'tags' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
             </div>
             <div class="menu-wrap-link">
               {{ navbar.menu.blog.feed.emoji | with_class: 'spacer' -}}
@@ -193,7 +195,9 @@
               {%- endif -%}
               {%- assign sorted_pages = site.pages | sort: 'order' -%}
               {%- for item in sorted_pages -%}
-                {%- if item.path contains '_pages/' and item.in_menu -%}
+                {%- assign in_lang = true -%}
+                {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
+                {%- if in_lang and item.path contains '_pages/' and item.in_menu -%}
                   {%- unless item.url contains 'blog' or item.url contains '404.html' -%}
                     <div class="menu-wrap-link">
                       {{ item.emoji | with_class: 'spacer' -}}
@@ -217,7 +221,9 @@
               {%- endif -%}
               {%- assign sorted_pages = site.pages | sort: 'order' -%}
               {%- for item in sorted_pages -%}
-                {%- if item.path contains '_pages/' and item.published != false and item.in_menu -%}
+                {%- assign in_lang = true -%}
+                {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
+                {%- if in_lang and item.path contains '_pages/' and item.published != false and item.in_menu -%}
                   {%- unless item.url contains '/tags/' or item.url contains '404.html' -%}
                     <div class="menu-wrap-link">
                       {{ item.emoji | with_class: 'spacer' -}}
@@ -243,7 +249,8 @@
 
   <!-- row button light/dark -->
   <div class="row justify-content-end">
-    <div class="col-sm-2 d-flex justify-content-end">
+    <div class="{% if multilang %}col-sm-auto d-flex justify-content-end align-items-center gap-3{% else %}col-sm-2 d-flex justify-content-end{% endif %}">
+      {%- include layout/lang_switch.html -%}
       <span id="toggle-theme">
         <i class="fa-solid fa-moon"></i>
       </span>

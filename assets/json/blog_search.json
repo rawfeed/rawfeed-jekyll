@@ -4,8 +4,13 @@ layout: none
 
 {%- include assigned -%}
 
+{%- assign search_posts = site.posts -%}
+{%- if multilang -%}
+  {%- assign search_posts = site.posts | where: 'lang_code', lang_code -%}
+{%- endif -%}
+
 [
-  {%- for post in site.posts -%}
+  {%- for post in search_posts -%}
     {
       "title"    : {{ post.title | jsonify }},
       "date"     : {{ post.date | date: '%b %d, %Y' | jsonify }},

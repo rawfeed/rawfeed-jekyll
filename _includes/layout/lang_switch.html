@@ -1,0 +1,37 @@
+{%- comment -%}
+  Language selector. Only rendered when two or more languages are configured
+  (layout.language.available in _data/generic.yml). Needs the "assigned" include before it.
+  Each language links to the translation of the current page (page.translations, set from `ref`
+  or from the language copies of neutral content). When there is none, posts go to the blog of
+  that language and every other page goes to its home.
+{%- endcomment -%}
+{%- if multilang -%}
+  {%- assign lang_label = navbar.language.label | default: 'Language' -%}
+  {%- assign is_post = false -%}
+  {%- if page.layout == 'blog/post' -%}{%- assign is_post = true -%}{%- endif -%}
+  <nav class="lang-switch" aria-label="{{ lang_label | escape }}">
+    <details>
+      <summary lang="{{ lang_info.bcp47 }}"><span class="lang-switch__icon" aria-hidden="true">🌐</span>{{ lang_info.label | escape }}</summary>
+      <ul class="lang-switch__list">
+        {%- for item in lang_list -%}
+          {%- assign target = page.translations[item.code] -%}
+          {%- unless target -%}
+            {%- assign other_paths = site.rawfeed_i18n.paths[item.code] -%}
+            {%- if is_post -%}
+              {%- assign target = other_paths.blog | default: other_paths.home -%}
+            {%- else -%}
+              {%- assign target = other_paths.home -%}
+            {%- endif -%}
+          {%- endunless -%}
+          <li>
+            {%- if item.code == lang_code -%}
+              <span class="lang-switch__current" lang="{{ item.bcp47 }}" aria-current="true">{{ item.label | escape }}</span>
+            {%- else -%}
+              <a href="{{ target | relative_url }}" lang="{{ item.bcp47 }}" hreflang="{{ item.bcp47 }}" data-lang-switch="{{ item.code }}">{{ item.label | escape }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </details>
+  </nav>
+{%- endif -%}

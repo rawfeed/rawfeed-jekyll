@@ -4,7 +4,7 @@
 {%- if maintenance.enable != true -%}
   {%- assign index = site.pages | where: 'path', 'index.md' | first -%}
 
-  {%- if home.terminal.enable and page.url == '/' and index.layout == 'home' -%}
+  {%- if home.terminal.enable and page.url == home_path and index.layout == 'home' -%}
     {%- assign default_term = ' default-terminal' -%}
     {%- assign default_style = '' -%}
   {%- else -%}
@@ -16,7 +16,7 @@
   <!doctype html>
   <html
     id="top"
-    lang="{{ default.lang | default: 'en-US' }}"
+    lang="{{ html_lang }}"
     data-theme="light">
     <!-- head -->
     {%- include layout/head.html -%}
@@ -47,16 +47,19 @@
       <!-- scripts -->
       <script src="{{ '/assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js' | relative_url }}"></script>
       <script src="{{ '/assets/js/default.js' | relative_url }}"></script>
+      {%- if multilang -%}
+        <script src="{{ '/assets/js/i18n.js' | relative_url }}" defer></script>
+      {%- endif -%}
       {%- if page.url contains '/blog/' -%}
         <script src="{{ '/assets/vendors/fuse.min.js' | relative_url }}" defer></script>
       {%- endif -%}
-      <script src="{{ '/assets/js/blog.js' | relative_url }}"></script>
-      <script src="{{ '/assets/js/home.js' | relative_url }}"></script>
+      <script src="{{ js_path | append: 'blog.js' | relative_url }}"></script>
+      <script src="{{ js_path | append: 'home.js' | relative_url }}"></script>
       <script src="{{ '/assets/js/page.js' | relative_url }}"></script>
-      <script src="{{ '/assets/js/contact.js' | relative_url }}"></script>
-      <script src="{{ '/assets/js/donate.js' | relative_url }}"></script>
+      <script src="{{ js_path | append: 'contact.js' | relative_url }}"></script>
+      <script src="{{ js_path | append: 'donate.js' | relative_url }}"></script>
       {%- if page.toc.enable -%}
-        <script src="{{ '/assets/js/toc.js' | relative_url }}"></script>
+        <script src="{{ js_path | append: 'toc.js' | relative_url }}"></script>
       {%- endif -%}
     <!-- scripts -->
     </body>

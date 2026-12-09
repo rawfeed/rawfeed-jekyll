@@ -3,6 +3,9 @@ navbar:
   title: hey, i'm rawfeed-jekyll!
   description: "A batteries-included Jekyll framework and CLI"
   width: 860 # default: 860
+  # label of the language selector (shown only with two or more languages)
+  language:
+    label: Language
   # your website image or logo
   avatar:
     open: true

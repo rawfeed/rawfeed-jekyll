@@ -1,0 +1,65 @@
+// Language selector (see _includes/layout/lang_switch.html). A <details> element, so it also
+// works without JavaScript.
+.lang-switch {
+  position: relative;
+  font-size: inherit;
+
+  details {
+    position: relative;
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+    color: var(--text-color);
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible,
+    a:focus-visible {
+      outline: 2px dotted var(--primary-color);
+      outline-offset: 2px;
+    }
+  }
+
+  &__list {
+    position: absolute;
+    right: 0;
+    z-index: 1000;
+    margin: 4px 0 0;
+    padding: 6px 0;
+    min-width: 11rem;
+    list-style: none;
+    background: var(--bg-color);
+    border: 1px dotted var(--text-color);
+
+    li {
+      margin: 0;
+      padding: 0;
+    }
+
+    a,
+    span {
+      display: block;
+      padding: 6px 14px;
+      color: var(--text-color);
+      white-space: nowrap;
+    }
+
+    a:hover {
+      color: var(--primary-color);
+    }
+  }
+
+  &__current {
+    font-weight: bold;
+    color: var(--primary-color) !important;
+  }
+}

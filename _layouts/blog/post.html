@@ -74,8 +74,9 @@ layout: default
         {%- assign tags = page.tags | sort -%}
         <strong>[{{ "tags" | with_class: "spacer" }}]:</strong>
         {%- for tag in tags -%}
+          {%- assign tag_slug = tag | slugify -%}
           <li class="tag-list__item">
-            <a class="tag-list__link" href="{{ '/blog/tags/' | append: tag | relative_url }}">
+            <a class="tag-list__link" href="{{ tags_path | append: tag_slug | relative_url }}">
               {{ tag | escape }}
             </a>
           </li>
@@ -98,7 +99,11 @@ layout: default
     {%- assign related_posts_found = "" | split: "," -%}
 
     {%- for tag in page.tags -%}
-      {%- for post in site.tags[tag] -%}
+      {%- assign tag_posts = site.tags[tag] -%}
+      {%- if multilang -%}
+        {%- assign tag_posts = tag_posts | where: 'lang_code', lang_code -%}
+      {%- endif -%}
+      {%- for post in tag_posts -%}
         {%- assign related_posts_found = related_posts_found | push: post -%}
       {%- endfor -%}
     {%- endfor -%}

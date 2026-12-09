@@ -3,7 +3,7 @@ layout: default
 ---
 {%- include assigned -%}
 
-  {%- if home.terminal.enable and page.url == '/' -%}
+  {%- if home.terminal.enable and page.url == home_path -%}
   <div class="d-flex justify-content-center align-items-center mb-5 home home-terminal">
     <div id="terminal" class="terminal">
       <div class="terminal-header">
@@ -62,7 +62,7 @@ layout: default
 {%- endif -%}
 
 {%- if home.terminal.enable == false -%}
-  {%- if page.url == '/' and socials.enable -%}
+  {%- if page.url == home_path and socials.enable -%}
     {%- if page.text_center -%}
       {%- include markdown/socials pos="center" -%}
     {%- else -%}

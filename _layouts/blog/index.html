@@ -3,11 +3,17 @@ layout: default
 ---
 {%- include assigned -%}
 
+{%- comment -%} With several languages, only the posts of this page's language are listed. {%- endcomment -%}
+{%- assign lang_posts = site.posts -%}
+{%- if multilang -%}
+  {%- assign lang_posts = site.posts | where: 'lang_code', lang_code -%}
+{%- endif -%}
+
 {%- if page.pagination.enabled == true and site.pagination.enabled == true -%}
   {%- assign count_posts = paginator.total_posts -%}
 {%- else -%}
   {%- assign count_posts = 0 -%}
-  {%- for _ in site.posts -%}
+  {%- for _ in lang_posts -%}
     {%- capture count_posts -%} {{ count_posts | plus: 1 }} {%- endcapture -%}
   {%- endfor -%}
 {%- endif -%}
@@ -25,12 +31,12 @@ layout: default
       <h2 class="blog-subtitle">[&nbsp;{{ blog.subtitle | default: 'posts' }}:&nbsp;&nbsp;{{ count_posts }}&nbsp;]</h2>
     {%- endif -%}
 
-    {%- if site.posts.size > 0 -%}
+    {%- if lang_posts.size > 0 -%}
       <ul class="row blog-list">
         {%- if page.pagination.enabled == true and site.pagination.enabled == true -%}
           {%- assign posts = paginator.posts -%}
         {%- else -%}
-          {%- assign posts = site.posts -%}
+          {%- assign posts = lang_posts -%}
         {%- endif -%}
 
         {%- for post in posts -%}

@@ -1,36 +1,81 @@
 {%- assign theme_name = 'rawfeed' -%}
 
+{%- comment -%}
+  LANGUAGE
+  With two or more languages in layout.language.available (_data/generic.yml), the rawfeed i18n
+  plugin sets site.rawfeed_i18n. Pages without a language (404, pub/) use the default language.
+  Without it, everything below reads the same data as before.
+  Outputs: multilang, lang_code, html_lang, lang_list, lang_paths
+{%- endcomment -%}
+
+{%- assign i18n = site.rawfeed_i18n -%}
+{%- if i18n -%}
+  {%- assign multilang = true -%}
+  {%- assign lang_code = page.lang_code | default: i18n.default -%}
+  {%- assign lang_list = i18n.langs -%}
+  {%- assign lang_paths = i18n.paths[lang_code] -%}
+  {%- assign lang_info = i18n.langs | where: 'code', lang_code | first -%}
+  {%- assign html_lang = lang_info.bcp47 -%}
+  {%- assign screen_data = i18n.screen[lang_code] -%}
+  {%- assign generic = i18n.generic[lang_code] -%}
+{%- else -%}
+  {%- assign multilang = false -%}
+  {%- assign lang_code = '' -%}
+  {%- assign lang_list = '' | split: '' -%}
+  {%- assign lang_paths = '' | split: '' -%}
+  {%- assign screen_data = site.data.screen -%}
+  {%- assign generic = site.data.generic -%}
+  {%- assign html_lang = generic.default.lang | default: 'en-US' -%}
+{%- endif -%}
+
 {%- comment -%} URLS {%- endcomment -%}
 
+{%- assign home_path = lang_paths.home | default: '/' -%}
+{%- assign blog_path = lang_paths.blog | default: '/blog/' -%}
+{%- assign pixels_path = lang_paths.pixels | default: '/pixels/' -%}
+{%- assign tags_path = lang_paths.tags | default: '/blog/tags/' -%}
+{%- assign home_index_path = home_path | append: 'index.html' -%}
+{%- assign blog_index_path = blog_path | append: 'index.html' -%}
+{%- assign blog_page_path = blog_path | append: 'page/' -%}
+{%- assign tags_index_path = tags_path | append: 'index.html' -%}
+
 {%- assign project_url = 'https://rawfeed.github.io/rawfeed-jekyll' -%}
-{%- assign home_url = '/' | relative_url -%}
-{%- assign blog_url = '/blog/' | relative_url -%}
-{%- assign pixels_url = '/pixels/' | relative_url -%}
-{%- assign search_url = '/blog/?search=open' | relative_url -%}
-{%- assign tags_url = '/blog/tags/' | relative_url -%}
+{%- assign home_url = home_path | relative_url -%}
+{%- assign blog_url = blog_path | relative_url -%}
+{%- assign pixels_url = pixels_path | relative_url -%}
+{%- assign search_url = blog_path | append: '?search=open' | relative_url -%}
+{%- assign tags_url = tags_path | relative_url -%}
 {%- assign feed_url = '/feed.xml' | relative_url -%}
 {%- assign pub_url = '/pub/' -%}
 
+{%- comment -%} Liquid-rendered scripts and the search index have one copy per language {%- endcomment -%}
+{%- if multilang -%}
+  {%- assign js_path = '/assets/js/' | append: lang_code | append: '/' -%}
+  {%- assign search_json_path = '/assets/json/' | append: lang_code | append: '/blog_search.json' -%}
+{%- else -%}
+  {%- assign js_path = '/assets/js/' -%}
+  {%- assign search_json_path = '/assets/json/blog_search.json' -%}
+{%- endif -%}
+
 {%- comment -%} SCREEN {%- endcomment -%}
 
-{%- assign generic = site.data.generic -%}
-{%- assign blog = site.data.screen.blog.blog -%}
-{%- assign contact = site.data.screen.contact.contact -%}
-{%- assign donate = site.data.screen.donate.donate -%}
-{%- assign footer = site.data.screen.footer.footer -%}
-{%- assign head = site.data.screen.head.head -%}
-{%- assign home = site.data.screen.home.home -%}
-{%- assign maintenance = site.data.screen.maintenance.maintenance -%}
-{%- assign navbar = site.data.screen.navbar.navbar -%}
-{%- assign page_data = site.data.screen.page.page -%}
-{%- assign pixels = site.data.screen.pixels.pixels -%}
-{%- assign pub = site.data.screen.pub.pub -%}
-{%- assign resume = site.data.screen.resume -%}
-{%- assign socials = site.data.screen.socials.socials -%}
+{%- assign blog = screen_data.blog.blog -%}
+{%- assign contact = screen_data.contact.contact -%}
+{%- assign donate = screen_data.donate.donate -%}
+{%- assign footer = screen_data.footer.footer -%}
+{%- assign head = screen_data.head.head -%}
+{%- assign home = screen_data.home.home -%}
+{%- assign maintenance = screen_data.maintenance.maintenance -%}
+{%- assign navbar = screen_data.navbar.navbar -%}
+{%- assign page_data = screen_data.page.page -%}
+{%- assign pixels = screen_data.pixels.pixels -%}
+{%- assign pub = screen_data.pub.pub -%}
+{%- assign resume = screen_data.resume -%}
+{%- assign socials = screen_data.socials.socials -%}
 
 {%- comment -%} VALUES {%- endcomment -%}
 
-{%- assign datelang = site.data.generic.datelang -%}
-{%- assign default = site.data.generic.default -%}
-{%- assign site_title = site.data.generic.title -%}
-{%- assign author = site.data.generic.author -%}
+{%- assign datelang = generic.datelang -%}
+{%- assign default = generic.default -%}
+{%- assign site_title = generic.title -%}
+{%- assign author = generic.author -%}

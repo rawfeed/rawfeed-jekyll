@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
   --------------------------------------------------------------------------------------------------
   */
   let fuse;
-  const searchJsonUrl = {{ '/assets/json/blog_search.json' | relative_url | jsonify }};
+  const searchJsonUrl = {{ search_json_path | relative_url | jsonify }};
 
   fetch(searchJsonUrl)
     .then(response => response.json())
