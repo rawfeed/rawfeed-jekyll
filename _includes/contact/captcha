@@ -35,7 +35,7 @@
     {%- assign captcha_action = captcha_cfg.turnstile.action | default: 'contact' | strip -%}
     {%- assign captcha_theme = captcha_cfg.turnstile.theme | default: 'auto' | strip | downcase -%}
   {%- else -%}
-    {%- comment -%} DEPRECATED (v1.0.4): head.google.recaptcha.pubkey {%- endcomment -%}
+    {%- comment -%} DEPRECATED (v1.1.0): head.google.recaptcha.pubkey {%- endcomment -%}
     {%- assign captcha_legacy_key = head.google.recaptcha.pubkey | default: '' | strip -%}
     {%- if captcha_legacy_key != '' -%}
       {%- assign captcha_provider = 'fraud_defense' -%}

@@ -97,6 +97,8 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency "rake", "~> 13.0"
   spec.add_runtime_dependency "uglifier", "~> 4.2.0"
   spec.add_runtime_dependency "logger", "~> 1.4"
+  # liquid (a Jekyll dependency) requires bigdecimal, which Ruby 3.4 no longer ships as a default gem.
+  spec.add_runtime_dependency "bigdecimal", ">= 3.1", "< 5"
   # Note: rubyzip is not a runtime dependency here. Jekyll requires each runtime dependency by its
   # gem name, and the library is loaded as "zip", so it would break every build. Sites declare it in
   # their Gemfile (`gem "rubyzip", require: "zip"`); `rawfeed backup` reports it if it is missing.
