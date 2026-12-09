@@ -3,7 +3,7 @@
 source "https://rubygems.org"
 
 # Utilities
-gem "rubyzip", "~> 2.3", require: "zip"
+gem "rubyzip", "~> 3.7", require: "zip"
 
 ## [ rawfeed ] Do not modify this block unless you know what you are doing.
 if ENV["RAWFEED_DEV_PATH"] && File.directory?(ENV["RAWFEED_DEV_PATH"])
