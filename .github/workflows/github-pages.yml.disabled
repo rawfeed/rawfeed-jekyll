@@ -2,46 +2,65 @@
 # development.
 
 ### --- Dear user, uncomment this block if you want to publish the site on GitHub Pages.
+# Then, in the repository settings, open Pages and set "Build and deployment" to "GitHub Actions".
 
 # name: GitHub Pages
 #
-# # Controls when the action will run.
 # on:
 #   push:
 #     branches:
 #       - main
-
-# # Sets permissions for the GITHUB_TOKEN token
+#   workflow_dispatch:
+#
+# # Only what the deployment needs. The Pages source is set to "GitHub Actions".
 # permissions:
-#   contents: write
-
-# # A single job that builds and deploys the site
+#   contents: read
+#   pages: write
+#   id-token: write
+#
+# # One deployment at a time. A new push waits for the running one instead of racing it.
+# concurrency:
+#   group: pages
+#   cancel-in-progress: false
+#
 # jobs:
-#   build-deploy:
+#   build:
 #     runs-on: ubuntu-latest
 #     steps:
-#       - uses: actions/checkout@v2
-
+#       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+#
 #       - name: Setup Ruby
-#         uses: ruby/setup-ruby@v1
+#         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
 #         with:
-#           ruby-version: "3.3"
+#           ruby-version: "3.4"
 #           bundler-cache: true
-
-#       - name: Bundle - Install dependencies gems
-#         run: |
-#           bundle config set --local path '.bundle-cache'
-#           bundle install
-
-#       - name: rawfeed - Build site
-#         run: |
-#           bundle exec rawfeed build
-
-#       - name: Deploy GitHub Pages
-#         uses: peaceiris/actions-gh-pages@v3
-#         if: github.ref == 'refs/heads/main'
+#
+#       - name: Setup Node
+#         uses: actions/setup-node@v4
 #         with:
-#           github_token: ${{ secrets.GITHUB_TOKEN }}
-#           publish_dir: ./_site
+#           node-version: "20"
+#
+#       - name: Install dependencies
+#         run: npm install
+#
+#       - name: Build site
+#         env:
+#           JEKYLL_ENV: production
+#         run: npm run build
+#
+#       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+#       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+#         with:
+#           path: ./_site
+#
+#   deploy:
+#     needs: build
+#     runs-on: ubuntu-latest
+#     environment:
+#       name: github-pages
+#       url: ${{ steps.deployment.outputs.page_url }}
+#     steps:
+#       - id: deployment
+#         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.1
 
 ### --- Dear user, uncomment this block if you want to publish the site on GitHub Pages.

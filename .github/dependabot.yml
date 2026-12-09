@@ -1,0 +1,12 @@
+# Weekly update pull requests for the GitHub Actions versions (pinned by commit SHA in the workflows)
+# and for the Ruby gems in the Gemfile and Gemfile.lock.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: bundler
+    directory: "/"
+    schedule:
+      interval: weekly

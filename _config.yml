@@ -80,3 +80,7 @@ exclude:
   - tmp
   - lib
   - pkg
+  - Dockerfile
+  - docker-compose.yml
+  - cliff.toml
+  - "backup-*.zip"

@@ -2,6 +2,7 @@
   "name": "rawfeed-jekyll",
   "dockerComposeFile": "../docker-compose.yml",
   "service": "rawfeed",
+  "remoteUser": "rawfeed",
   "workspaceFolder": "/srv/jekyll",
 
   "forwardPorts": [4000, 35729],

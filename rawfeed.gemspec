@@ -14,14 +14,25 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = ">= 3.0.0"
 
+  # Vendor files the theme actually loads. Other files in assets/vendors (source maps, ESM and
+  # RTL builds, unused Bootstrap CSS) are not shipped.
+  vendor_files = %w[
+    assets/vendors/bootstrap-5.2.3/css/bootstrap.min.css
+    assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js
+    assets/vendors/chartjs-4.4.1/chart.umd.js
+    assets/vendors/chartjs-4.4.1/LICENSE.md
+    assets/vendors/fuse.min.js
+  ].freeze
+
   # Note: The files will only be inside the gem after "git commit"
   spec.files = `git ls-files -z`.split("\x0").select do |f|
+    next false if f.start_with?("assets/vendors/") && !vendor_files.include?(f)
+
     # Directories we want to include (everything inside)
     include_dirs = %w[
       lib
       exe
       assets
-      template
       blog
       pixels
       _includes
@@ -36,7 +47,7 @@ Gem::Specification.new do |spec|
     # Specific files we want to include
     include_files = %w[
       Gemfile
-      .github/workflows/github-pages.yml
+      .github/workflows/github-pages.yml.disabled
       .gitlab/ci/gitlab-pages.yml
       .editorconfig
       .hidden
@@ -62,7 +73,10 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
-  spec.metadata["source_code_uri"] = spec.homepage
+  spec.metadata["rubygems_mfa_required"] = "true"
+  spec.metadata["source_code_uri"] = "https://github.com/rawfeed/rawfeed-jekyll"
+  spec.metadata["bug_tracker_uri"] = "https://github.com/rawfeed/rawfeed-jekyll/issues"
+  spec.metadata["documentation_uri"] = "https://rawfeed.github.io/rawfeed-jekyll/docs/"
   spec.metadata["changelog_uri"]  = "https://rawfeed.github.io/rawfeed-jekyll/changelog/"
 
   # Executables
@@ -83,6 +97,9 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency "rake", "~> 13.0"
   spec.add_runtime_dependency "uglifier", "~> 4.2.0"
   spec.add_runtime_dependency "logger", "~> 1.4"
+  # Note: rubyzip is not a runtime dependency here. Jekyll requires each runtime dependency by its
+  # gem name, and the library is loaded as "zip", so it would break every build. Sites declare it in
+  # their Gemfile (`gem "rubyzip", require: "zip"`); `rawfeed backup` reports it if it is missing.
 
   # Jekyll and related gems are specified in the Gemfile created by the installer.
   # They are only needed when running Jekyll commands (serve, build) on the created site.

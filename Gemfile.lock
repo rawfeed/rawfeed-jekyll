@@ -30,8 +30,20 @@ GEM
     eventmachine (1.2.7)
     execjs (2.10.1)
     faraday-retry (1.0.4)
+    ffi (1.17.4)
+    ffi (1.17.4-aarch64-linux-gnu)
+    ffi (1.17.4-arm64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
     forwardable-extended (2.6.0)
+    google-protobuf (4.34.1)
+      bigdecimal
+      rake (~> 13.3)
+    google-protobuf (4.34.1-aarch64-linux-gnu)
+      bigdecimal
+      rake (~> 13.3)
+    google-protobuf (4.34.1-arm64-darwin)
+      bigdecimal
+      rake (~> 13.3)
     google-protobuf (4.34.1-x86_64-linux-gnu)
       bigdecimal
       rake (~> 13.3)
@@ -105,6 +117,13 @@ GEM
     rspec-support (3.13.7)
     rubyzip (2.4.1)
     safe_yaml (1.0.5)
+    sass-embedded (1.99.0)
+      google-protobuf (~> 4.31)
+      rake (>= 13)
+    sass-embedded (1.99.0-aarch64-linux-gnu)
+      google-protobuf (~> 4.31)
+    sass-embedded (1.99.0-arm64-darwin)
+      google-protobuf (~> 4.31)
     sass-embedded (1.99.0-x86_64-linux-gnu)
       google-protobuf (~> 4.31)
     terminal-table (3.0.2)
@@ -115,6 +134,10 @@ GEM
     webrick (1.9.2)
 
 PLATFORMS
+  aarch64-linux
+  arm64-darwin
+  ruby
+  x86_64-linux
   x86_64-linux-gnu
 
 DEPENDENCIES

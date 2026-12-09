@@ -17,3 +17,6 @@ pkg/
 .log
 *.gem
 .envrc
+
+# Backups made by `rawfeed backup` (default folder: tmp/)
+backup-*.zip

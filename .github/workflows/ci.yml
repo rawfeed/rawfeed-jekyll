@@ -8,6 +8,10 @@ on:
     branches:
       - main
 
+# Read-only by default. Only the release job can write.
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Test (Ruby ${{ matrix.ruby }})
@@ -22,10 +26,10 @@ jobs:
           - "3.4"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Ruby ${{ matrix.ruby }}
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -80,20 +84,22 @@ jobs:
   release:
     name: GitHub Release and CHANGELOG
     needs: [test]
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test-ci') && github.event_name == 'push'
+    # Only main publishes. No other branch can publish the gem.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    # Protect the environment in the repository settings (required reviewers) to approve each release.
+    environment: release
 
     permissions:
       contents: write
-      # id-token: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
           bundler-cache: false
@@ -103,48 +109,55 @@ jobs:
           RAWFEED_DEV_PATH: ${{ github.workspace }}
         run: bundle install --jobs 4 --retry 3
 
-      - name: Get version and check if already released
+      - name: Get version and check what is already published
         id: version
+        env:
+          REPO: ${{ github.repository }}
         run: |
           VERSION=$(ruby -Ilib -e 'require "rawfeed/core/version"; puts Rawfeed::VERSION')
-          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
           TAG="v${VERSION}"
+
           if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "ALREADY_RELEASED=true" >> $GITHUB_OUTPUT
-            echo "Tag $TAG already exists, skipping release."
+            echo "ALREADY_RELEASED=true" >> "$GITHUB_OUTPUT"
+            echo "Tag $TAG already exists, skipping the GitHub release and CHANGELOG."
           else
-            echo "ALREADY_RELEASED=false" >> $GITHUB_OUTPUT
-            echo "Tag $TAG not found, will create release."
+            echo "ALREADY_RELEASED=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          # Check RubyGems itself, not the tag: a run that failed after the gem push must not
+          # skip the push on the next run, and a finished gem must not be pushed twice.
+          if curl -fsS "https://rubygems.org/api/v1/versions/rawfeed.json" \
+               | jq -e --arg v "$VERSION" 'any(.[]; .number == $v)' >/dev/null; then
+            echo "GEM_PUBLISHED=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "GEM_PUBLISHED=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build gem
-        if: steps.version.outputs.ALREADY_RELEASED == 'false'
         run: gem build rawfeed.gemspec
 
       - name: Push to RubyGems
-        if: steps.version.outputs.ALREADY_RELEASED == 'false'
-        run: |
-          mkdir -p ~/.gem
-          cat > ~/.gem/credentials << EOF
-          ---
-          :rubygems_api_key: ${{ secrets.RUBYGEMS_API_KEY }}
-          EOF
-          chmod 0600 ~/.gem/credentials
-          gem push rawfeed-*.gem
+        if: steps.version.outputs.GEM_PUBLISHED == 'false'
+        env:
+          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+        run: gem push rawfeed-*.gem
 
       - name: Create GitHub Release
         if: steps.version.outputs.ALREADY_RELEASED == 'false'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.VERSION }}
+          REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          SHA: ${{ github.sha }}
         run: |
-          VERSION="${{ steps.version.outputs.VERSION }}"
           TAG="v${VERSION}"
-          REPO="${{ github.repository }}"
-          BASE="${{ github.server_url }}/$REPO"
+          BASE="${SERVER_URL}/${REPO}"
 
-          NOTES=$(gh api "repos/$REPO/releases/generate-notes" \
+          NOTES=$(gh api "repos/${REPO}/releases/generate-notes" \
             --field tag_name="$TAG" \
-            --field target_commitish="${{ github.sha }}" \
+            --field target_commitish="$SHA" \
             --jq '.body')
 
           printf '%s\n' \
@@ -169,17 +182,19 @@ jobs:
             '---' \
             '' \
             "${NOTES}" \
-            > /tmp/release-body.md
+            > "$RUNNER_TEMP/release-body.md"
 
+          # --target pins the tag to the commit that was tested, not to whatever main is now.
           gh release create "$TAG" \
             --title "rawfeed v${VERSION}" \
             --repo "$REPO" \
-            --notes-file /tmp/release-body.md \
+            --target "$SHA" \
+            --notes-file "$RUNNER_TEMP/release-body.md" \
             rawfeed-*.gem
 
       - name: Generate CHANGELOG
         if: steps.version.outputs.ALREADY_RELEASED == 'false'
-        uses: orhun/git-cliff-action@v4
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
           config: cliff.toml
           args: --verbose --tag v${{ steps.version.outputs.VERSION }}
@@ -190,6 +205,8 @@ jobs:
 
       - name: Commit CHANGELOG
         if: steps.version.outputs.ALREADY_RELEASED == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -197,5 +214,5 @@ jobs:
           git pull --rebase
           git stash pop
           git add CHANGELOG.md
-          git diff --staged --quiet || git commit -m "chore: update CHANGELOG for v${{ steps.version.outputs.VERSION }} [skip ci]"
+          git diff --staged --quiet || git commit -m "chore: update CHANGELOG for v${VERSION} [skip ci]"
           git push
