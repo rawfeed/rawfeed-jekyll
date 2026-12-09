@@ -1,6 +1,7 @@
 #encoding: utf-8
 
 require "colorize"
+require "json"
 require_relative "../core/utils"
 
 module Rawfeed
@@ -14,7 +15,7 @@ module Rawfeed
         file.puts("---")
         file.puts("layout: blog/post")
         file.puts("author: # \"Your Name\"")
-        file.puts("title: \"#{array[0]}\"")
+        file.puts("title: #{array[0].to_json}")
         file.puts("description: \"Description of your post\"")
         file.puts("date: #{array[2]} -0300")
         file.puts("update_date: ")

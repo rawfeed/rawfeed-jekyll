@@ -18,13 +18,21 @@ module Rawfeed
         "_site"
       ].freeze
 
+      # Removes a path and stops with an error if it is still there (rm_rf would hide permission failures).
+      def self.remove_path(path)
+        FileUtils.rm_r(path)
+      rescue SystemCallError => e
+        puts "[!] Could not remove #{path}: #{e.message}".red
+        exit 1
+      end
+
       def self.clean_jekyll_cache
         puts "Cleaning Jekyll cache...".yellow
         deleted_paths = []
 
         JEKYLL_CACHE_PATHS.each do |path|
           if File.exist?(path) || Dir.exist?(path)
-            FileUtils.rm_rf(path)
+            remove_path(path)
             deleted_paths << path
           end
         end
@@ -43,7 +51,7 @@ module Rawfeed
 
         PROJECT_PATHS.each do |path|
           if File.exist?(path) || Dir.exist?(path)
-            FileUtils.rm_rf(path)
+            remove_path(path)
             deleted_paths << path
           end
         end

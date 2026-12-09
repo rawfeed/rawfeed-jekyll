@@ -1,3 +1,5 @@
+require "fileutils"
+require "colorize"
 require "rawfeed/root"
 
 module Rawfeed
@@ -11,29 +13,42 @@ module Rawfeed
     end
 
     # Generic function to copy files or folders
-    # If dest is a nested directory, it automatically creates the parent directories
-    def self.copy_items(items, dest_path, force = false)
+    # If dest is a nested directory, it automatically creates the parent directories.
+    # With force, existing destination items are moved to a backup folder first, never deleted.
+    def self.copy_items(items, dest_path, force = false, backup_dir = nil)
       items.each do |src, dest_rel|
         dest = File.join(dest_path, dest_rel)
 
-        # Creates parent directory if it doesn't exist.
-        FileUtils.mkdir_p(File.dirname(dest))
-
         if File.exist?(src) || Dir.exist?(src)
-          # Remove destination if it already exists and force is true
-          if force && (File.exist?(dest) || Dir.exist?(dest))
-            if Dir.exist?(dest)
-              FileUtils.rm_rf(dest)
-            else
-              File.delete(dest)
-            end
+          if force && (File.exist?(dest) || File.symlink?(dest))
+            backup_dir ||= make_backup_dir(dest_path)
+            backup_target = File.join(backup_dir, dest_rel)
+            FileUtils.mkdir_p(File.dirname(backup_target))
+            FileUtils.mv(dest, backup_target)
+            puts "Moved existing #{dest_rel} to #{backup_target}".yellow
           end
 
+          # Creates parent directory if it doesn't exist.
+          FileUtils.mkdir_p(File.dirname(dest))
           FileUtils.cp_r(src, dest)
         else
           puts "Warning: #{src} not found".yellow
         end
       end
+      backup_dir
+    end
+
+    # Creates a timestamped folder inside the site to keep items replaced by --force.
+    def self.make_backup_dir(dest_path)
+      stamp = Time.now.strftime("%Y%m%d%H%M%S")
+      File.join(dest_path, "rawfeed-backup-#{stamp}").tap { |dir| FileUtils.mkdir_p(dir) }
+    end
+
+    # True when the target folder is the gem itself or one of its folders (copying would delete the source).
+    def self.inside_gem?(target, gem_dir)
+      target = File.expand_path(target)
+      source = File.expand_path(gem_dir)
+      target == source || target.start_with?("#{source}/")
     end
 
     def self.create_new_site(path, *args)
@@ -43,16 +58,24 @@ module Rawfeed
       path = "." if path.nil? || path.empty?
       actual_path = File.expand_path(path)
 
+      if inside_gem?(actual_path, gem_root)
+        puts "Refusing to create a site inside the rawfeed gem itself: #{actual_path}".red
+        exit 1
+      end
+
+      if File.exist?(actual_path) && !File.directory?(actual_path)
+        puts "#{path} exists and is not a directory.".red
+        exit 1
+      end
+
       # Check if directory exists and is not empty
       if Dir.exist?(actual_path)
         entries = Dir.entries(actual_path) - [".", ".."]
 
-        if entries.any?
-          unless force
-            puts "Directory #{path} is not empty!".red
-            puts "Use the --force flag to proceed: rawfeed new #{path} --force".yellow
-            return
-          end
+        if entries.any? && !force
+          puts "Directory #{path} is not empty!".red
+          puts "Use the --force flag to proceed: rawfeed new #{path} --force".yellow
+          exit 1
         end
       else
         FileUtils.mkdir_p(actual_path)
@@ -68,7 +91,7 @@ module Rawfeed
         [File.join(gem_dir, "404.html"), "404.html"],
         [File.join(gem_dir, ".gitignore"), ".gitignore"],
         [File.join(gem_dir, ".gitlab/ci/gitlab-pages.yml"), ".gitlab/ci/gitlab-pages.yml"],
-        [File.join(gem_dir, ".github/workflows/github-pages.yml"), ".github/workflows/github-pages.yml"],
+        [File.join(gem_dir, ".github/workflows/github-pages.yml.disabled"), ".github/workflows/github-pages.yml.disabled"],
         [File.join(gem_dir, ".editorconfig"), ".editorconfig"],
         [File.join(gem_dir, ".hidden"), ".hidden"],
         [File.join(gem_dir, "robots.txt"), "robots.txt"],
@@ -82,7 +105,10 @@ module Rawfeed
         [File.join(gem_dir, "assets/images"), "assets/images"]
       ]
 
-      copy_items(items_to_copy, actual_path, force)
+      backup_dir = copy_items(items_to_copy, actual_path, force)
+      if backup_dir
+        puts "Previous files were kept in #{backup_dir}. Delete that folder when you no longer need them.".yellow
+      end
 
       # --- Bundle config set ---
       puts <<~MSG.yellow.bold
@@ -126,7 +152,7 @@ module Rawfeed
     #     # Utilities
     #     gem "colorize", "~> 1.1.0"
     #     gem "logger", "~> 1.4"
-    #     gem "rubyzip", "~> 2.3"
+    #     gem "rubyzip", "~> 2.3", require: "zip"
 
     #     # Build and minification
     #     gem "uglifier", "~> 4.2.0"

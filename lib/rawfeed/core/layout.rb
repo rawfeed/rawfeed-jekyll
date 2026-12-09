@@ -2,29 +2,27 @@
 
 require 'yaml'
 require "colorize"
+require "fileutils"
 
 module Rawfeed
   class Layout
     CONFIG_PATH = Rawfeed::CONFIG['CONFIG_YML']
     BACKUP_PATH = "_config.yml.bak"
+    # Matches the YAML front matter block at the start of a file (LF or CRLF line endings).
+    FRONT_MATTER = /\A(---[ \t]*\r?\n.*?\r?\n---[ \t]*\r?\n?)/m
 
     def self.home_about(verbose)
-      file = "index.md"
-      content = File.read(file)
-      updated = content.gsub(/^layout:\s*\S+$/, "layout: home")
-      File.write(file, updated)
+      set_front_matter("index.md", "layout", "home")
 
       if verbose
         puts "Home page changed to 'about' successfully!".green
       end
     end
-    def self.home_blog
-      file = "index.md"
-      content = File.read(file)
-      updated = content.gsub(/^layout:\s*\S+$/, "layout: blog/index")
-      File.write(file, updated)
 
-       puts "Home page changed to 'blog' successfully!".green
+    def self.home_blog
+      set_front_matter("index.md", "layout", "blog/index")
+
+      puts "Home page changed to 'blog' successfully!".green
     end
 
     def self.change_yml(section, key, new_value, path_match = nil)
@@ -43,13 +41,15 @@ module Rawfeed
 
       # === CASE 1: defaults → scope.path ===
       if section == "defaults"
-        path_indices = lines.each_index.select { |i| lines[i] =~ /^\s*path:\s*["']?#{Regexp.escape(path_match)}["']?/ }
+        # The path must match exactly: "_posts" must not match "_posts_old".
+        path_re = /^\s*path:\s*["']?#{Regexp.escape(path_match)}["']?[ \t]*(#.*)?\r?$/
+        path_indices = lines.each_index.select { |i| lines[i] =~ path_re }
         path_indices.each do |path_i|
           start_i = (0..path_i).to_a.reverse.find { |j| lines[j] =~ /^\s*-\s*scope:/ }
           next unless start_i
 
           values_i = ((start_i + 1)..[lines.length - 1, start_i + 40].min)
-                      .find { |k| lines[k] =~ /^\s*values:\s*$/ }
+                      .find { |k| lines[k] =~ /^\s*values:[ \t]*(#.*)?\r?$/ }
           next unless values_i
 
           dash_indent = lines[start_i][/^\s*/].size
@@ -58,7 +58,7 @@ module Rawfeed
           while m < lines.length
             line = lines[m]
             break if line =~ /^\s*-\s*scope:/ && line[/^\s*/].size == dash_indent
-            break if line =~ /^\S/ && line[/^\s*/].size <= dash_indent
+            break if line =~ /^[^\s#]/ && line[/^\s*/].size <= dash_indent
             if line =~ /^\s*#{key}\s*:/
               published_i = m
               break
@@ -68,7 +68,7 @@ module Rawfeed
 
           if published_i
             indent = lines[published_i][/^\s*/]
-            end_comment = lines[published_i][/#.*/] ? " " + lines[published_i][/#.*/] : ""
+            end_comment = lines[published_i][/#.*/] ? " " + lines[published_i][/#.*/].chomp : ""
             lines[published_i] = "#{indent}#{key}: #{yaml_value}#{end_comment}\n"
             modified = true
           else
@@ -81,7 +81,8 @@ module Rawfeed
 
       # === CASE 2: Simple section, e.g. pagination.enabled ===
       else
-        section_i = lines.find_index { |l| l =~ /^#{section}:\s*$/ }
+        section_re = /^#{Regexp.escape(section)}:[ \t]*(#.*)?\r?$/
+        section_i = lines.find_index { |l| l =~ section_re }
         if section_i
           indent_section = lines[section_i][/^\s*/]
           key_indent = indent_section + "  "
@@ -89,7 +90,8 @@ module Rawfeed
           m = section_i + 1
           while m < lines.length
             line = lines[m]
-            break if line =~ /^\S/ # new top-level section
+            # A new top-level key ends the section. Comment lines do not.
+            break if line =~ /^[^\s#]/
             if line =~ /^\s*#{key}\s*:/
               key_i = m
               break
@@ -99,7 +101,7 @@ module Rawfeed
 
           if key_i
             indent = lines[key_i][/^\s*/]
-            end_comment = lines[key_i][/#.*/] ? " " + lines[key_i][/#.*/] : ""
+            end_comment = lines[key_i][/#.*/] ? " " + lines[key_i][/#.*/].chomp : ""
             lines[key_i] = "#{indent}#{key}: #{yaml_value}#{end_comment}\n"
             modified = true
           else
@@ -110,35 +112,64 @@ module Rawfeed
       end
 
       unless modified
-        return { changed: false, message: "Nothing changed (structure not found)" }
+        puts "[!] Could not change #{section}.#{key} in #{CONFIG_PATH}: the setting was not found".red
+        exit 1
       end
 
-      File.write(BACKUP_PATH, File.read(CONFIG_PATH))
-      File.open(CONFIG_PATH, "w") { |f| f.write(lines.join) }
+      # The original file is saved once per run, before the first change, so a second
+      # change in the same run does not overwrite the backup with a half-edited file.
+      @backup_written ||= begin
+        FileUtils.cp(CONFIG_PATH, BACKUP_PATH)
+        true
+      end
+      write_atomic(CONFIG_PATH, lines.join)
 
       { changed: true, backup: BACKUP_PATH, path: CONFIG_PATH }
     end
 
     def self.blog_index(value)
-      file = "blog/index.md"
-      content = File.read(file)
-      updated_published = content.gsub(/^published:\s*\S+$/, "published: #{value}")
-      updated = updated_published.gsub(/^  enabled:\s*\S+$/, "  enabled: #{value}")
-      File.write(file, updated)
+      set_front_matter("blog/index.md", "published", value)
+      set_front_matter("blog/index.md", "enabled", value, indented: true)
     end
 
     def self.pixels_index(value)
-      file = "pixels/index.md"
-      content = File.read(file)
-      updated = content.gsub(/^published:\s*\S+$/, "published: #{value}")
-      File.write(file, updated)
+      set_front_matter("pixels/index.md", "published", value)
     end
 
     def self.tags_index(value)
-      file = "blog/tags/index.md"
-      content = File.read(file)
-      updated = content.gsub(/^published:\s*\S+$/, "published: #{value}")
-      File.write(file, updated)
+      set_front_matter("blog/tags/index.md", "published", value)
+    end
+
+    # Replaces the value of `key` inside the front matter of `file`.
+    # Only the front matter is edited, so a `layout:` line in the body is left alone.
+    # Exits with an error when the key is missing, instead of reporting success.
+    def self.set_front_matter(file, key, value, indented: false)
+      content = File.read(file, encoding: "UTF-8")
+      match = content.match(FRONT_MATTER)
+      unless match
+        puts "[!] #{file} has no front matter".red
+        exit 1
+      end
+
+      front = match[1]
+      prefix = indented ? "^[ \\t]+" : "^"
+      pattern = /(#{prefix}#{Regexp.escape(key)}:)[ \t]*[^\s#]+([ \t]+#.*)?[ \t]*(\r?)$/
+      unless front.match?(pattern)
+        puts "[!] #{file}: the '#{key}' key was not found in the front matter".red
+        exit 1
+      end
+
+      new_front = front.sub(pattern) { "#{Regexp.last_match(1)} #{value}#{Regexp.last_match(2)}#{Regexp.last_match(3)}" }
+      write_atomic(file, new_front + content[match[1].length..])
+    end
+
+    # Writes to a temporary file and renames it, so an interrupted write never leaves a truncated file.
+    def self.write_atomic(file, content)
+      tmp = "#{file}.tmp-#{Process.pid}"
+      File.write(tmp, content, encoding: "UTF-8")
+      File.rename(tmp, file)
+    ensure
+      File.delete(tmp) if tmp && File.exist?(tmp)
     end
 
   end

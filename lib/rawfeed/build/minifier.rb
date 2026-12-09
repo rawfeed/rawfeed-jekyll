@@ -7,6 +7,9 @@ module Rawfeed
   module Build
     class Minifier
       BUILD_DIR = "_site"
+      # Blocks whose whitespace and comments must survive minification.
+      PRESERVED_BLOCK = %r{<(pre|code|textarea|svg|script|style)\b[^>]*>.*?</\1>}mi.freeze
+      PLACEHOLDER = "\uE000".freeze
 
       def self.minify_javascript
         begin
@@ -28,9 +31,11 @@ module Rawfeed
 
         begin
           js_files.each do |file|
-            content = File.read(file)
+            content = read_utf8(file)
             minified = Uglifier.compile(content, harmony: true)
-            File.write(file, minified)
+            write_atomic(file, minified)
+          rescue StandardError => e
+            raise "#{file}: #{e.message}"
           end
           puts "JavaScript minified successfully!".green
         rescue => e
@@ -50,20 +55,41 @@ module Rawfeed
 
         begin
           html_files.each do |file|
-            content = File.read(file)
-            # Simple HTML minification: remove comments, collapse whitespace
-            # Preserves whitespace inside <pre>, <code>, <textarea>, <svg>
-            minified = content
-              .gsub(/<!--.*?-->/m, "")
-              .gsub(/(<(pre|code|textarea|svg)\b[^>]*>.*?<\/\2>)|(\s+)/mi) { $1 || " " }
-              .strip
-            File.write(file, minified)
+            minified = minify_html_content(read_utf8(file))
+            write_atomic(file, minified)
+          rescue StandardError => e
+            raise "#{file}: #{e.message}"
           end
           puts "HTML minified successfully!".green
         rescue => e
           puts "Error minifying HTML: #{e.message}".red
           raise
         end
+      end
+
+      # Removes comments and collapses whitespace, except inside PRESERVED_BLOCK elements.
+      def self.minify_html_content(content)
+        preserved = []
+        text = content.gsub(PRESERVED_BLOCK) do |block|
+          preserved << block
+          "#{PLACEHOLDER}#{preserved.size - 1}#{PLACEHOLDER}"
+        end
+
+        text = text.gsub(/<!--.*?-->/m, "").gsub(/\s+/, " ").strip
+        text.gsub(/#{PLACEHOLDER}(\d+)#{PLACEHOLDER}/) { preserved[Regexp.last_match(1).to_i] }
+      end
+
+      def self.read_utf8(file)
+        File.read(file, encoding: "UTF-8")
+      end
+
+      # Writes to a temporary file first, so an interrupted run never leaves a half-written file.
+      def self.write_atomic(file, content)
+        tmp = "#{file}.tmp-#{Process.pid}"
+        File.write(tmp, content, encoding: "UTF-8")
+        File.rename(tmp, file)
+      ensure
+        File.delete(tmp) if tmp && File.exist?(tmp)
       end
 
       def self.minify_all

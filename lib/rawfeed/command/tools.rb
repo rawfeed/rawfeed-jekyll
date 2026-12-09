@@ -107,12 +107,28 @@ module Rawfeed
       else
         begin
           cmd = ["bundle", "exec", "jekyll", "build"] + args
-          system(*cmd)
+          run_jekyll(cmd)
         rescue Interrupt
           puts "\n[!] Approached by the user".yellow
           exit!
         end
       end
+    end
+
+    # Runs a Jekyll command and exits with its status, so CI and scripts see failures.
+    # @param cmd [Array<String>] Command and arguments.
+    # @param interruptible [Boolean] When true, a Ctrl+C stop (SIGINT) is a normal exit.
+    # @return [void]
+    def self.run_jekyll(cmd, interruptible: false)
+      return if system(*cmd)
+
+      status = $?
+      # system returns nil when the command cannot be started (for example, bundle is missing).
+      interrupted = interruptible && status && (status.termsig == 2 || status.exitstatus == 130)
+      return if interrupted
+
+      puts "[!] #{cmd.first(3).join(' ')} failed".red
+      exit(status&.exitstatus&.nonzero? ? status.exitstatus : 1)
     end
 
     # Wraps the `jekyll serve` command and passes along any specific arguments.
@@ -126,7 +142,7 @@ module Rawfeed
       else
         begin
           cmd = ["bundle", "exec", "jekyll", "serve"] + args
-          system(*cmd)
+          run_jekyll(cmd, interruptible: true)
         rescue Interrupt
           puts "\n[!] Approached by the user".yellow
           exit!

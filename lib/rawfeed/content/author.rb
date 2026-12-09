@@ -3,6 +3,8 @@
 require "jekyll"
 require "fileutils"
 require "yaml"
+require "json"
+require "date"
 
 module Jekyll
   class AuthorGenerator < Generator
@@ -17,7 +19,8 @@ module Jekyll
         return
       end
 
-      generic_data = YAML.load_file(generic_yml)
+      # safe_load: generic.yml is data, it must not create arbitrary Ruby objects.
+      generic_data = YAML.safe_load_file(generic_yml, permitted_classes: [Date, Time]) || {}
       author_value = generic_data["author"]
 
       unless author_value
@@ -38,11 +41,14 @@ module Jekyll
 
         content = File.read(abs_path)
         updated = nil
+        # to_json produces a valid double-quoted YAML scalar. Block forms of sub/gsub keep
+        # backslashes and \1 in the author name from being read as replacement patterns.
+        yaml_author = "author: #{author_value.to_s.to_json}"
 
         if content =~ /^author:\s*.+$/
-          updated = content.gsub(/^author:\s*.+$/, "author: \"#{author_value}\"")
+          updated = content.gsub(/^author:\s*.+$/) { yaml_author }
         elsif content =~ /\A---\s*\n/
-          updated = content.sub(/\A(---\s*\n)/, "\\1author: \"#{author_value}\"\n")
+          updated = content.sub(/\A---\s*\n/) { |m| "#{m}#{yaml_author}\n" }
         end
 
         if updated && updated != content

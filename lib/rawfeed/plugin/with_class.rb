@@ -1,4 +1,5 @@
 require "jekyll"
+require "cgi"
 require 'digest'
 require 'base64'
 
@@ -8,7 +9,8 @@ module Rawfeed
   module AddClassHtml
     def with_class(input, class_name)
       return input if input.to_s.strip.empty?
-      html_output = "<span class=\"#{class_name}\">#{input.to_s}</span>"
+      # The class name is escaped; the input is HTML content and is kept as it is.
+      html_output = "<span class=\"#{CGI.escapeHTML(class_name.to_s)}\">#{input.to_s}</span>"
       return html_output
     end
 

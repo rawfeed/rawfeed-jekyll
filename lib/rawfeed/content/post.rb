@@ -28,14 +28,14 @@ module Rawfeed
         exit!
       end
 
-      choice = STDIN.gets.strip.to_i
+      choice = STDIN.gets.to_s.strip.to_i
 
       if choice == drafts.size + 1
         drafts.each { |file| move_file(file) }
         puts "\n[*] All drafts have been moved to #{Rawfeed::CONFIG['POSTS_DIR']}".green
       elsif choice == drafts.size + 2
         puts "\n[!] Operation canceled by user.".yellow
-        exit!
+        exit 0
       elsif choice.between?(1, drafts.size)
         move_file(drafts[choice - 1])
       else

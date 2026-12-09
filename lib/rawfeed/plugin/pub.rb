@@ -1,4 +1,5 @@
 # pub.rb
+require "erb"
 
 module Jekyll
   # Defines the page that will be dynamically generated for each directory.
@@ -11,7 +12,7 @@ module Jekyll
       @layout_name = 'pub.html'
 
       self.process(@name)
-      theme_root = site.theme&.root || File.join(site.source, "_layouts")
+      theme_root = site.theme&.root || site.source
       theme_layouts = File.join(theme_root, "_layouts")
       self.read_yaml(theme_layouts, "pub.html")
       # # Note: This is for _plugins/
@@ -19,7 +20,7 @@ module Jekyll
 
       # Defines the correct permalink for the index page
       # Ensures that 'pub/sub/index.html' has the permalink '/pub/sub/'
-      self.data['permalink'] = "/#{dir}/"
+      self.data['permalink'] = "/#{DirectoryListingGenerator.encode_path(dir)}/"
 
       # Title (optional, can be formatted in the layout)
       self.data['title'] = File.basename(dir).capitalize
@@ -38,19 +39,30 @@ module Jekyll
     # Main directory you want to list
     PUB_DIR = 'pub'
 
+    # URL segments are percent-encoded, so names with spaces, "#" or "?" give working links.
+    def self.encode_path(path)
+      path.split('/').map { |seg| ERB::Util.url_encode(seg) }.join('/')
+    end
+
     def generate(site)
-      # Extracts all files and directories within PUB_DIR
-      # Deletes the root PUB_DIR itself.
-      all_paths = Dir.glob("#{PUB_DIR}/**/{" + '*' + ",.*}")
+      # Lists PUB_DIR relative to the site source (not the current directory),
+      # so `jekyll build -s <dir>` works too.
+      root = site.source
+      all_paths = Dir.glob(File.join(root, PUB_DIR, "**", "*"), File::FNM_DOTMATCH)
+                     .map { |full| full.delete_prefix("#{root}/") }
 
       # Iterates over each item found and groups by parent directory.
       directory_map = {}
 
       all_paths.each do |path|
-        # It ignores files/directories that Jekyll already processes or ignores.
-        basename = File.basename(path)
-        next if basename.start_with?('_') || basename.start_with?('.')
-        next if basename == 'index.html'
+        next if %w[. ..].include?(File.basename(path))
+        # Skip anything Jekyll does not publish: names starting with "_" or "." at any depth,
+        # and anything listed in the site's exclude setting.
+        next if path.split('/').any? { |seg| seg.start_with?('_', '.') }
+        next if site.exclude.any? { |pat| File.fnmatch?(pat, path) || path.start_with?("#{pat.chomp('/')}/") }
+        next if File.basename(path) == 'index.html'
+
+        full_path = File.join(root, path)
 
         # Specifies the parent directory (the one where the generated index.html file will be located).
         parent_dir = File.dirname(path)
@@ -60,25 +72,25 @@ module Jekyll
         directory_map[parent_dir] ||= []
 
         # It determines the type and prepares the data.
-        if File.directory?(path)
+        if File.directory?(full_path)
           # If it's a directory, add the trailing slash for URL.
           type = 'directory'
-          url = "/#{path}/"
+          url = "/#{self.class.encode_path(path)}/"
           size = ''
-          date = File.mtime(path)
+          date = File.mtime(full_path)
           # It only adds if the directory is not empty.
           directory_map[parent_dir] << {
             'name' => File.basename(path),
             'type' => type,
             'url'  => url,
             'date' => date
-          } unless Dir.empty?(path)
+          } unless Dir.empty?(full_path)
         else
           # If it's a file
           type = 'file'
-          url = "/#{path}"
-          size = File.size(path)
-          date = File.mtime(path)
+          url = "/#{self.class.encode_path(path)}"
+          size = File.size(full_path)
+          date = File.mtime(full_path)
 
           # Add the item to its parent directory.
           directory_map[parent_dir] << {

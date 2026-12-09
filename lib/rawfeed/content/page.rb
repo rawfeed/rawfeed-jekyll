@@ -1,6 +1,7 @@
 #encoding: utf-8
 
 require "colorize"
+require "json"
 require_relative "../core/utils"
 
 module Rawfeed
@@ -15,7 +16,7 @@ module Rawfeed
         file.puts("---")
         file.puts("layout: page")
         file.puts("author: # \"Your Name\"")
-        file.puts("title: \"#{array[0]}\"")
+        file.puts("title: #{array[0].to_json}")
         file.puts("order: #number")
         file.puts("emoji: 😃 # Add an emoji to the page menu or leave it blank")
         file.puts("date: #{array[2]} -0300")

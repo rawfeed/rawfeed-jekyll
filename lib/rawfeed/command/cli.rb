@@ -22,6 +22,16 @@ module Rawfeed
 
       first_arg = args.shift
 
+      if %w[--help -h help].include?(first_arg)
+        Rawfeed::Tools.help
+        return
+      end
+
+      if %w[--version -v version].include?(first_arg)
+        puts "rawfeed #{Rawfeed::VERSION}"
+        return
+      end
+
       # Internal tools
       if %w[minify clean help new install build serve backup].include?(first_arg)
         case first_arg
@@ -32,7 +42,8 @@ module Rawfeed
         when "help"
           Rawfeed::Tools.help
         when "new"
-          site_path = args.shift || "my-site"
+          # The first argument is the path unless it is an option such as --force.
+          site_path = (args.first && !args.first.start_with?("-") ? args.shift : "my-site")
           Rawfeed::Installer.create_new_site(site_path, *args)
         when "install"
           Rawfeed::Tools.install
@@ -52,11 +63,12 @@ module Rawfeed
       case namespace
       when "create"
         case task
-        when "draft" then Rawfeed::Draft.draft_create(*args)
-        when "pixel" then Rawfeed::Pixel.pixel_create(*args)
-        when "page"  then Rawfeed::Page.page_create(*args)
+        when "draft" then Rawfeed::Draft.draft_create
+        when "pixel" then Rawfeed::Pixel.pixel_create
+        when "page"  then Rawfeed::Page.page_create
         else
           puts "Unknown create task: #{task}"
+          exit 1
         end
       when "restore"
         case task
@@ -66,12 +78,14 @@ module Rawfeed
           when "resume" then Rawfeed::Resume.restore_page
         else
           puts "Unknown restore task: #{task}"
+          exit 1
         end
       when "list"
         case task
         when "posts" then Rawfeed::PostList.display
         else
           puts "Unknown list task: #{task}"
+          exit 1
         end
       when "home"
         case task
@@ -79,12 +93,14 @@ module Rawfeed
         when "blog"  then Rawfeed::Layout.home_blog
         else
           puts "Unknown home task: #{task}"
+          exit 1
         end
       when "post"
         case task
-        when "draft" then Rawfeed::Post.post(*args)
+        when "draft" then Rawfeed::Post.post
         else
           puts "Unknown post task: #{task}"
+          exit 1
         end
       when "blog"
         case task
@@ -100,6 +116,7 @@ module Rawfeed
           Rawfeed::Layout.change_yml("pagination", "enabled", false)
         else
           puts "Unknown blog task: #{task}"
+          exit 1
         end
       when "pixels"
         case task
@@ -111,11 +128,13 @@ module Rawfeed
           Rawfeed::Layout::change_yml("defaults", "published", false, "_pixels")
         else
           puts "Unknown pixels task: #{task}"
+          exit 1
         end
       else
         puts "Unknown namespace or command: #{namespace || first_arg}"
         puts "Use:"
         puts "  rawfeed help"
+        exit 1
       end
     end
   end

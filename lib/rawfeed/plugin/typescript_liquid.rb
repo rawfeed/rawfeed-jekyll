@@ -155,12 +155,12 @@ module Jekyll
 
       npx_local = File.join(root, "node_modules", ".bin", "npx")
       if File.exist?(npx_local) && File.executable?(npx_local)
-        return [npx_local, "tsc"]
+        return [npx_local, "--no-install", "tsc"]
       end
 
       # fallback para npx no PATH
       which_npx = `which npx`.strip
-      return ["npx", "tsc"] unless which_npx.empty?
+      return ["npx", "--no-install", "tsc"] unless which_npx.empty?
 
       # fallback para tsc global
       which_tsc = `which tsc`.strip

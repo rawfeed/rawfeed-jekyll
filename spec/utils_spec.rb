@@ -1,10 +1,19 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "tmpdir"
 require "stringio"
 
 RSpec.describe Rawfeed::Utils do
   describe ".slug_generator" do
+    it "removes accents instead of dropping the letter" do
+      expect(described_class.slug_generator("Programação")).to eq("programacao")
+    end
+
+    it "returns an empty slug when nothing ASCII is left" do
+      expect(described_class.slug_generator("日本語")).to eq("")
+    end
+
     it "creates a URL-friendly slug" do
       result = described_class.slug_generator("Hello World! Test")
       expect(result).to eq("hello-world-test")
@@ -12,7 +21,7 @@ RSpec.describe Rawfeed::Utils do
 
     it "handles multiple consecutive spaces" do
       result = described_class.slug_generator("Hello   World")
-      expect(result).to eq("hello---world")
+      expect(result).to eq("hello-world")
     end
 
     it "removes special characters and punctuation" do

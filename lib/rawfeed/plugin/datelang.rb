@@ -12,16 +12,21 @@ module Rawfeed
         @markup = text.strip
       end
 
+      JSON_PATH = File.join(Rawfeed::ROOT, "assets", "json", "datelang.json")
+
+      # Translations are read once per process; the file ships with the gem.
+      def self.translations
+        @translations ||= JSON.parse(File.read(JSON_PATH))
+      end
+
       def render(context)
         site = context.registers[:site]
         page = context.registers[:page] || {}
-        generic = site.data['generic']
+        generic = site.data['generic'] || {}
 
-        json_path = File.join(Rawfeed::ROOT, "assets", "json", "datelang.json")
+        return "[datelang error: datelang.json not found]" unless File.exist?(JSON_PATH)
 
-        return "[datelang error: datelang.json not found]" unless File.exist?(json_path)
-
-        translations = JSON.parse(File.read(json_path))
+        translations = self.class.translations
         locale = generic.dig("datelang", "lang") || "en_US"
         data = translations[locale] || translations["en_US"]
 
@@ -49,17 +54,20 @@ module Rawfeed
       def parse_args(text, context)
         args = {}
 
-        tokens = text.scan(/"[^"]*"|\S+/).map { |t| t.strip }
+        # key:"quoted value" (may contain spaces), a quoted literal, or a bare Liquid expression
+        tokens = text.scan(/\w+:"[^"]*"|\w+:\S+|"[^"]*"|\S+/)
 
         tokens.each do |tok|
-          if tok.include?(':')
-            key, raw_val = tok.split(':', 2)
-            if raw_val.start_with?('"') && raw_val.end_with?('"')
+          if (m = tok.match(/\A(\w+):(.*)\z/m))
+            key, raw_val = m[1], m[2]
+            if raw_val.start_with?('"') && raw_val.end_with?('"') && raw_val.length >= 2
               val = raw_val[1..-2]
             else
               val = Liquid::Template.parse("{{ #{raw_val} }}").render(context).strip
             end
             args[key.to_sym] = val
+          elsif tok.start_with?('"') && tok.end_with?('"') && tok.length >= 2
+            args[:date] = tok[1..-2]
           else
             rendered = Liquid::Template.parse("{{ #{tok} }}").render(context).strip
             args[:date] = rendered unless rendered.empty?
@@ -82,16 +90,23 @@ module Rawfeed
         end
       end
 
-      def replace_months(str, data, type)
-        months_key = (type == :full ? "months_full" : "months_short")
-        months = data[months_key] || []
+      # Replaces English month names with the translation in one pass, so a translated
+      # name is never matched again (for example "March" -> "Março" must not become "Marçoço").
+      def replace_months(str, data, _type)
+        full = data["months_full"] || []
+        short = data["months_short"] || []
+        map = {}
 
-        months.each_with_index do |m, i|
-          next if i.zero?
-          str = str.gsub(Date::MONTHNAMES[i], m)
-          str = str.gsub(Date::ABBR_MONTHNAMES[i], m)
+        (1..12).each do |i|
+          map[Date::ABBR_MONTHNAMES[i]] = short[i] || full[i] if short[i] || full[i]
         end
-        str
+        (1..12).each do |i|
+          map[Date::MONTHNAMES[i]] = full[i] if full[i]
+        end
+        return str if map.empty?
+
+        pattern = Regexp.union(map.keys.sort_by { |k| -k.length })
+        str.gsub(pattern) { |match| map[match] }
       end
     end
   end

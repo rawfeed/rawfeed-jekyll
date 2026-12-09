@@ -20,10 +20,8 @@ RSpec.describe Rawfeed::Backup do
       it "exits with status 1 and prints an error" do
         allow(File).to receive(:exist?).and_call_original
         allow(File).to receive(:exist?).with("./rawfeed.gemspec").and_return(false)
-        allow(Dir).to receive(:exist?).and_call_original
-        allow(Dir).to receive(:exist?).with(".").and_return(false)
 
-        expect { described_class.site }.to raise_error(SystemExit) do |error|
+        expect { described_class.site("-d", "/nonexistent/rawfeed-backup-dir") }.to raise_error(SystemExit) do |error|
           expect(error.status).to eq(1)
         end
       end

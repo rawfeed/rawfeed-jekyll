@@ -33,8 +33,15 @@ module Rawfeed
     #
     # @param parameter [String] The input string to sluggify.
     # @return [String] The generated slug.
+    # Accents are removed ("Programação" -> "programacao"). Characters without an ASCII
+    # equivalent are dropped, so the result may be empty; callers must check for that.
     def self.slug_generator(parameter)
-      parameter.downcase.strip.gsub(' ', '-').gsub(/[^\w-]/, '')
+      parameter.unicode_normalize(:nfkd).gsub(/\p{Mn}/, '')
+               .downcase.strip
+               .gsub(/\s+/, '-')
+               .gsub(/[^a-z0-9_-]/, '')
+               .gsub(/-+/, '-')
+               .gsub(/\A-|-\z/, '')
     end
 
     # Generates a formatted datetime string.
@@ -56,12 +63,20 @@ module Rawfeed
     # @return [String] Returns 'y' or 'n' based on user input.
     def self.confirm(message)
       print "#{message} [y/n]: ".blue
-      answer = STDIN.gets.chomp.downcase
+      answer = read_answer
       until %w[y n].include?(answer)
         print "[!] Please type 'y' or 'n': ".yellow
-        answer = STDIN.gets.chomp.downcase
+        answer = read_answer
       end
       answer
+    end
+
+    # Reads one line from STDIN. End of input (for example, a closed pipe in CI) counts as "n".
+    def self.read_answer
+      line = STDIN.gets
+      return "n" if line.nil?
+
+      line.chomp.downcase
     end
 
     # Scaffolds a new content file (e.g., page, post) by asking the user for a title
@@ -76,13 +91,17 @@ module Rawfeed
       # abort("Rake aborted: #{directory} directory not found.") unless FileTest.directory?(directory)
       begin
         print "#{message}\n>>> ".blue
-        title = STDIN.gets.chomp
+        title = STDIN.gets.to_s.chomp
       rescue Interrupt
         puts "\n[!] Approached by the user".yellow
         exit!
       end
 
-      slug     = slug_generator(title)
+      slug = slug_generator(title)
+      if slug.empty?
+        puts "[x] The title must contain at least one letter or digit without accents.".red
+        exit 1
+      end
       date     = datetime_generator('%Y-%m-%d')
       datetime = datetime_generator('%Y-%m-%d %R:%S')
 
