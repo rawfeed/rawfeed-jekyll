@@ -23,6 +23,13 @@
 
 **rawfeed-jekyll** is a batteries-included Jekyll framework and CLI for Ruby 3.x. It provides a modern workflow for site creation, theme distribution, content management, and gem-based package delivery.
 
+## Documentation
+
+- [User guide](docs/user-guide/README.md): installation, CLI, configuration, content, deployment
+- [Developer guide](docs/developer-guide/README.md): environment, running and testing the theme, releasing
+
+The documentation is also published at [https://rawfeed.github.io/rawfeed-jekyll/docs/](https://rawfeed.github.io/rawfeed-jekyll/docs/).
+
 ## Project resources
 
 - [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -43,13 +50,12 @@
 
 ## Install
 
-See the full documentation at [https://rawfeed.github.io/rawfeed-jekyll/](https://rawfeed.github.io/rawfeed-jekyll/).
+See [Installation](docs/user-guide/01-installation.md).
 
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete guide covering:
 
-- Development environment setup (Arch Linux, Fedora, VS Code)
 - Contribution workflow and pull request rules
 - Release process and versioning
 - CI, changelog generation, and build instructions

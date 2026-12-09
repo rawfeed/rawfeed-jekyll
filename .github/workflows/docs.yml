@@ -1,0 +1,35 @@
+# Rebuilds https://rawfeed.github.io when the documentation (docs/) changes on main.
+# The site renders docs/ at build time (rawfeed.github.io/_plugins/remote_docs.rb).
+#
+# Requires the repository secret SITE_DISPATCH_TOKEN: a fine-grained personal access token with
+# access to rawfeed/rawfeed.github.io and the permission "Contents: Read and write".
+# Without it, the site still picks up the docs on its daily rebuild.
+name: Docs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger rawfeed.github.io rebuild
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::SITE_DISPATCH_TOKEN is not set; the site will pick up the docs on its daily rebuild."
+            exit 0
+          fi
+          gh api repos/rawfeed/rawfeed.github.io/dispatches \
+            -f event_type=docs-updated \
+            -F "client_payload[sha]=${GITHUB_SHA}"
+          echo "Rebuild of rawfeed.github.io requested."

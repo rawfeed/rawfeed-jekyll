@@ -1,0 +1,133 @@
+# Testing
+
+The test suite uses RSpec. Some tests run real commands, so read [Known side effects](#known-side-effects) before you
+run them in a working tree with changes you care about.
+
+## Run the specs
+
+Set `RAWFEED_DEV_PATH` first so that Bundler uses your working tree (see
+[RAWFEED_DEV_PATH](01-environment.md#rawfeed_dev_path)):
+
+```sh
+export RAWFEED_DEV_PATH="$PWD"
+bundle exec rspec
+```
+
+Equivalent commands:
+
+```sh
+bundle exec rake          # default task, runs the specs
+bundle exec rake spec     # same as above
+```
+
+The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 61 examples.
+
+## Spec files
+
+| File | Covers |
+|---|---|
+| `spec/rawfeed_spec.rb` | The version constant and that the library loads without errors |
+| `spec/cli_spec.rb` | CLI routing: each command is passed to the right class or module (with stubs), unknown namespaces and tasks print a message, and no arguments exits with status 1 |
+| `spec/utils_spec.rb` | `Rawfeed::Utils`: slug generation, date formatting (including the `date` environment override), confirmation prompts, new-content metadata, and directory creation |
+| `spec/installer_spec.rb` | `Rawfeed::Installer`: locating the gem root and copying template files to a destination |
+| `spec/command/backup_spec.rb` | `Rawfeed::Backup`: error exits (run outside a site, missing destination) and parsing of `-d`, `--destination` and `--append` |
+| `spec/command/tools_spec.rb` | `Rawfeed::Tools`, including the `install` command |
+| `spec/spec_helper.rb` | Shared setup: loads `lib/rawfeed`, sets RSpec options (no monkey patching, verified partial doubles) |
+
+## Known side effects
+
+Two tests change files in the repository while the suite runs. Neither one warns you about it.
+
+1. **`_config.yml` and `_config.yml.bak`.** The `pixels:enable` and `pixels:disable` examples in `spec/cli_spec.rb`
+   do not stub `Rawfeed::Layout.change_yml`, so the real method runs. It sets the `_pixels` defaults to
+   `published: false` (or `true`) in `_config.yml`, and it writes `_config.yml.bak`.
+2. **`Gemfile.lock`.** The "install" example in `spec/command/tools_spec.rb` stubs `Kernel.system`, but
+   `Tools.install` calls `system` directly, so a real `bundle install` runs. If `RAWFEED_DEV_PATH` is not set, Bundler
+   rewrites `Gemfile.lock` to use the published gem.
+
+To avoid the second side effect, always set `RAWFEED_DEV_PATH` before you run the specs.
+
+After every run, check the working tree:
+
+```sh
+git status
+```
+
+To restore the two tracked files:
+
+```sh
+git checkout -- _config.yml Gemfile.lock
+```
+
+This command discards any uncommitted edits to those two files, so save your own changes first. Remove the backup file
+if it was created: `rm -f _config.yml.bak`.
+
+## Reproducing CI locally
+
+The `test` job in `.github/workflows/ci.yml` runs on Ruby 3.4 with `RAWFEED_DEV_PATH` set to the workspace. To run the
+same checks locally:
+
+```sh
+export RAWFEED_DEV_PATH="$PWD"
+bundle install
+ruby -c lib/rawfeed.rb
+bundle exec ruby -Ilib -e 'require "rawfeed"; puts "rawfeed v#{Rawfeed::VERSION} loaded"'
+bundle exec rspec
+bundle exec rawfeed build --destination .site_build
+gem build rawfeed.gemspec
+```
+
+`gem build` writes `rawfeed-<version>.gem` to the repository root, and `--destination .site_build` writes the build to a
+git-ignored folder. Delete the package with `rm -f rawfeed-*.gem` when you are done.
+
+CI also runs two smoke tests, which you can copy from the workflow:
+
+- **Backup:** creates a small site in a temporary folder, runs `Rawfeed::Backup.site` with `-d`, and checks that a
+  `backup-*.zip` file exists.
+- **`rawfeed new`:** runs `bundle exec rawfeed new <folder> --force`, writes a `Gemfile` that uses
+  `path: "<workspace>"`, removes `Gemfile.lock`, runs `bundle config set frozen false`, and runs `bundle exec rawfeed build`.
+
+## Manual test checklist
+
+Run the checks below in a local or production-mode build before you merge a change that affects the theme. The unit
+tests do not cover visual behavior.
+
+- [ ] Home terminal: `help`, `about`, `socials`, `date` and `clear` work, and Esc clears the output.
+- [ ] Light and dark toggle switches the theme, and the choice is kept after a page reload.
+- [ ] Blog search finds posts by title and tag, and Esc closes the results.
+- [ ] Tag pages (`/blog/tags/` and `/blog/tags/<tag>/`) list the right posts.
+- [ ] Blog pagination works at `/blog/page/2/` (after enabling pagination).
+- [ ] Drafts show the "[ this is a draft ]" badge with `--drafts` and are absent from a production build.
+- [ ] Pixels grid shows the image overlay with the date and the first 50 characters of the description.
+- [ ] Resume prints correctly with the browser's print preview.
+- [ ] Donate page: the copy button copies the address, and the QR code opens in a modal.
+- [ ] Contact page shows the setup tutorial when the captcha is not configured, and the form when it is.
+- [ ] Production build has no Content Security Policy errors in the browser console.
+- [ ] The 404 page renders.
+- [ ] `rawfeed minify` runs on `_site` and the minified pages still work.
+
+## Testing a production build
+
+Production-only features (CSP, comments and Google Analytics) are enabled with `JEKYLL_ENV=production`:
+
+```sh
+export RAWFEED_DEV_PATH="$PWD"
+JEKYLL_ENV=production bundle exec rawfeed serve
+```
+
+Or build and minify, then inspect `_site/`:
+
+```sh
+JEKYLL_ENV=production bundle exec rawfeed build
+bundle exec rawfeed minify
+```
+
+Then check the following:
+
+- **CSP.** Open the browser developer tools and the Console tab, then reload a page. Messages that start with
+  `Refused to` mean the Content Security Policy blocked a resource. Add the origin to `head.csp` in
+  `_data/screen/head.yml` if the resource is needed.
+- **Comments.** Comments appear only in production, and only on posts where `comments` is not `false` and a provider
+  is configured in `_data/screen/blog.yml`.
+- **Analytics.** The Google Analytics script loads only when `head.google.analytics.enable` is `true` and an `id` is set.
+  Check the Network tab for requests to `googletagmanager.com` and `google-analytics.com`.

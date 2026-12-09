@@ -97,160 +97,25 @@ Keep entries clear and user-focused. Each release section should summarize impor
 
 ## Development setup
 
-### System dependencies
+The developer guide explains how to prepare the environment, run the theme directly from this
+repository (no starter needed), test it and release it:
 
-Install Ruby and the required development tools for your distribution before proceeding.
+- [Development environment](docs/developer-guide/01-environment.md) (Arch Linux, Fedora, VS Code, Docker, Dev Containers)
+- [Running the theme locally](docs/developer-guide/02-running-the-theme.md)
+- [Testing](docs/developer-guide/03-testing.md)
+- [Project structure](docs/developer-guide/04-project-structure.md)
+- [Writing documentation](docs/developer-guide/05-documentation.md)
+- [Releasing](docs/developer-guide/06-release.md)
 
-Arch Linux:
-
-```bash
-sudo pacman -S ruby ruby-lsp rubocop git-cliff
-```
-
-Fedora:
-
-```bash
-sudo dnf install ruby ruby-devel rubygems git-cliff
-gem install ruby-lsp rubocop
-```
-
-> On Fedora, `ruby-lsp` and `rubocop` are not available as native packages and must be installed via `gem install`.
-
-After installing, verify the tools are available:
-
-```bash
-ruby --version
-ruby-lsp --version
-rubocop --version
-bundle --version
-```
-
-### Editor (VS Code)
-
-Install the [Ruby LSP extension](https://marketplace.visualstudio.com/items?itemName=Shopify.ruby-lsp) (`Shopify.ruby-lsp`).
-
-Add the following to your workspace or user `settings.json`:
-
-```json
-{
-  "rubyLsp.rubyVersionManager": {
-    "identifier": "none"
-  }
-}
-```
-
-> Using `"none"` is correct when Ruby is installed system-wide (via `pacman` or `dnf`) rather than through a version manager such as `rbenv` or `asdf`.
-
-### Project setup
+Quick start:
 
 ```bash
 git clone https://github.com/rawfeed/rawfeed-jekyll.git
 cd rawfeed-jekyll
 export RAWFEED_DEV_PATH="$PWD"
 bundle install
-rawfeed install
-bundle exec rawfeed serve
+bundle exec rawfeed serve --livereload
 ```
-
-If you use `direnv`, add the following to your `.envrc`:
-
-```bash
-export RAWFEED_DEV_PATH="$PWD"
-```
-
-## Developing with Docker
-
-If you prefer not to install Ruby locally, you can develop rawfeed entirely inside Docker.
-
-### Requirements
-
-- [Docker](https://docs.docker.com/get-docker/) 24+
-- [Docker Compose](https://docs.docker.com/compose/install/) v2+
-
-### Starting the development environment
-
-Clone the repository and start the container:
-
-```bash
-git clone https://github.com/williamcanin/rawfeed-jekyll.git
-cd rawfeed-jekyll
-docker compose up
-```
-
-The site will be available at `http://localhost:4000` with LiveReload active on port `35729` —
-any file change is picked up automatically without restarting the container.
-
-To rebuild the image after changing `Gemfile` or `rawfeed.gemspec`:
-
-```bash
-docker compose up --build
-```
-
-### Running commands inside the container
-
-You can run any `bundle exec` command without entering the container:
-
-```bash
-# Run the test suite
-docker compose run --rm rawfeed bundle exec rspec
-
-# Build the gem package
-docker compose run --rm rawfeed gem build rawfeed.gemspec
-
-# Open an interactive shell
-docker compose run --rm rawfeed bash
-```
-
-### Stopping
-
-```bash
-docker compose down
-```
-
-To also remove the gem cache volume (full clean):
-
-```bash
-docker compose down -v
-```
-
----
-
-## Developing with VS Code via Docker (Dev Containers)
-
-VS Code can open the project directly inside the container through the
-[Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension,
-giving you a full editor experience (IntelliSense, debugging, terminal) without anything installed on your host besides Docker.
-
-Requirements:
-
-- [VS Code](https://code.visualstudio.com/)
-- [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-- Docker running
-
-### Setup
-
-The repository already includes a `.devcontainer/devcontainer.json` configuration.
-To open the project inside the container:
-
-1. Open VS Code
-2. Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) and run **Dev Containers: Reopen in Container**
-3. VS Code will build the image and reopen the workspace inside the container
-4. Open the integrated terminal (`Ctrl+` ` ``) — you are now inside the container
-
-From that terminal, all commands work exactly as they would locally:
-
-```bash
-bundle exec rspec
-bundle exec rawfeed serve --host 0.0.0.0 --livereload
-```
-
-The site will be forwarded automatically to `http://localhost:4000` on your host.
-
-### Rebuilding the container
-
-If you change `Gemfile`, `rawfeed.gemspec`, or `.devcontainer/devcontainer.json`, rebuild with:
-
-`Ctrl+Shift+P` → **Dev Containers: Rebuild Container**
 
 ## Continuous integration
 

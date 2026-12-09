@@ -1,0 +1,134 @@
+# Configuration
+
+Most of the site is configured with YAML files. You change text, colours, menu entries and features in these
+files and do not need to edit the theme code.
+
+## Where configuration lives
+
+| Location                    | Purpose                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `_config.yml`               | Site URL and base URL (the top part). Jekyll and rawfeed wiring below it.    |
+| `_data/generic.yml`         | Site title, author, date language, fonts, width and other global settings.   |
+| `_data/screen/*.yml`        | One file per screen or section: navbar, home, blog, contact, and so on.     |
+| Front matter of each file   | Per-page and per-post options such as `title`, `published` and `tags`.       |
+
+All paths in this guide are relative to the site root, for example `_data/screen/blog.yml`.
+
+## `_config.yml`
+
+Edit the first two keys of the file:
+
+```yml
+# the base hostname & protocol for your site, e.g. http://example.com
+url: "https://example.com"
+
+# the subpath of your site, e.g. /blog
+baseurl: ""
+```
+
+| Key       | Example               | Description                                                                      |
+| --------- | --------------------- | -------------------------------------------------------------------------------- |
+| `url`     | `https://example.com` | Your site's address. Used for canonical links, the feed, the sitemap and SEO tags. |
+| `baseurl` | `/blog`               | Use it only when the site is served from a subpath. Leave it empty otherwise.   |
+
+Below the line marked `CAUTION!!! DO NOT move`, the file contains the theme wiring. Do not move or delete
+these keys unless you know what you are changing:
+
+- `theme: rawfeed` and the `plugins` list (`jekyll-feed`, `jekyll-sitemap`, `jekyll-archives`,
+  `jekyll-paginate-v2`, `rawfeed`);
+- the `pixels` collection and its permalink (`/pixels/:title/`);
+- `pagination` (50 posts per page, pages at `/page/:num/`) and `feed` (`/feed.xml`);
+- `defaults`: `published: true` for `_posts` and `_pixels`. The [CLI](02-cli.md) changes these values for
+  `blog:enable`, `blog:disable`, `pixels:enable` and `pixels:disable`;
+- `jekyll-archives` (tag pages at `/blog/tags/:name/`), `include: ["_pages"]`, and `permalink: "/blog/:title/"`;
+- Markdown (kramdown with GFM and Rouge), Sass (compressed) and the `exclude` list.
+
+> The CLI writes to `_config.yml` for the blog and pixels switches. It keeps a copy of the previous file as
+> `_config.yml.bak`.
+
+## `_data/generic.yml`
+
+This file holds the global settings. Changes apply to the whole site after the next build.
+
+| Key                         | Default            | Description                                                                      |
+| --------------------------- | ------------------ | -------------------------------------------------------------------------------- |
+| `title`                     | `rawfeed`          | Site title.                                                                      |
+| `author`                    | your name          | Author for SEO meta tags. The theme also copies it into the index files (see below). |
+| `datelang.format`           | `"%b %d, %Y"`      | Date format, using `strftime` codes.                                             |
+| `datelang.lang`             | `en_US`            | Language of the month names. Options: `en_US`, `pt_PT`, `jp_JP`, `ch_CH`, `es_ES`, `fr_FR`, `it_IT`, `de_DE`, `ru_RU`. |
+| `default.lang`              | `en-US`            | Language of the HTML page (`lang` attribute and Open Graph locale).              |
+| `default.separator`         | `⨟`                | Character placed between menu items and social links.                            |
+| `default.width`             | `860`              | Content width in pixels.                                                         |
+| `default.background_focus`  | `true`             | Puts the content of pages, posts and donate on a bordered background box (screens 600 px and wider). |
+| `default.rounding`          | `false`            | Set to `true` for rounded corners on boxes and images.                           |
+| `default.user_select`       | `none`             | `none` blocks text selection on the page. `text` allows it.                      |
+| `default.font.style`        | `monospace`        | Font family. Other options are listed in the file comments.                      |
+| `default.font.size`         | `16.34px`          | Base font size.                                                                  |
+| `default.font.spacing`      | `-0.05em`          | Letter spacing.                                                                  |
+
+Font options you can put in `default.font.style` (keep the quotes):
+
+```yml
+style: "'JetBrains Mono', monospace"
+```
+
+Other available values are `'Ubuntu', sans-serif`, `'Inconsolata', monospace`, `'Roboto Mono', monospace` and
+`'Open Sans', sans-serif`.
+
+> **Author values.** On every build, the theme rewrites the `author:` line of `index.md`, `blog/index.md`,
+> `blog/tags/index.md` and `pixels/index.md` with the `author` value from `_data/generic.yml`. Change the
+> author in `generic.yml`, not in those four files.
+
+For colours, custom CSS and the favicon, see [Appearance](08-appearance.md).
+
+## `_data/screen/*.yml`
+
+Each file controls one screen or part of the site. The keys are in the file itself, with comments.
+
+| File                  | Root key        | What it controls                                                                  | Details                                                    |
+| --------------------- | --------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `head.yml`            | `head`          | Content Security Policy (CSP), Google site verification, Analytics, contact form captcha and Apps Script URL | [SEO, security and analytics](11-seo-security-analytics.md), [Contact form](09-contact-form.md) |
+| `navbar.yml`          | `navbar`        | Header title and description, avatar images, and the menu (emoji and titles)     | [Home and navigation](06-home-and-navigation.md)            |
+| `home.yml`            | `home`          | Home terminal: enable it, the user and host names, prompt, welcome and help text | [Home and navigation](06-home-and-navigation.md)            |
+| `socials.yml`         | `socials`       | Social network links shown on the home page and in the terminal `socials` command | [Home and navigation](06-home-and-navigation.md)            |
+| `footer.yml`          | `footer`        | Footer message, copyright line, "back to top" button and licenses link          | [Home and navigation](06-home-and-navigation.md)            |
+| `blog.yml`            | `blog`          | Blog texts, search, pagination labels, reading time, related posts, comments     | [Blog](07-blog.md)                                         |
+| `contact.yml`         | `contact`       | Contact form placeholders, messages, button text and captcha messages            | [Contact form](09-contact-form.md)                         |
+| `donate.yml`          | `donate`        | Donation page title, text, and the list of payment services                      | [Resume and donate](10-resume-and-donate.md)               |
+| `resume.yml`          | none            | Resume data: name, photo, contact, sections and print button                     | [Resume and donate](10-resume-and-donate.md)               |
+| `maintenance.yml`     | `maintenance`   | Maintenance mode (replaces every page with a maintenance screen)                 | [SEO, security and analytics](11-seo-security-analytics.md) |
+| `page.yml`            | `page`          | Table of contents title, "updated on" text and the 404 error page                | [SEO, security and analytics](11-seo-security-analytics.md) |
+| `pixels.yml`          | `pixels`        | Pixels page title and grid width                                                 | [Writing content](04-writing-content.md)                    |
+| `pub.yml`             | `pub`           | Title of the automatic directory listing for the `pub/` folder                   | [Writing content](04-writing-content.md)                    |
+
+A few keys to know:
+
+- **`head.yml`**: add the origin of any external script or embed you use to the matching `csp` list. Do not
+  remove the entries already there.
+- **`navbar.yml`**: the avatar appears only when the three image files (`front.light`, `front.dark` and
+  `back`) all exist under `assets/images/`.
+- **`blog.yml`**: `post.comments.provider` is `giscus` or `disqus`. See [Blog](07-blog.md).
+- **`maintenance.yml`**: set `enable: true` to replace the site with the maintenance screen. Set it back to
+  `false` to publish again.
+- **`resume.yml`**: the file has no root key. Its keys start at the top of the file.
+
+## Example: change the site title and language
+
+Edit `_data/generic.yml`:
+
+```yml
+title: "My Notes"
+author: "Jane Doe"
+
+datelang:
+  format: "%d %b %Y"
+  lang: "de_DE"
+```
+
+Then rebuild or restart the server (`npm run serve`) to see the change.
+
+## Next steps
+
+- [Writing content](04-writing-content.md): how to write posts, pages and pixels.
+- [Home and navigation](06-home-and-navigation.md): the home terminal, avatar, menu and footer.
+- [Blog](07-blog.md): search, tags, comments and feeds.
