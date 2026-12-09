@@ -23,6 +23,9 @@ module Rawfeed
         site = context.registers[:site]
         page = context.registers[:page] || {}
         generic = site.data['generic'] || {}
+        # With several languages the i18n plugin keeps one merged copy of generic.yml per language.
+        by_lang = site.config.dig("rawfeed_i18n", "generic")
+        generic = by_lang[page["lang_code"]] if by_lang && page["lang_code"] && by_lang[page["lang_code"]]
 
         return "[datelang error: datelang.json not found]" unless File.exist?(JSON_PATH)
 

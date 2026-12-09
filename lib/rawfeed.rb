@@ -4,6 +4,7 @@
 # Core
 require_relative "rawfeed/core/version"
 require_relative "rawfeed/core/utils"
+require_relative "rawfeed/core/language"
 require_relative "rawfeed/core/layout"
 require_relative "rawfeed/build"
 
@@ -16,6 +17,7 @@ require_relative "rawfeed/command/tools"
 # Content Generators
 require_relative "rawfeed/content/author"
 require_relative "rawfeed/content/draft"
+require_relative "rawfeed/content/lang"
 require_relative "rawfeed/content/page"
 require_relative "rawfeed/content/donate"
 require_relative "rawfeed/content/contact"
@@ -33,6 +35,7 @@ end
 
 if defined?(Jekyll)
   require_relative "rawfeed/plugin/datelang"
+  require_relative "rawfeed/plugin/i18n"
   require_relative "rawfeed/plugin/pub"
   require_relative "rawfeed/plugin/reading_time"
   require_relative "rawfeed/plugin/with_class"
