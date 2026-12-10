@@ -206,3 +206,11 @@ RSpec.describe Rawfeed::AI::Agents do
       .to raise_error(described_class::Error, /status 1: Not logged in/)
   end
 end
+
+RSpec.describe "rawfeed.gemspec" do
+  it "ships the translation skill (git must not ignore it)" do
+    root = File.expand_path("..", __dir__)
+    files = Dir.chdir(root) { Gem::Specification.load("rawfeed.gemspec").files }
+    expect(files).to include("lib/rawfeed/ai/skills/rawfeed-translate/SKILL.md")
+  end
+end
