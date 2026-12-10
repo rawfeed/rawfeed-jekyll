@@ -47,9 +47,6 @@
       <!-- scripts -->
       <script src="{{ '/assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js' | relative_url }}"></script>
       <script src="{{ '/assets/js/default.js' | relative_url }}"></script>
-      {%- if multilang -%}
-        <script src="{{ '/assets/js/i18n.js' | relative_url }}" defer></script>
-      {%- endif -%}
       {%- if page.url contains '/blog/' -%}
         <script src="{{ '/assets/vendors/fuse.min.js' | relative_url }}" defer></script>
       {%- endif -%}

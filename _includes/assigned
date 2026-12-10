@@ -2,9 +2,9 @@
 
 {%- comment -%}
   LANGUAGE
-  With two or more languages in layout.language.available (_data/generic.yml), the rawfeed i18n
-  plugin sets site.rawfeed_i18n. Pages without a language (404, pub/) use the default language.
-  Without it, everything below reads the same data as before.
+  layout.language.default (_data/generic.yml) is the language of the files at the root; its URLs
+  have no prefix. With more languages (layout.language.available) the rawfeed i18n plugin sets
+  site.rawfeed_i18n. Pages without a language (404, pub/) use the default one.
   Outputs: multilang, lang_code, html_lang, lang_list, lang_paths
 {%- endcomment -%}
 
@@ -25,7 +25,7 @@
   {%- assign lang_paths = '' | split: '' -%}
   {%- assign screen_data = site.data.screen -%}
   {%- assign generic = site.data.generic -%}
-  {%- assign html_lang = generic.default.lang | default: 'en-US' -%}
+  {%- assign html_lang = site.rawfeed_lang.bcp47 | default: 'en-US' -%}
 {%- endif -%}
 
 {%- comment -%} URLS {%- endcomment -%}
@@ -49,7 +49,7 @@
 {%- assign pub_url = '/pub/' -%}
 
 {%- comment -%} Liquid-rendered scripts and the search index have one copy per language {%- endcomment -%}
-{%- if multilang -%}
+{%- if multilang and lang_code != i18n.default -%}
   {%- assign js_path = '/assets/js/' | append: lang_code | append: '/' -%}
   {%- assign search_json_path = '/assets/json/' | append: lang_code | append: '/blog_search.json' -%}
 {%- else -%}
@@ -75,7 +75,6 @@
 
 {%- comment -%} VALUES {%- endcomment -%}
 
-{%- assign datelang = generic.datelang -%}
 {%- assign default = generic.default -%}
 {%- assign site_title = generic.title -%}
 {%- assign author = generic.author -%}

@@ -2,7 +2,12 @@
 
 {%- if maintenance.enable != true -%}
 
-  {%- for _ in site.pixels -%}{%- capture count_pixels -%} {{ count_pixels | plus: 1 }} {%- endcapture -%}
+  {%- assign lang_pixels = site.pixels -%}
+  {%- if multilang -%}
+    {%- assign lang_pixels = site.pixels | where: 'lang_code', lang_code -%}
+  {%- endif -%}
+
+  {%- for _ in lang_pixels -%}{%- capture count_pixels -%} {{ count_pixels | plus: 1 }} {%- endcapture -%}
   {%- endfor -%}
 
   <!DOCTYPE html>
@@ -36,7 +41,7 @@
             </div>
 
             <div class="pixels-grid">
-              {%- for item in site.pixels -%}
+              {%- for item in lang_pixels -%}
                 {%- if item.image.path -%}
                   <a href="{{ item.url | relative_url }}">
                     <div class="pixels-item{% if default.rounding %} rounding{% endif %}">

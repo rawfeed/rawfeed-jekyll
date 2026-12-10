@@ -37,7 +37,7 @@ RSpec.describe Rawfeed::I18n::Language do
       keys = %w[en_US pt_PT pt_BR es_ES]
       expect(lang.datelang_key(keys)).to eq("pt_BR")
       expect(described_class.new("pt-ao").datelang_key(keys)).to eq("pt_PT")
-      expect(described_class.new("ja-jp").datelang_key(keys)).to eq("en_US")
+      expect(described_class.new("ko-kr").datelang_key(keys)).to eq("en_US")
     end
 
     it "labels a language with its own name, or the configured one" do
@@ -49,28 +49,48 @@ RSpec.describe Rawfeed::I18n::Language do
 end
 
 RSpec.describe Rawfeed::I18n do
-  def site_with(available)
-    generic = available.nil? ? {} : { "layout" => { "language" => { "available" => available } } }
+  def site_with(language)
+    generic = language.nil? ? {} : { "layout" => { "language" => language } }
     double("site", data: { "generic" => generic })
+  end
+
+  def codes(language)
+    described_class.languages(site_with(language)).map(&:code)
   end
 
   before { allow(Jekyll.logger).to receive(:warn) }
 
-  it "returns no languages when the key is missing or not a list" do
-    expect(described_class.languages(site_with(nil))).to eq([])
-    expect(described_class.languages(site_with("pt-br"))).to eq([])
+  it "always has the default language, English when nothing is set" do
+    expect(codes(nil)).to eq(["en-us"])
+    expect(codes({ "default" => "pt_BR" })).to eq(["pt-br"])
+    expect(codes({ "available" => "pt-br" })).to eq(["en-us"])
   end
 
-  it "keeps the order, accepts hashes, skips invalid and repeated entries" do
-    list = ["pt-br", { "code" => "en_US", "name" => "English" }, "PT-BR", "../x", nil, "es-es"]
-    langs = described_class.languages(site_with(list))
-    expect(langs.map(&:code)).to eq(%w[pt-br en-us es-es])
-    expect(langs[1].label).to eq("English")
+  it "reads the old default.lang key when layout.language.default is missing" do
+    expect(described_class.default_code({ "default" => { "lang" => "es-ES" } })).to eq("es-es")
+    generic = { "default" => { "lang" => "es-ES" }, "layout" => { "language" => { "default" => "fr" } } }
+    expect(described_class.default_code(generic)).to eq("fr")
+  end
+
+  it "puts the default first and adds the other available languages once" do
+    language = { "default" => "en-US", "available" => ["pt-br", "en-us", "PT-BR", "../x", nil, "es-es"] }
+    expect(codes(language)).to eq(%w[en-us pt-br es-es])
     expect(Jekyll.logger).to have_received(:warn).with("i18n:", /invalid language/).twice
   end
 
-  it "is enabled only with two or more languages" do
-    expect(described_class.enabled?(site_with(["pt-br"]))).to be(false)
-    expect(described_class.enabled?(site_with(%w[pt-br en-us]))).to be(true)
+  it "keeps a configured name, also for the default" do
+    language = { "default" => "en-us", "available" => [{ "code" => "en_US", "name" => "English" }, "pt-br"] }
+    expect(described_class.languages(site_with(language)).first.label).to eq("English")
+  end
+
+  it "is enabled only with a second language" do
+    expect(described_class.enabled?(site_with({ "default" => "pt-br", "available" => ["pt-br"] }))).to be(false)
+    expect(described_class.enabled?(site_with({ "default" => "en-us", "available" => ["pt-br"] }))).to be(true)
+  end
+
+  it "maps Japanese and Chinese to their datelang keys" do
+    keys = %w[en_US jp_JP ch_CH]
+    expect(Rawfeed::I18n::Language.new("ja-jp").datelang_key(keys)).to eq("jp_JP")
+    expect(Rawfeed::I18n::Language.new("zh-cn").datelang_key(keys)).to eq("ch_CH")
   end
 end

@@ -22,11 +22,6 @@
   <meta name="author" content="{{ page.author | default: author | escape }}">
   <meta property="og:title" content="{{ page.title | default: site_title | escape }}">
   {%- if multilang -%}
-    {%- assign canonical_url = page.url -%}
-    {%- comment -%} A post without a translation is the same text in every language: the default language is canonical. {%- endcomment -%}
-    {%- if page.neutral and page.collection == 'posts' and lang_code != i18n.default -%}
-      {%- assign canonical_url = page.translations[i18n.default] | default: page.url -%}
-    {%- endif -%}
     <meta property="og:locale" content="{{ lang_info.og }}">
     {%- for item in lang_list -%}
       {%- if item.code != lang_code and page.translations[item.code] -%}
@@ -34,12 +29,11 @@
       {%- endif -%}
     {%- endfor -%}
   {%- else -%}
-    {%- assign canonical_url = page.url -%}
-    <meta property="og:locale" content="{{ default.lang | replace: "-", "_" | default: "en_US" }}">
+    <meta property="og:locale" content="{{ html_lang | replace: "-", "_" }}">
     <meta property="og:locale:alternate" content="en_US">
   {%- endif -%}
   <meta property="og:description" content="{{ page.description | default: navbar.description | strip_html | truncate: 160 | escape }}">
-  <link rel="canonical" href="{{ canonical_url | absolute_url }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   {%- if multilang -%}
     {%- comment -%} hreflang: this page and the translations that exist. x-default is the default language. {%- endcomment -%}

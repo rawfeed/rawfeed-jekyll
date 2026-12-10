@@ -15,11 +15,7 @@ layout: default
       <div class="row pixel-meta">
         <div class="col-sm d-flex justify-content-start">
           <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
-          {%- if datelang -%}
             {% datelang page.date %}
-          {%- else -%}
-            {{ page.date | date: "%b %-d, %Y" }}
-          {%- endif -%}
           </time>
         </div>
       </div>

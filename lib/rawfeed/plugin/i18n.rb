@@ -2,16 +2,14 @@
 
 # Dynamic multi-language support.
 #
-# Enabled by two or more languages in _data/generic.yml:
-#
 #   layout:
 #     language:
-#       available: ["pt-br", "en-us", "es-es"]
+#       default: "en-US"                  # language of the files at the root; no URL prefix
+#       available: ["pt-br", "es-es"]     # the other languages, served under /<code>/
 #
-# With 0 or 1 language nothing here runs and the site is built as before. See
+# With only the default language nothing is changed in the site. See
 # docs/user-guide/15-languages.md for the folder layout and the front matter keys.
 
-require "cgi"
 require "set"
 require "jekyll"
 require_relative "../core/language"
@@ -37,10 +35,9 @@ module Rawfeed
       assets/json/blog_search.json
     ].freeze
 
-    # Reads layout.language.available from _data/generic.yml (see Rawfeed::I18n.parse_languages).
+    # The languages of the site, the default one first (see Rawfeed::I18n.site_languages).
     def self.languages(site)
-      raw = site.data.dig("generic", "layout", "language", "available")
-      parse_languages(raw) do |value|
+      site_languages(site.data["generic"]) do |value|
         Jekyll.logger.warn("i18n:", "ignoring invalid language #{value.inspect} in layout.language.available")
       end
     end
@@ -65,19 +62,21 @@ module Rawfeed
         site.config.delete("rawfeed_i18n")
         @site = site
         @langs = I18n.languages(site)
+        @default = @langs.first
+        @datelang_keys = I18n.datelang_keys
+        site.config["rawfeed_lang"] = @default.to_h(@datelang_keys)
+        warn_deprecated_keys
         return if @langs.size < 2
 
         @by_code = @langs.to_h { |lang| [lang.code, lang] }
-        @default = @langs.first
-        @datelang_keys = I18n.datelang_keys
         @groups = Hash.new { |hash, key| hash[key] = {} }
         @paths = Hash.new { |hash, key| hash[key] = {} }
 
-        warn_about_post_folders
-        process_posts
+        warn_about_language_folders
+        process_collections
         process_pages
-        add_root_redirect
         tags = build_tag_pages
+        group_pages_by_address
         link_translations
         store_config(tags)
       end
@@ -86,11 +85,28 @@ module Rawfeed
 
       # ---- helpers -------------------------------------------------------------------------
 
+      def default?(lang)
+        lang.code == @default.code
+      end
+
+      # The default language has no prefix.
       def prefix(lang, url)
         url = "/#{url}" unless url.start_with?("/")
-        return url if url == "/#{lang.code}" || url.start_with?("/#{lang.code}/")
+        return url if default?(lang) || url == "/#{lang.code}" || url.start_with?("/#{lang.code}/")
 
         "/#{lang.code}#{url}"
+      end
+
+      def warn_deprecated_keys
+        generic = @site.data["generic"]
+        return unless generic.is_a?(Hash)
+
+        if generic.key?("datelang")
+          Jekyll.logger.warn("i18n:", "datelang in _data/generic.yml is no longer used: dates follow the language. Remove it.")
+        end
+        return unless I18n.dig_hash(generic, "default", "lang")
+
+        Jekyll.logger.warn("i18n:", "default.lang is deprecated: use layout.language.default in _data/generic.yml.")
       end
 
       # Jekyll memoizes the URL on the first call, so drop it after changing the permalink.
@@ -120,8 +136,8 @@ module Rawfeed
         @groups[key][lang.code] = object
       end
 
-      def warn_about_post_folders
-        %w[_posts _drafts].each do |root|
+      def warn_about_language_folders
+        %w[_posts _drafts _pixels _pages].each do |root|
           Dir.glob(File.join(@site.source, root, "*")).sort.each do |dir|
             next unless File.directory?(dir)
 
@@ -130,7 +146,7 @@ module Rawfeed
             if code && @by_code.key?(code)
               warn_dateless(dir, root, name)
             elsif name.match?(LANGUAGE_LIKE)
-              Jekyll.logger.warn("i18n:", "#{root}/#{name} is not in layout.language.available; its content is treated as language-neutral")
+              Jekyll.logger.warn("i18n:", "#{root}/#{name} is not in layout.language.available; its content is treated as #{@default.code}")
             end
           end
         end
@@ -148,55 +164,28 @@ module Rawfeed
         end
       end
 
-      # ---- posts ---------------------------------------------------------------------------
+      # ---- posts and pixels ----------------------------------------------------------------
 
-      def process_posts
-        docs = @site.posts.docs
-        neutral = []
+      # A document belongs to the language of its folder; at the root it is the default language.
+      def process_collections
+        %w[posts pixels].each do |label|
+          collection = @site.collections[label]
+          next unless collection
 
-        docs.each do |doc|
-          lang = folder_lang(doc.relative_path, %w[_posts _drafts])
-          if lang
+          collection.docs.each do |doc|
+            lang = folder_lang(doc.relative_path, ["_#{label}", "_drafts"]) || @default
             localize_doc(doc, lang)
             register_ref(doc, lang)
-          else
-            neutral << doc
           end
         end
-
-        neutral_ids = neutral.map(&:object_id).to_set
-        translated = Hash.new { |hash, key| hash[key] = {} }
-        docs.each do |doc|
-          code = doc.data["lang_code"]
-          translated[code][doc.url] = doc if code && !neutral_ids.include?(doc.object_id)
-        end
-
-        clones = []
-        neutral.each do |doc|
-          @langs.each do |lang|
-            clone = Jekyll::Document.new(doc.path, site: @site, collection: doc.collection)
-            clone.read
-            localize_doc(clone, lang, neutral: true)
-            key = "neutral:#{doc.relative_path}"
-            if (winner = translated[lang.code][clone.url])
-              group(key, lang, winner) # a translation with the same URL replaces the neutral copy
-            else
-              group(key, lang, clone)
-              clones << clone
-            end
-          end
-        end
-
-        docs.reject! { |doc| neutral_ids.include?(doc.object_id) }
-        docs.concat(clones)
-        docs.sort!
         @site.instance_variable_set(:@post_attr_hash, {})
       end
 
-      def localize_doc(doc, lang, neutral: false)
+      def localize_doc(doc, lang)
         base_url = doc.url
         apply_lang(doc.data, lang)
-        doc.data["neutral"] = true if neutral
+        return if default?(lang)
+
         doc.data["permalink"] = prefix(lang, base_url)
         reset_memo(doc)
       end
@@ -215,10 +204,8 @@ module Rawfeed
       # ---- pages ---------------------------------------------------------------------------
 
       def process_pages
-        replaced = Set.new
-        added = []
-        neutral_clones = [] # [group key, lang, clone]
-        translated = Hash.new { |hash, key| hash[key] = {} }
+        clones = [] # [lang, clone, source relative path]
+        taken = {}  # URLs of the translated pages
 
         @site.pages.dup.each do |page|
           next unless page.instance_of?(Jekyll::Page)
@@ -227,32 +214,43 @@ module Rawfeed
           if (lang = folder_lang(rel, %w[_pages]))
             localize_page(page, lang)
             register_ref(page, lang)
-            translated[lang.code][page.url] = page
+            taken[page.url] = true
+          elsif rel.start_with?("_pages/")
+            apply_lang(page.data, @default)
           elsif LOCALIZED_ASSETS.include?(rel)
-            replaced << page.object_id
-            @langs.each { |l| added << clone_page(page, l, asset_url(rel, l)) }
-          elsif neutral_page?(page, rel)
-            replaced << page.object_id
-            @langs.each { |l| neutral_clones << ["neutral:#{rel}", l, clone_page(page, l), rel] }
+            apply_lang(page.data, @default)
+            others.each { |l| clones << [l, clone_page(page, l, asset_url(rel, l)), rel] }
+          elsif structural_page?(page, rel)
+            keep_as_default(page, rel)
+            others.each { |l| clones << [l, clone_page(page, l, prefix(l, page.url)), rel] }
           end
         end
 
-        neutral_clones.each do |key, lang, clone, rel|
-          if (winner = translated[lang.code][clone.url])
-            group(key, lang, winner) # a translation with the same URL replaces the neutral copy
-          else
-            group(key, lang, clone)
-            added << clone
-          end
-          record_system_path(rel, lang, clone)
+        clones.each do |lang, clone, rel|
+          record_system_path(rel, lang, clone.url)
+          @site.pages << clone unless taken[clone.url] # a translation replaces the copy
         end
-
-        @site.pages.reject! { |page| replaced.include?(page.object_id) }
-        @site.pages.concat(added)
       end
 
-      def neutral_page?(page, rel)
-        SYSTEM_PAGES.value?(rel) || rel.start_with?("_pages/") || page.data["i18n"] == true
+      def others
+        @langs.drop(1)
+      end
+
+      # Home, blog, tags and pixels exist in every language, as does a page with `i18n: true`.
+      def structural_page?(page, rel)
+        SYSTEM_PAGES.value?(rel) || page.data["i18n"] == true
+      end
+
+      def keep_as_default(page, rel)
+        apply_lang(page.data, @default)
+        filter_pagination(page, @default)
+        record_system_path(rel, @default, page.url)
+      end
+
+      def filter_pagination(page, lang)
+        return unless page.data["pagination"].is_a?(Hash)
+
+        page.data["pagination"] = page.data["pagination"].merge("locale" => lang.code)
       end
 
       def page_url(page)
@@ -266,67 +264,26 @@ module Rawfeed
 
       def localize_page(page, lang)
         apply_lang(page.data, lang)
+        return if default?(lang)
+
         page.data["permalink"] = prefix(lang, page_url(page))
         reset_memo(page)
       end
 
-      def clone_page(orig, lang, url = nil)
+      def clone_page(orig, lang, url)
         dir = File.dirname(orig.relative_path.to_s)
         dir = "" if dir == "."
         base = orig.instance_variable_get(:@base) || @site.source
         page = Jekyll::Page.new(@site, base, dir, orig.name)
         apply_lang(page.data, lang)
-        page.data["neutral"] = true
-        page.data["permalink"] = url || prefix(lang, page_url(orig))
-        if page.data["pagination"].is_a?(Hash)
-          page.data["pagination"] = page.data["pagination"].merge("locale" => lang.code)
-        end
+        page.data["permalink"] = url
+        filter_pagination(page, lang)
         page
       end
 
-      def record_system_path(rel, lang, page)
+      def record_system_path(rel, lang, url)
         key = SYSTEM_PAGES.key(rel)
-        @paths[lang.code][key] = page.data["permalink"] if key
-      end
-
-      # "/" has no language: a small page sends the visitor to a language (see i18n.js).
-      def add_root_redirect
-        target = "#{@site.baseurl}/#{@default.code}/"
-        links = @langs.map do |lang|
-          href = CGI.escapeHTML("#{@site.baseurl}/#{lang.code}/")
-          %(<link rel="alternate" hreflang="#{CGI.escapeHTML(lang.bcp47)}" href="#{href}">)
-        end
-        items = @langs.map do |lang|
-          href = CGI.escapeHTML("#{@site.baseurl}/#{lang.code}/")
-          %(<li><a href="#{href}" lang="#{CGI.escapeHTML(lang.bcp47)}">#{CGI.escapeHTML(lang.label)}</a></li>)
-        end
-        codes = CGI.escapeHTML(@langs.map(&:code).join(","))
-
-        page = Jekyll::PageWithoutAFile.new(@site, @site.source, "", "index.html")
-        page.content = <<~HTML
-          <!doctype html>
-          <html lang="#{CGI.escapeHTML(@default.bcp47)}">
-          <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <meta name="robots" content="noindex">
-          <meta http-equiv="refresh" content="0; url=#{CGI.escapeHTML(target)}">
-          <link rel="canonical" href="#{CGI.escapeHTML(target)}">
-          <link rel="alternate" hreflang="x-default" href="#{CGI.escapeHTML(target)}">
-          #{links.join("\n")}
-          <title>#{CGI.escapeHTML(@default.label)}</title>
-          <script src="#{CGI.escapeHTML(@site.baseurl.to_s)}/assets/js/i18n.js" data-langs="#{codes}" data-default="#{CGI.escapeHTML(@default.code)}" data-base="#{CGI.escapeHTML(@site.baseurl.to_s)}" defer></script>
-          </head>
-          <body>
-          <ul>
-          #{items.join("\n")}
-          </ul>
-          </body>
-          </html>
-        HTML
-        page.data["permalink"] = "/"
-        page.data["sitemap"] = false
-        @site.pages << page
+        @paths[lang.code][key] = url if key
       end
 
       # ---- tags ----------------------------------------------------------------------------
@@ -380,8 +337,19 @@ module Rawfeed
 
       # ---- translations and data -----------------------------------------------------------
 
-      # Each page and post gets `translations`: { "en-us" => "/en-us/blog/welcome/" } for the other
-      # languages, from its `ref` key (or from the clone it shares an origin with).
+      # Pages with the same address apart from the language prefix are translations of each other.
+      def group_pages_by_address
+        @site.pages.each do |page|
+          lang = @by_code[page.data["lang_code"]]
+          next unless lang && !page.url.start_with?("/assets/")
+
+          address = default?(lang) ? page.url : page.url.delete_prefix("/#{lang.code}")
+          group("url:#{address}", lang, page)
+        end
+      end
+
+      # Each page and post gets `translations`: { "pt-br" => "/pt-br/blog/ola/" } for the other
+      # languages, from its address (pages) or its `ref` key.
       def link_translations
         @groups.each_value do |members|
           members.each do |code, object|
@@ -416,7 +384,7 @@ module Rawfeed
         base = screen.reject { |key, _| language_key?(key) }
         @langs.each_with_object({}) do |lang, result|
           overrides = screen.find { |key, value| Language.normalize(key) == lang.code && value.is_a?(Hash) }&.last || {}
-          result[lang.code] = merge_files(base, overrides)
+          result[lang.code] = default?(lang) ? base : merge_files(base, overrides)
         end
       end
 
@@ -432,17 +400,14 @@ module Rawfeed
         merged
       end
 
-      # _data/screen/<lang>/generic.yml overrides title, author, datelang and default.* per language.
+      # _data/screen/<lang>/generic.yml overrides title, author and default.* per language.
       def merged_generic
         generic = @site.data["generic"] || {}
         screen = @site.data["screen"] || {}
         @langs.each_with_object({}) do |lang, result|
           overrides = screen.find { |key, value| Language.normalize(key) == lang.code && value.is_a?(Hash) }&.last
           own = overrides && overrides["generic"]
-          datelang = generic["datelang"].is_a?(Hash) ? generic["datelang"].dup : {}
-          datelang["lang"] = lang.datelang_key(@datelang_keys)
-          merged = generic.merge("datelang" => datelang)
-          result[lang.code] = own.is_a?(Hash) ? Jekyll::Utils.deep_merge_hashes(merged, own) : merged
+          result[lang.code] = own.is_a?(Hash) && !default?(lang) ? Jekyll::Utils.deep_merge_hashes(generic, own) : generic
         end
       end
     end

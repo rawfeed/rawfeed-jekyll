@@ -3,6 +3,7 @@ require "json"
 require "date"
 require "jekyll"
 require "rawfeed/root"
+require_relative "../core/language"
 
 module Rawfeed
   module Datelang
@@ -22,20 +23,17 @@ module Rawfeed
       def render(context)
         site = context.registers[:site]
         page = context.registers[:page] || {}
-        generic = site.data['generic'] || {}
-        # With several languages the i18n plugin keeps one merged copy of generic.yml per language.
-        by_lang = site.config.dig("rawfeed_i18n", "generic")
-        generic = by_lang[page["lang_code"]] if by_lang && page["lang_code"] && by_lang[page["lang_code"]]
-
         return "[datelang error: datelang.json not found]" unless File.exist?(JSON_PATH)
 
         translations = self.class.translations
-        locale = generic.dig("datelang", "lang") || "en_US"
+        # The language of the page, else the default language of the site.
+        locale = page["datelang_key"] ||
+                 Rawfeed::I18n::Language.new(Rawfeed::I18n.default_code(site.data['generic'])).datelang_key(translations.keys)
         data = translations[locale] || translations["en_US"]
 
         args = parse_args(@markup, context)
         date_input = args[:date] || page["date"] || page[:date]
-        format = args[:format] || generic.dig("datelang", "format") || "%b %-d, %Y"
+        format = args[:format] || data["format"] || "%b %d, %Y"
 
         return "[datelang: no date]" unless date_input && date_input.to_s.strip != ""
 

@@ -4,20 +4,15 @@
 title: rawfeed
 author: "William C. Canin"
 
-# Multiple languages (optional). With two or more codes, every page gets a language prefix
-# (/pt-br/...) and the header shows a language selector. The first one is the default.
-# Create the folders and data files with: rawfeed lang:add pt-br
-# layout:
-#   language:
-#     available: ["pt-br", "en-us", "es-es"]
-
-# Here you change the language of the months of the date
-datelang:
-  format: "%b %d, %Y"
-  lang: "en_US" # en_US | pt_PT | jp_JP | ch_CH | es_ES | fr_FR | it_IT | de_DE | ru_RU
+# Languages. `default` is the language of the files at the root (_posts, _pages, _data/screen...),
+# served without a prefix. Other languages are optional: they get their own folders and addresses
+# (/pt-br/...) and the header shows a language selector. Add one with: rawfeed lang:add pt-br
+layout:
+  language:
+    default: "en-US"
+#     available: ["en-us", "pt-br", "es-es"]
 
 default:
-  lang: en-US
   # Some compatible separators: ⨟∫⦁;⬨⬖︙︰𐄛🢝
   separator: ⨟
   width: 860 # default: 860

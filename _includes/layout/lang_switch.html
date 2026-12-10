@@ -1,8 +1,8 @@
 {%- comment -%}
   Language selector. Only rendered when two or more languages are configured
   (layout.language.available in _data/generic.yml). Needs the "assigned" include before it.
-  Each language links to the translation of the current page (page.translations, set from `ref`
-  or from the language copies of neutral content). When there is none, posts go to the blog of
+  Each language links to the translation of the current page (page.translations, set from `ref` for posts, from the
+  same address for pages). When there is none, posts go to the blog of
   that language and every other page goes to its home.
 {%- endcomment -%}
 {%- if multilang -%}
@@ -28,7 +28,7 @@
             {%- if item.code == lang_code -%}
               <span class="lang-switch__current" lang="{{ item.bcp47 }}" aria-current="true">{{ item.label | escape }}</span>
             {%- else -%}
-              <a href="{{ target | relative_url }}" lang="{{ item.bcp47 }}" hreflang="{{ item.bcp47 }}" data-lang-switch="{{ item.code }}">{{ item.label | escape }}</a>
+              <a href="{{ target | relative_url }}" lang="{{ item.bcp47 }}" hreflang="{{ item.bcp47 }}">{{ item.label | escape }}</a>
             {%- endif -%}
           </li>
         {%- endfor -%}

@@ -11,9 +11,10 @@ layout: none
 
 [
   {%- for post in search_posts -%}
+    {%- capture post_date -%}{%- datelang post.date -%}{%- endcapture -%}
     {
       "title"    : {{ post.title | jsonify }},
-      "date"     : {{ post.date | date: '%b %d, %Y' | jsonify }},
+      "date"     : {{ post_date | jsonify }},
       "tags"     : {{ post.tags | join: ', ' | jsonify }},
       "url"      : {{ post.url | relative_url | jsonify }}
     } {%- unless forloop.last -%},{%- endunless -%}

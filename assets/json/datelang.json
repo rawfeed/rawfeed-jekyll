@@ -1,5 +1,6 @@
 {
   "en_US": {
+    "format": "%b %d, %Y",
     "months_full": [
       "",
       "January",
@@ -32,6 +33,7 @@
     ]
   },
   "pt_PT": {
+    "format": "%d %b %Y",
     "months_full": [
       "",
       "Janeiro",
@@ -64,6 +66,7 @@
     ]
   },
   "pt_BR": {
+    "format": "%d %b %Y",
     "months_full": [
       "",
       "Janeiro",
@@ -96,6 +99,7 @@
     ]
   },
   "es_ES": {
+    "format": "%d %b %Y",
     "months_full": [
       "",
       "Enero",
@@ -128,6 +132,7 @@
     ]
   },
   "fr_FR": {
+    "format": "%d %b %Y",
     "months_full": [
       "",
       "Janvier",
@@ -160,6 +165,7 @@
     ]
   },
   "it_IT": {
+    "format": "%d %b %Y",
     "months_full": [
       "",
       "Gennaio",
@@ -192,6 +198,7 @@
     ]
   },
   "de_DE": {
+    "format": "%d. %b %Y",
     "months_full": [
       "",
       "Januar",
@@ -224,6 +231,7 @@
     ]
   },
   "ru_RU": {
+    "format": "%d %b %Y",
     "months_full": [
       "",
       "январь",
@@ -256,6 +264,7 @@
     ]
   },
   "jp_JP": {
+    "format": "%Y年%m月%d日",
     "months_full": [
       "",
       "一月",
@@ -288,6 +297,7 @@
     ]
   },
   "ch_CH": {
+    "format": "%Y年%m月%d日",
     "months_full": [
       "",
       "一月",

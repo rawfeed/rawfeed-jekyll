@@ -23,9 +23,10 @@ RSpec.describe "Rawfeed::I18n generator" do
     File.exist?(File.join(@dest, path))
   end
 
-  def build(languages)
+  def build(languages, default: "en-US")
     generic = +"title: Test\n"
-    generic << "layout:\n  language:\n    available: #{languages.to_json}\n" if languages
+    generic << "layout:\n  language:\n    default: #{default.to_json}\n"
+    generic << "    available: #{languages.to_json}\n" if languages
     write("_data/generic.yml", generic)
     config = Jekyll.configuration(
       "source" => @source, "destination" => @dest, "quiet" => true, "skip_config_files" => false
@@ -69,95 +70,90 @@ RSpec.describe "Rawfeed::I18n generator" do
     write("_layouts/tagpage.html", "---\nlayout: default\n---\nTAG {{ page.title }}{% for p in page.posts %} [{{ p.url }}]{% endfor %}")
     write("index.md", "---\nlayout: default\npermalink: /\n---\nHOME {{ page.lang_code }}\n")
     write("blog/index.md", "---\nlayout: blog\ntitle: blog\npagination:\n  enabled: true\npermalink: /blog/\n---\n")
-    write("_posts/2024-01-01-neutral.md", "---\nlayout: post\ntitle: Neutral\ntags: [shared]\n---\nbody\n")
+    write("_posts/2024-01-01-root.md", "---\nlayout: post\ntitle: Root\ntags: [shared]\n---\nbody\n")
+    write("_posts/2024-01-02-hello.md", "---\nlayout: post\ntitle: Hello\nref: hello\ntags: [shared, en]\n---\nhello\n")
     write("_posts/pt-br/2024-01-02-ola.md", "---\nlayout: post\ntitle: Ola\nref: hello\ntags: [shared, pt]\n---\nola\n")
-    write("_posts/en-us/2024-01-02-hello.md", "---\nlayout: post\ntitle: Hello\nref: hello\ntags: [shared, en]\n---\nhello\n")
     write("_pages/about.md", "---\nlayout: default\ntitle: About\npermalink: /about/\n---\nabout\n")
-    write("_pages/pt-br/sobre.md", "---\nlayout: default\ntitle: Sobre\npermalink: /about/\n---\nsobre\n")
+    write("_pages/only-english.md", "---\nlayout: default\ntitle: Only\npermalink: /only/\n---\nonly\n")
+    write("_pages/pt-br/about.md", "---\nlayout: default\ntitle: Sobre\npermalink: /about/\n---\nsobre\n")
+    write("_pages/date.md", "---\nlayout: default\npermalink: /date/\n---\n{% datelang date:\"2024-03-05\" %}\n")
+    write("_pages/pt-br/date.md", "---\nlayout: default\npermalink: /date/\n---\n{% datelang date:\"2024-03-05\" %}\n")
     write("assets/js/blog.js", "---\n---\nvar lang = \"{{ page.lang_code }}\";\n")
   end
 
-  context "with three languages" do
-    before { build(%w[pt-br en-us es-es]) }
+  context "with English at the root, Portuguese and Spanish" do
+    before { build(%w[en-us pt-br es-es]) }
 
-    it "puts every language under its code" do
+    it "keeps the default language without a prefix" do
+      expect(out?("blog/hello/index.html")).to be(true)
+      expect(out?("blog/root/index.html")).to be(true)
+      expect(out?("about/index.html")).to be(true)
+      expect(out("index.html")).to include("HOME en-us").and include('<html lang="en-US">')
+      expect(out?("en-us/index.html")).to be(false)
+    end
+
+    it "puts the other languages under their code" do
       expect(out?("pt-br/blog/ola/index.html")).to be(true)
-      expect(out?("en-us/blog/hello/index.html")).to be(true)
-      expect(out?("pt-br/index.html")).to be(true)
+      expect(out("pt-br/index.html")).to include("HOME pt-br").and include('<html lang="pt-BR">')
       expect(out?("es-es/index.html")).to be(true)
-      expect(out("pt-br/index.html")).to include("HOME pt-br")
     end
 
-    it "sets the html lang of each language" do
-      expect(out("pt-br/blog/ola/index.html")).to include('<html lang="pt-BR">')
-      expect(out("en-us/blog/hello/index.html")).to include('<html lang="en-US">')
-    end
-
-    it "shows neutral posts in every language and removes the unprefixed copy" do
-      %w[pt-br en-us es-es].each { |code| expect(out?("#{code}/blog/neutral/index.html")).to be(true) }
-      expect(out?("blog/neutral/index.html")).to be(false)
-      expect(out?("blog/index.html")).to be(false)
-    end
-
-    it "keeps translated posts out of the other languages" do
-      expect(out?("es-es/blog/ola/index.html")).to be(false)
+    it "shows in each language only its own posts and pages" do
+      expect(out?("pt-br/blog/root/index.html")).to be(false)
       expect(out?("pt-br/blog/hello/index.html")).to be(false)
+      expect(out?("pt-br/only/index.html")).to be(false)
+      expect(out("pt-br/about/index.html")).to include("sobre")
+      expect(out("about/index.html")).to include("about")
     end
 
-    it "links translations through ref" do
-      expect(out("pt-br/blog/ola/index.html")).to include("en-us=/en-us/blog/hello/;")
-      expect(out("en-us/blog/hello/index.html")).to include("pt-br=/pt-br/blog/ola/;")
-    end
-
-    it "links the copies of a neutral post to each other" do
-      expect(out("pt-br/blog/neutral/index.html")).to include("en-us=/en-us/blog/neutral/;")
-      expect(out("pt-br/blog/neutral/index.html")).to include("es-es=/es-es/blog/neutral/;")
+    it "links posts through ref and pages through their address" do
+      expect(out("blog/hello/index.html")).to include("pt-br=/pt-br/blog/ola/;")
+      expect(out("pt-br/blog/ola/index.html")).to include("en-us=/blog/hello/;")
+      page = @site.pages.find { |p| p.url == "/about/" }
+      expect(page.data["translations"]).to eq("pt-br" => "/pt-br/about/")
     end
 
     it "paginates the blog of each language with its own posts" do
-      page1 = out("pt-br/blog/index.html")
-      page2 = out("pt-br/blog/page/2/index.html")
-      expect(page1).to include("BLOG pt-br 1/2")
-      expect([page1, page2].join).to include("[/pt-br/blog/ola/]", "[/pt-br/blog/neutral/]")
-      expect(out("es-es/blog/index.html")).to include("BLOG es-es 1/1").and include("[/es-es/blog/neutral/]")
-      expect(out("es-es/blog/index.html")).not_to include("ola")
+      pages = [out("blog/index.html"), out("blog/page/2/index.html")]
+      expect(pages.first).to include("BLOG en-us 1/2")
+      expect(pages.join).to include("[/blog/hello/]", "[/blog/root/]")
+      expect(pages.join).not_to include("ola")
+      expect(out("pt-br/blog/index.html")).to include("BLOG pt-br 1/1").and include("[/pt-br/blog/ola/]")
+    end
+
+    it "still builds the blog of a language without posts" do
+      expect(out("es-es/blog/index.html")).to include("BLOG es-es")
+      expect(out("es-es/blog/index.html")).not_to include("[/")
     end
 
     it "builds the tag pages per language" do
-      expect(out("en-us/blog/tags/shared/index.html")).to include("[/en-us/blog/hello/]", "[/en-us/blog/neutral/]")
-      expect(out("en-us/blog/tags/shared/index.html")).not_to include("ola")
-      expect(out?("en-us/blog/tags/pt/index.html")).to be(false)
-      expect(out?("pt-br/blog/tags/pt/index.html")).to be(true)
-      expect(out?("blog/tags/shared/index.html")).to be(false)
+      expect(out("blog/tags/shared/index.html")).to include("[/blog/hello/]", "[/blog/root/]")
+      expect(out("blog/tags/shared/index.html")).not_to include("ola")
+      expect(out("pt-br/blog/tags/shared/index.html")).to include("[/pt-br/blog/ola/]")
+      expect(out?("blog/tags/pt/index.html")).to be(false)
     end
 
-    it "uses the translated page instead of the neutral copy at the same URL" do
-      expect(out("pt-br/about/index.html")).to include("sobre")
-      expect(out("en-us/about/index.html")).to include("about")
+    it "formats dates in the language of the page" do
+      expect(out("date/index.html")).to include("Mar 05, 2024")
+      expect(out("pt-br/date/index.html")).to include("05 Mar 2024")
     end
 
-    it "gives each language its own copy of the Liquid-rendered scripts" do
+    it "copies the Liquid-rendered scripts only for the other languages" do
+      expect(out("assets/js/blog.js")).to include('var lang = "en-us";')
       expect(out("assets/js/pt-br/blog.js")).to include('var lang = "pt-br";')
-      expect(out?("assets/js/blog.js")).to be(false)
-    end
-
-    it "sends the site root to the default language" do
-      root = out("index.html")
-      expect(root).to include('http-equiv="refresh" content="0; url=/pt-br/"')
-      expect(root).to include('hreflang="x-default" href="/pt-br/"')
-      expect(root).to include('<a href="/es-es/" lang="es-ES">')
     end
 
     it "exposes the language data to the templates" do
       data = @site.config["rawfeed_i18n"]
-      expect(data["default"]).to eq("pt-br")
-      expect(data["langs"].map { |l| l["code"] }).to eq(%w[pt-br en-us es-es])
-      expect(data["paths"]["en-us"]["blog"]).to eq("/en-us/blog/")
+      expect(data["default"]).to eq("en-us")
+      expect(data["langs"].map { |l| l["code"] }).to eq(%w[en-us pt-br es-es])
+      expect(data["paths"]["en-us"]["blog"]).to eq("/blog/")
+      expect(data["paths"]["pt-br"]["blog"]).to eq("/pt-br/blog/")
     end
 
     it "warns about post files without a date in a language folder" do
       write("_posts/pt-br/semdata.md", "---\ntitle: Sem data\n---\nx\n")
-      build(%w[pt-br en-us es-es])
+      build(%w[pt-br es-es])
       expect(Jekyll.logger).to have_received(:warn).with("i18n:", /semdata\.md was skipped/)
     end
 
@@ -167,20 +163,29 @@ RSpec.describe "Rawfeed::I18n generator" do
     end
   end
 
-  context "with one language or none" do
-    it "does nothing with a single language" do
-      build(["pt-br"])
-      expect(@site.config).not_to have_key("rawfeed_i18n")
-      expect(out?("blog/neutral/index.html")).to be(true)
-      expect(out?("pt-br/blog/neutral/index.html")).to be(false)
-      expect(out("index.html")).to include("HOME")
-    end
-
-    it "does nothing when no language is configured" do
+  context "with only the default language" do
+    it "changes nothing in the addresses" do
       build(nil)
       expect(@site.config).not_to have_key("rawfeed_i18n")
+      expect(@site.config["rawfeed_lang"]["bcp47"]).to eq("en-US")
+      expect(out?("blog/root/index.html")).to be(true)
       expect(out?("blog/tags/shared/index.html")).to be(true)
-      expect(out?("blog/ola/index.html")).to be(true)
+      expect(out("date/index.html")).to include("Mar 05, 2024")
+    end
+
+    it "formats dates in the default language" do
+      FileUtils.rm_rf(File.join(@source, "_pages/pt-br"))
+      build(["pt-br"], default: "pt-br")
+      expect(@site.config).not_to have_key("rawfeed_i18n")
+      expect(out("date/index.html")).to include("05 Mar 2024")
+    end
+
+    it "warns about the old keys" do
+      build(nil)
+      write("_data/generic.yml", "datelang:\n  lang: pt_PT\ndefault:\n  lang: en-US\n")
+      Jekyll::Site.new(@site.config).process
+      expect(Jekyll.logger).to have_received(:warn).with("i18n:", /datelang/)
+      expect(Jekyll.logger).to have_received(:warn).with("i18n:", /default\.lang is deprecated/)
     end
   end
 end

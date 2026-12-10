@@ -16,6 +16,11 @@ module Rawfeed
       "ja-jp" => "日本語", "ja" => "日本語", "zh-cn" => "简体中文", "zh-tw" => "繁體中文", "zh" => "中文"
     }.freeze
 
+    # Language of the files at the root of the site when layout.language.default is missing.
+    FALLBACK_DEFAULT = "en-us"
+    # Languages whose datelang.json key does not start with the language code.
+    DATELANG_ALIASES = { "ja" => "jp", "zh" => "ch" }.freeze
+
     CODE_FORMAT = /\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\z/.freeze
     # Folders such as _posts/fr or _posts/fr-fr look like a language; used only to warn.
     LANGUAGE_LIKE = /\A[a-z]{2}(?:-[a-z]{2})?\z/.freeze
@@ -65,7 +70,8 @@ module Rawfeed
       def datelang_key(keys)
         return og if keys.include?(og)
 
-        keys.find { |key| key.start_with?("#{language}_") } || "en_US"
+        prefix = DATELANG_ALIASES.fetch(language, language)
+        keys.find { |key| key.start_with?("#{prefix}_") } || "en_US"
       end
 
       def to_h(datelang_keys = [])
@@ -78,6 +84,29 @@ module Rawfeed
           "datelang_key" => datelang_key(datelang_keys)
         }
       end
+    end
+
+    # The code of the language of the root files: layout.language.default, else the old
+    # default.lang key, else English. `generic` is the content of _data/generic.yml.
+    def self.default_code(generic)
+      [dig_hash(generic, "layout", "language", "default"), dig_hash(generic, "default", "lang")].each do |value|
+        code = Language.normalize(value)
+        return code if code
+      end
+      FALLBACK_DEFAULT
+    end
+
+    # Every language of the site, the default first: default + layout.language.available.
+    # A { code:, name: } entry for the default in `available` keeps its name.
+    def self.site_languages(generic, &on_invalid)
+      listed = parse_languages(dig_hash(generic, "layout", "language", "available"), &on_invalid)
+      code = default_code(generic)
+      default = listed.find { |lang| lang.code == code } || Language.new(code)
+      [default] + listed.reject { |lang| lang.code == code }
+    end
+
+    def self.dig_hash(hash, *keys)
+      keys.reduce(hash) { |value, key| value.is_a?(Hash) ? value[key] : nil }
     end
 
     # Turns layout.language.available into a list of Language. Entries are strings or
