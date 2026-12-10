@@ -80,6 +80,8 @@ module Rawfeed
           puts "Unknown restore task: #{task}"
           exit 1
         end
+      when "translate"
+        Rawfeed::Translate.run(args)
       when "lang"
         case task
         when "add" then Rawfeed::Lang.add(args)
