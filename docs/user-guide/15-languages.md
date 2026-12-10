@@ -107,6 +107,91 @@ configured.
 The `{% datelang %}` tag still works, and its `format:"..."` argument still overrides the format. See
 [Markdown helpers](05-markdown-helpers.md#dates-datelang).
 
+## Translate with AI
+
+`rawfeed translate` can write the translations for you. It uses an AI command line tool that is already
+installed and logged in on your machine: Claude Code (`claude`), OpenAI Codex (`codex`) or OpenCode
+(`opencode`). rawfeed has no API keys and sends nothing by itself. The tool uses your own account, so it uses
+your plan or credits.
+
+```sh
+npm run translate -- --with claude              # starter project
+bundle exec rawfeed translate --with claude     # any site with the gem
+```
+
+Options (after `--` with npm):
+
+| Option                        | Description                                                         |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `--with claude\|codex\|opencode` | The AI tool to use. Required, except with `--dry-run` or `--install-skill` |
+| `--lang CODE`                 | Translate only into this language                                   |
+| `--only posts,pages,pixels,data` | Translate only these kinds of files                              |
+| `--model NAME`                | Model name passed to the AI tool                                    |
+| `--update`                    | Also translate files whose source changed since the translation     |
+| `--dry-run`                   | List what would be translated. Changes nothing                      |
+| `--yes`, `-y`                 | Do not ask for confirmation before starting                         |
+| `--install-skill`             | Copy the translation instructions for interactive use (see below)   |
+
+Without `--yes`, the command lists the files and asks before it calls the AI tool.
+
+### What is translated
+
+The source is the default language at the root: `_posts/`, `_pixels/`, `_pages/`, `index.md` and
+`_data/screen/*.yml`. `_drafts/` is not translated. `_data/screen/head.yml` is skipped, and so are data files
+with no text for visitors.
+
+Each file is checked first:
+
+- **Missing** (no translation yet): translated.
+- **Untranslated copy** (identical to the source, for example made by `lang:add`): translated.
+- **Outdated** (the source changed after the translation was made): translated only with `--update`.
+- **Translated by hand** (no rawfeed marker): never overwritten.
+
+rawfeed sends one file per call. The AI gets the instructions of the bundled `SKILL.md` and no tools. It returns
+the text, and rawfeed writes the file. The AI keeps front matter keys, code, Liquid tags and links. It changes
+only the text a visitor reads, the titles, tags and permalinks of pages. Translations carry a `rawfeed_source`
+line (in front matter, or as a first line in YAML). rawfeed uses it to find outdated files.
+
+### Addresses and file names
+
+- **Posts and pixels** keep the date and take the slug from the translated title, without accents:
+  `_posts/pt-br/2025-01-02-programacao-em-ruby.md`. If no ASCII letters are left (Japanese, Chinese), the
+  slug of the source file is kept.
+- **Pages** get the translated `permalink` (`/contact/` becomes `/contato/`), without accents, and the file is
+  named after it. `/`, `/blog/`, `/blog/tags/` and `/pixels/` keep their address.
+- If an untranslated copy has the old file name, the new file replaces it and the old copy is deleted.
+
+### Linking translations
+
+If the source has no `ref`, rawfeed adds `ref: "<slug of the source>"` to the source file. This is the only
+change to the default-language files. The translation gets the same `ref`, so the language selector works. Pages
+at the root are also linked by `ref`, so the selector works when the address is translated.
+
+### Checks
+
+Each answer is checked before it is written. If a check fails, nothing is written. The checks are:
+
+- the front matter is valid, and `layout` and `date` are unchanged;
+- the number of code blocks and Liquid tags is the same;
+- for data files, the keys and list lengths are the same, and URLs, paths, numbers, booleans and
+  configuration values (such as `provider`, `theme`, `lang` or `name`) are unchanged.
+
+A failed file is reported and skipped. The command then exits with status 1. Run it again to retry those files.
+
+### Interactive use
+
+`rawfeed translate --install-skill` copies `SKILL.md` to `.claude/skills/rawfeed-translate/` and to
+`.agents/skills/rawfeed-translate/`. Claude Code, Codex and OpenCode can then use it in a chat. Ask the AI
+to translate a file, or to run `rawfeed translate --with <tool>`.
+
+### Cost and review
+
+Each file is one call to the AI tool, so a large site uses a lot of your plan or credits. Use `--dry-run` first
+to see how many files there are, and `--lang` or `--only` to start small.
+
+AI can make mistakes. Review every translation before you publish it, especially the links, the addresses and
+the text of the interface.
+
 ## Command line
 
 ```bash
