@@ -45,6 +45,7 @@ cancel.
 | `post:draft`                                        | `npm run post:draft`                   | Move drafts from `_drafts/` to `_posts/`                       |
 | `list:posts [--tag=x] [--date=YYYY-MM-DD]`          | `npm run list:posts`                   | List the posts in a table (not shown by `help`)                |
 | `lang:add CODE`                                     | `npm run lang:add pt-br`               | Prepare a language: its folders, copied screen texts and pages (see [Languages](15-languages.md)) |
+| `translate --with claude\|codex\|opencode`          | `npm run translate -- --with claude`   | Translate the content with an AI tool installed on this machine (see [Translate with AI](15-languages.md#translate-with-ai)) |
 | `restore:resume`                                    | `npm run restore:resume`               | Restore the default resume page                                |
 | `restore:donate`                                    | `npm run restore:donate`               | Restore the default donate page                                |
 | `restore:contact`                                   | `npm run restore:contact`              | Restore the default contact page                               |
