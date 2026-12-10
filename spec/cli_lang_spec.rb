@@ -14,35 +14,33 @@ RSpec.describe "CLI language support" do
     end
   end
 
-  def configure(list)
-    File.write("_data/generic.yml", "layout:\n  language:\n    available: #{list.to_json}\n")
+  def configure(others, default: "en-US")
+    File.write("_data/generic.yml", "layout:\n  language:\n    default: #{default.to_json}\n    available: #{others.to_json}\n")
   end
 
   before { allow($stdout).to receive(:puts) }
 
   describe "Utils.languages" do
-    it "reads the codes, normalized" do
-      configure(["pt_BR", "en-us"])
-      expect(Rawfeed::Utils.languages).to eq(%w[pt-br en-us])
+    it "lists the default first, normalized" do
+      configure(["pt_BR"])
+      expect(Rawfeed::Utils.languages).to eq(%w[en-us pt-br])
     end
 
-    it "is empty without the key" do
-      File.write("_data/generic.yml", "title: x\n")
-      expect(Rawfeed::Utils.languages).to eq([])
+    it "is just English without the file" do
+      expect(Rawfeed::Utils.languages).to eq(["en-us"])
     end
   end
 
   describe "Utils.resolve_lang" do
-    it "returns nil for a single-language site and rejects --lang" do
-      configure(["pt-br"])
+    before { configure(["pt-br"]) }
+
+    it "keeps the default language at the root" do
       expect(Rawfeed::Utils.resolve_lang(nil)).to be_nil
-      expect { Rawfeed::Utils.resolve_lang("pt-br") }.to raise_error(SystemExit) { |e| expect(e.status).to eq(1) }
+      expect(Rawfeed::Utils.resolve_lang("en_US")).to be_nil
     end
 
-    it "defaults to the first language and rejects unknown ones" do
-      configure(%w[pt-br en-us])
-      expect(Rawfeed::Utils.resolve_lang(nil)).to eq("pt-br")
-      expect(Rawfeed::Utils.resolve_lang("EN_us")).to eq("en-us")
+    it "uses the folder of another language and rejects unknown ones" do
+      expect(Rawfeed::Utils.resolve_lang("PT_br")).to eq("pt-br")
       expect { Rawfeed::Utils.resolve_lang("fr-fr") }.to raise_error(SystemExit) { |e| expect(e.status).to eq(1) }
     end
   end
@@ -60,15 +58,67 @@ RSpec.describe "CLI language support" do
   end
 
   describe "lang:add" do
-    it "creates the folders and copies the data files" do
-      configure(%w[pt-br en-us])
-      Rawfeed::Lang.add(%w[es-es])
-      expect(Dir).to exist("_posts/es-es")
-      expect(Dir).to exist("_drafts/es-es")
-      expect(File).to exist("_data/screen/es-es/contact.yml")
+    let(:generic) do
+      <<~YML
+        title: x # keep me
+        # Languages.
+        layout:
+          language:
+            default: "en-US"
+        #     available: ["en-us", "pt-br", "es-es"]
+
+        default:
+          separator: ";"
+      YML
     end
 
-    it "rejects an invalid code" do
+    before do
+      File.write("_data/generic.yml", generic)
+      FileUtils.mkdir_p("_pages")
+      File.write("_pages/contact.md", "---\npermalink: /contact/\n---\n")
+      File.write("index.md", "---\npermalink: /\n---\n")
+    end
+
+    it "creates the folders and copies the data and page files" do
+      Rawfeed::Lang.add(%w[pt-br])
+      %w[_posts/pt-br _drafts/pt-br _pixels/pt-br].each { |dir| expect(Dir).to exist(dir) }
+      expect(File).to exist("_data/screen/pt-br/contact.yml")
+      expect(File).to exist("_pages/pt-br/contact.md")
+      expect(File).to exist("_pages/pt-br/index.md")
+    end
+
+    it "turns the language on in generic.yml and keeps the comments" do
+      Rawfeed::Lang.add(%w[pt-br])
+      text = File.read("_data/generic.yml")
+      expect(text).to include('    available: ["en-us", "pt-br"]', "# keep me", "# Languages.", 'separator: ";"')
+      Rawfeed::Lang.add(%w[es-es])
+      expect(File.read("_data/generic.yml")).to include('available: ["en-us", "pt-br", "es-es"]')
+      expect(Rawfeed::Utils.languages).to eq(%w[en-us pt-br es-es])
+    end
+
+    it "adds the layout block when the file has none" do
+      File.write("_data/generic.yml", "title: x\n")
+      Rawfeed::Lang.add(%w[pt-br])
+      expect(Rawfeed::Utils.languages).to eq(%w[en-us pt-br])
+    end
+
+    it "leaves a file it cannot edit safely and prints the line" do
+      original = "layout: {language: {default: en-us}}\n"
+      File.write("_data/generic.yml", original)
+      Rawfeed::Lang.add(%w[pt-br])
+      expect(File.read("_data/generic.yml")).to eq(original)
+      expect($stdout).to have_received(:puts).with(/available: \["en-us", "pt-br"\]/)
+    end
+
+    it "does not overwrite translated files" do
+      FileUtils.mkdir_p("_pages/pt-br")
+      File.write("_pages/pt-br/contact.md", "mine")
+      Rawfeed::Lang.add(%w[pt-br])
+      expect(File.read("_pages/pt-br/contact.md")).to eq("mine")
+    end
+
+    it "rejects the default language and invalid codes" do
+      expect { Rawfeed::Lang.add(%w[en-us]) }.to raise_error(SystemExit)
       expect { Rawfeed::Lang.add(%w[../x]) }.to raise_error(SystemExit)
     end
   end

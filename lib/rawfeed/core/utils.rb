@@ -18,52 +18,41 @@ module Rawfeed
   # Provides helper functionality such as directory creation, slug generation,
   # date formatting, user prompts, and file payload compilation.
   class Utils
-    # Languages from layout.language.available in _data/generic.yml, as normalized codes.
-    # Empty when the file or the key is missing.
-    #
-    # @param generic_yml [String] path of generic.yml
-    # @return [Array<String>]
-    def self.languages(generic_yml = File.join(CONFIG['RESUME_DIR'], "generic.yml"))
-      return [] unless File.file?(generic_yml)
+    # The content of _data/generic.yml, or {} when the file is missing.
+    def self.generic_data(generic_yml = File.join(CONFIG['RESUME_DIR'], "generic.yml"))
+      return {} unless File.file?(generic_yml)
 
-      data = YAML.safe_load_file(generic_yml, permitted_classes: [Date, Time]) || {}
-      raw = data.dig("layout", "language", "available") if data.is_a?(Hash)
-      Rawfeed::I18n.parse_languages(raw).map(&:code)
+      data = YAML.safe_load_file(generic_yml, permitted_classes: [Date, Time])
+      data.is_a?(Hash) ? data : {}
     rescue Psych::SyntaxError, SystemCallError => e
       puts "[x] Could not read #{generic_yml}: #{e.message}".red
       exit 1
     end
 
-    # Decides which language a new file belongs to.
-    # With fewer than two languages configured, nothing changes (returns nil) and --lang is an
-    # error. With two or more, no --lang means the default (first) language.
-    #
-    # @param requested [String, nil] value of --lang
-    # @return [String, nil] language code, or nil when the site is not multi-language
-    def self.resolve_lang(requested)
-      langs = languages
-      if langs.size < 2
-        return nil if requested.nil?
-
-        puts "[x] --lang needs two or more languages in layout.language.available (_data/generic.yml).".red
-        exit 1
-      end
-
-      if requested.nil?
-        puts "[!] No --lang given, using the default language: #{langs.first}".yellow
-        return langs.first
-      end
-
-      code = Rawfeed::I18n::Language.normalize(requested)
-      unless code && langs.include?(code)
-        puts "[x] Unknown language #{requested.inspect}. Available: #{langs.join(', ')}".red
-        exit 1
-      end
-      code
+    # Codes of the site languages, the default one first (layout.language in _data/generic.yml).
+    def self.languages
+      Rawfeed::I18n.site_languages(generic_data).map(&:code)
     end
 
-    # Reads --lang and --ref from the command line. Returns [lang, ref]; lang is nil for a
-    # single-language site.
+    # Decides the folder of a new file. The default language lives at the root (nil); any other
+    # configured language lives in its own folder.
+    #
+    # @param requested [String, nil] value of --lang
+    # @return [String, nil] language folder, or nil for the root
+    def self.resolve_lang(requested)
+      return nil if requested.nil?
+
+      default, *others = languages
+      code = Rawfeed::I18n::Language.normalize(requested)
+      return nil if code == default
+      return code if others.include?(code)
+
+      puts "[x] Unknown language #{requested.inspect}. Available: #{([default] + others).join(', ')}".red
+      puts "[!] Add a language with: rawfeed lang:add <code>".yellow
+      exit 1
+    end
+
+    # Reads --lang and --ref from the command line. Returns [lang, ref]; lang is nil for the root.
     def self.lang_args(argv = ARGV)
       options, _rest = cli_options(argv, %w[lang ref])
       [resolve_lang(options[:lang]), options[:ref]]

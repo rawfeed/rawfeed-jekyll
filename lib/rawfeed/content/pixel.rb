@@ -7,7 +7,8 @@ require_relative "../core/utils"
 module Rawfeed
   class Pixel
     def self.pixel_create
-      array = Rawfeed::Utils.engineer(Rawfeed::CONFIG['PIXELS_DIR'], 'Enter new pixel title:', 'pixel')
+      lang, ref = Rawfeed::Utils.lang_args
+      array = Rawfeed::Utils.engineer(Rawfeed::CONFIG['PIXELS_DIR'], 'Enter new pixel title:', 'pixel', lang: lang)
 
       puts "Creating new pixel: #{array[3]}"
 
@@ -16,6 +17,7 @@ module Rawfeed
         file.puts("layout: pixels/post")
         file.puts("author: # \"Your Name\"")
         file.puts("title: #{array[0].to_json}")
+        file.puts("ref: #{ref.to_json}") if ref
         file.puts("description: \"Description of your post\"")
         file.puts("image:")
         file.puts("  path: # /assets/images/pixels/example.jpg")

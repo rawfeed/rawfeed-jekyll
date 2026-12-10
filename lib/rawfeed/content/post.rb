@@ -71,12 +71,12 @@ module Rawfeed
     def self.display
       directory_base = Rawfeed::CONFIG['POSTS_DIR']
       lang_opt, _rest = Rawfeed::Utils.cli_options(ARGV, %w[lang])
-      lang = nil
+      pattern = File.join("**", "*.{md,markdown}")
       if lang_opt[:lang]
-        lang = Rawfeed::Utils.resolve_lang(lang_opt[:lang])
-        directory_base = Rawfeed::Utils.lang_dir(directory_base, lang)
+        # One language only: its folder, or the root files for the default language.
+        directory_base = Rawfeed::Utils.lang_dir(directory_base, Rawfeed::Utils.resolve_lang(lang_opt[:lang]))
+        pattern = "*.{md,markdown}"
       end
-      pattern = lang ? "*.{md,markdown}" : File.join("**", "*.{md,markdown}")
       posts = Dir.glob(File.join(directory_base, pattern))
 
       # Capture arguments in format --key=value
