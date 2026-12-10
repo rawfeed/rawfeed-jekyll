@@ -1,6 +1,17 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v1.2.0] - 2026-12-10
+
+### Bug Fixes
+
+- Open the home page links in a new tab ([`d47c80b`](https://github.com/rawfeed/rawfeed-jekyll/commit/d47c80b05ca5963203399d1b619bd2b0c01691bc))
+
+### Features
+
+- Lang:add turns the language on and copies the pages ([`45f8a50`](https://github.com/rawfeed/rawfeed-jekyll/commit/45f8a50ca88c93fa3a58fe5bbf6229f29e5e0a44))
+- Default language at the root, dates follow the language ([`b25edd5`](https://github.com/rawfeed/rawfeed-jekyll/commit/b25edd5caf9a002c9d7243e459e0db19bb6857ef))
+
 ## [v1.1.0] - 2026-12-09
 
 ### Bug Fixes
