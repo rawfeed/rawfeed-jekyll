@@ -44,6 +44,7 @@ cancel.
 | `create:pixel`                                      | `npm run create:pixel`                 | Create a pixel entry in `_pixels/`                             |
 | `post:draft`                                        | `npm run post:draft`                   | Move drafts from `_drafts/` to `_posts/`                       |
 | `list:posts [--tag=x] [--date=YYYY-MM-DD]`          | `npm run list:posts`                   | List the posts in a table (not shown by `help`)                |
+| `lang:add CODE`                                     | `npm run lang:add pt-br`               | Prepare a language: its folders, copied screen texts and pages (see [Languages](15-languages.md)) |
 | `restore:resume`                                    | `npm run restore:resume`               | Restore the default resume page                                |
 | `restore:donate`                                    | `npm run restore:donate`               | Restore the default donate page                                |
 | `restore:contact`                                   | `npm run restore:contact`              | Restore the default contact page                               |
@@ -52,6 +53,10 @@ cancel.
 | `home:blog`                                         | `npm run home:blog`                    | Set the home page to the blog layout                           |
 | `blog:enable` / `blog:disable`                      | `npm run blog:enable` / `npm run blog:disable` | Turn the blog on or off                             |
 | `pixels:enable` / `pixels:disable`                  | `npm run pixels:enable` / `npm run pixels:disable` | Turn the pixels section on or off               |
+
+Any other `rawfeed` command also runs as `npm run rawfeed <command>`, for example `npm run rawfeed help`.
+The `create:*`, `restore:*` and `list:posts` commands accept `--lang <code>` (and `create:*` accept `--ref`).
+For example: `npm run create:draft -- --lang pt-br`. See [Languages](15-languages.md#command-line).
 
 The starter also defines `npm run clean`, but it needs an argument (`--cache` or `--all`). Without one, it
 prints `Missing argument.` and exits. Use `clean:cache` or `clean:all` instead.

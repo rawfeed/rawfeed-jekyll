@@ -149,14 +149,14 @@ See [Home and navigation](06-home-and-navigation.md) for how to edit the social 
 
 ## Dates (`datelang`)
 
-Prints a date in the language and format set in `_data/generic.yml`. Month names are translated to the
-language in `datelang.lang`.
+Prints a date in the language of the page, with that language's format and month names (see
+[Languages](15-languages.md#dates)). Without a language list, the default language is used.
 
 | Argument        | Required | Description                                                                              |
 | --------------- | -------- | ---------------------------------------------------------------------------------------- |
 | first argument  | yes      | The date to print, for example `page.date`.                                              |
 | `date:"..."`    | no       | Use this date instead of the first argument, in `YYYY-MM-DD` format.                     |
-| `format:"..."`  | no       | `strftime` format, for example `%d/%b/%Y`. Must not contain spaces. Default: `datelang.format`. |
+| `format:"..."`  | no       | `strftime` format, for example `%d/%b/%Y`. Must not contain spaces. Default: the format of the page language in `assets/json/datelang.json`. |
 
 ```liquid
 {% datelang page.date %}

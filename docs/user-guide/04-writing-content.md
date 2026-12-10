@@ -14,6 +14,9 @@ four kinds of content: posts, pages, pixels and the home page.
 The generators are described in the [CLI](02-cli.md). You can also create the files by hand, as long as the
 front matter is correct.
 
+With several languages, each file goes in the folder of its language, for example `_posts/pt-br/`. Use
+`--lang <code>` with the generators. See [Languages](15-languages.md).
+
 ## Posts
 
 ### File name and location

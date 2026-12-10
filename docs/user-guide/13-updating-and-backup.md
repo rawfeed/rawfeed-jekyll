@@ -59,6 +59,16 @@ overwritten, so the new keys are missing until you add them. Compare your files 
 Do not copy the whole starter `_data` folder over your files. That would replace your content with the sample
 content.
 
+## Upgrading to 1.2.0
+
+- In `_data/generic.yml`, the language of the root files is now `layout.language.default`. The old `default.lang`
+  key is still read when `layout.language.default` is missing, with a deprecation warning. Move it to the new key.
+- The `datelang` block is no longer used. Dates follow the language of each page. Remove the block; a warning
+  is printed while it is there.
+- If your site has several languages, the default language moves from `/en-us/...` to `/...`, and content that
+  was shared by all languages now appears only in the default language. Copy and translate it into the
+  language folders. See [Languages](15-languages.md).
+
 ## Restore default pages
 
 The `restore:*` commands rewrite a default page in `_pages/` with the theme's current version. They ask before

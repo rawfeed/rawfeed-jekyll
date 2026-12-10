@@ -17,7 +17,7 @@ The layout `_includes/layout/head.html` writes these tags on every page:
 | `meta description` | `description` of the page. If it is empty, `navbar.yml` `navbar.description` is used. |
 | `meta author` | `author` of the page, or `author` in `_data/generic.yml`. |
 | `og:title`, `og:description`, `og:url`, `og:site_name`, `og:type` | Same sources as the title and description. |
-| `og:locale` | `default.lang` from `_data/generic.yml`, for example `en_US`. |
+| `og:locale` | Language of the page, for example `en_US`. It comes from `layout.language.default` in `_data/generic.yml`, or from the language folder of the page. |
 | `link rel="canonical"` and `og:url` | `url` in `_config.yml` plus the page URL. |
 | `twitter:card`, `twitter:title` | Card type `summary` and the site title. |
 | `twitter:site`, `twitter:creator` | Generated from an `x.com` link in `socials.links` (`_data/screen/socials.yml`). |

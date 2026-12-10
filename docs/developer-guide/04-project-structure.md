@@ -58,7 +58,10 @@ rawfeed-jekyll/
 | `lib/rawfeed/command/backup.rb` | `backup`: creates the zip archive | CLI |
 | `lib/rawfeed/content/*.rb` | Generators for drafts, posts, pages and pixels; `restore:*` commands for the default pages; and `PostList` for `list:posts` | CLI |
 | `lib/rawfeed/content/author.rb` | `Jekyll::AuthorGenerator`: copies `author` from `_data/generic.yml` into the index files | Jekyll |
-| `lib/rawfeed/plugin/datelang.rb` | The `datelang` Liquid tag, which formats dates in the configured language | Jekyll |
+| `lib/rawfeed/core/language.rb` | Language codes and the default language (`layout.language` in `_data/generic.yml`), shared by the CLI and the plugin | CLI, Jekyll |
+| `lib/rawfeed/content/lang.rb` | `lang:add`: creates the folders of a language and adds it to `layout.language.available` | CLI |
+| `lib/rawfeed/plugin/i18n.rb` | Builds one version of each page per language, with the language folders, translation links and merged screen texts | Jekyll |
+| `lib/rawfeed/plugin/datelang.rb` | The `datelang` Liquid tag, which formats dates in the language of the page | Jekyll |
 | `lib/rawfeed/plugin/pub.rb` | Generates the "Index of" pages for files under `pub/` | Jekyll |
 | `lib/rawfeed/plugin/reading_time.rb` | The reading-time filter for posts | Jekyll |
 | `lib/rawfeed/plugin/with_class.rb` | The `with_class` Liquid filter, which wraps text in a `<span>` with a CSS class | Jekyll |

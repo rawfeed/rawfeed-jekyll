@@ -8,7 +8,7 @@ files and do not need to edit the theme code.
 | Location                    | Purpose                                                                      |
 | --------------------------- | ---------------------------------------------------------------------------- |
 | `_config.yml`               | Site URL and base URL (the top part). Jekyll and rawfeed wiring below it.    |
-| `_data/generic.yml`         | Site title, author, date language, fonts, width and other global settings.   |
+| `_data/generic.yml`         | Site title, author, language, fonts, width and other global settings.        |
 | `_data/screen/*.yml`        | One file per screen or section: navbar, home, blog, contact, and so on.     |
 | `_data/screen/<code>/*.yml` | Translated screen texts, when several languages are on. See [Languages](15-languages.md). |
 | Front matter of each file   | Per-page and per-post options such as `title`, `published` and `tags`.       |
@@ -55,9 +55,8 @@ This file holds the global settings. Changes apply to the whole site after the n
 | --------------------------- | ------------------ | -------------------------------------------------------------------------------- |
 | `title`                     | `rawfeed`          | Site title.                                                                      |
 | `author`                    | your name          | Author for SEO meta tags. The theme also copies it into the index files (see below). |
-| `datelang.format`           | `"%b %d, %Y"`      | Date format, using `strftime` codes.                                             |
-| `datelang.lang`             | `en_US`            | Language of the month names. Options: `en_US`, `pt_PT`, `jp_JP`, `ch_CH`, `es_ES`, `fr_FR`, `it_IT`, `de_DE`, `ru_RU`. |
-| `default.lang`              | `en-US`            | Language of the HTML page (`lang` attribute and Open Graph locale).              |
+| `layout.language.default`   | `"en-US"`          | Language of the files at the root (`_posts`, `_pages`, `_data/screen` and so on). Its pages have no prefix in the address. |
+| `layout.language.available` | commented out     | Other languages, for example `["pt-br", "es-es"]`. Each one is served under `/<code>/`. See [Languages](15-languages.md). |
 | `default.separator`         | `⨟`                | Character placed between menu items and social links.                            |
 | `default.width`             | `860`              | Content width in pixels.                                                         |
 | `default.background_focus`  | `true`             | Puts the content of pages, posts and donate on a bordered background box (screens 600 px and wider). |
@@ -113,18 +112,16 @@ A few keys to know:
   `false` to publish again.
 - **`resume.yml`**: the file has no root key. Its keys start at the top of the file.
 
-## Example: change the site title and language
+## Example: change the site title and author
 
 Edit `_data/generic.yml`:
 
 ```yml
 title: "My Notes"
 author: "Jane Doe"
-
-datelang:
-  format: "%d %b %Y"
-  lang: "de_DE"
 ```
+
+Dates follow the language of each page, so there is no date setting to change. See [Languages](15-languages.md#dates).
 
 Then rebuild or restart the server (`npm run serve`) to see the change.
 
