@@ -25,6 +25,7 @@ require_relative "rawfeed/content/licenses"
 require_relative "rawfeed/content/pixel"
 require_relative "rawfeed/content/post"
 require_relative "rawfeed/content/resume"
+require_relative "rawfeed/content/translate"
 
 # Jekyll Plugins (optional for CLI-only usage)
 begin

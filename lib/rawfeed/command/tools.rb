@@ -62,6 +62,9 @@ module Rawfeed
         puts "  lang:add CODE     Create the folders and data files of a language (e.g. pt-br)"
         puts "                    create:* and restore:* accept --lang CODE (create:* also --ref NAME)"
         puts "                    list:posts accepts --lang CODE"
+        puts "  translate         Translate the missing files with an AI CLI installed on this machine"
+        puts "                    --with claude|codex|opencode  [--lang CODE] [--only posts,pages,pixels,data]"
+        puts "                    [--model NAME] [--update] [--dry-run] [--yes] | --install-skill"
         puts "\nLayout Commands:".bold
         puts "  home:about        Set the home page as the about page"
         puts "  home:blog         Set the home page as the weblog page"
