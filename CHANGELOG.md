@@ -1,6 +1,24 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v1.3.0] - 2026-12-10
+
+### Bug Fixes
+
+- Ship the translation skill with the gem ([`973811f`](https://github.com/rawfeed/rawfeed-jekyll/commit/973811fd0f570567a3dcb59ccf5c87c73e457efc))
+- Link root pages to translations by ref ([`6946f2b`](https://github.com/rawfeed/rawfeed-jekyll/commit/6946f2b512f7d7b6a488aa6abc0d339007716043))
+- Ship the translation skill with the gem ([`54b2f57`](https://github.com/rawfeed/rawfeed-jekyll/commit/54b2f57e02b1cc1e1de9817c519db360f3832dd4))
+- Link root pages to translations by ref ([`d5df512`](https://github.com/rawfeed/rawfeed-jekyll/commit/d5df51239a63abc28754a7f335c33d7770e0393a))
+
+### Features
+
+- Translate the content with an AI command line tool ([`c270a31`](https://github.com/rawfeed/rawfeed-jekyll/commit/c270a31dc74bad8ac4706c7fbec52f976fd36a16))
+- Translate the content with an AI command line tool ([`282360e`](https://github.com/rawfeed/rawfeed-jekyll/commit/282360e77b7ec38f724c26a7b8758be4065b29a3))
+
+### Miscellaneous
+
+- Merge branch 'v1.3.0' ([`ad0fce8`](https://github.com/rawfeed/rawfeed-jekyll/commit/ad0fce8e220069b6c677509821d3c29a96cd2a1f))
+
 ## [v1.2.0] - 2026-12-10
 
 ### Bug Fixes
