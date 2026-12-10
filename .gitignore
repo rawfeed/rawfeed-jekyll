@@ -6,7 +6,7 @@ node_modules/
 .bundle-cache/
 .sass-cache/
 .jekyll-cache/
-rawfeed-*/
+/rawfeed-*/
 .jekyll-metadata/
 pkg/
 !.vscode/
