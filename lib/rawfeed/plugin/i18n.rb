@@ -217,6 +217,7 @@ module Rawfeed
             taken[page.url] = true
           elsif rel.start_with?("_pages/")
             apply_lang(page.data, @default)
+            register_ref(page, @default)
           elsif LOCALIZED_ASSETS.include?(rel)
             apply_lang(page.data, @default)
             others.each { |l| clones << [l, clone_page(page, l, asset_url(rel, l)), rel] }
@@ -243,6 +244,7 @@ module Rawfeed
 
       def keep_as_default(page, rel)
         apply_lang(page.data, @default)
+        register_ref(page, @default)
         filter_pagination(page, @default)
         record_system_path(rel, @default, page.url)
       end
