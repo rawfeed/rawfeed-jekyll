@@ -102,7 +102,7 @@ Two pages ship **unpublished**. Turn on the ones you want by setting `published:
 
 Both are normal pages: `in_menu` and `order` put them in the menu. With several languages, `rawfeed lang:add` copies
 them to `_pages/<code>/` and each copy lists only the posts of its language (folders named after a language are not
-shown as categories). Their texts are in `blog.archive` in `blog.yml`.
+shown as categories). Their texts are in `blog.archive` in `blog.yml`. When published, both appear in the `weblog »` submenu (between `tags` and `feed`), not in the main menu; the submenu is also shown while you are on them.
 
 ## Pagination
 

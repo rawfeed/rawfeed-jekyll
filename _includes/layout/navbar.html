@@ -160,7 +160,7 @@
           </div>
         </div>
       {%- else -%}
-        {%- if page.url contains blog_path -%}
+        {%- if page.url contains blog_path or page.layout == 'blog/archive' -%}
           <div>
             {{ navbar.menu.blog.title | replace: '/', '' | replace: 'ls ', '' }}&nbsp;»
             <div class="menu-wrap-link">
@@ -177,6 +177,17 @@
               {{ navbar.menu.blog.tags.emoji | with_class: 'spacer' -}}
               <a class="{% if page.url == tags_path or page.url == tags_index_path %} menu-active{% endif %}" href="{{tags_url}}">{{- navbar.menu.blog.tags.title | default: 'tags' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
             </div>
+            {%- assign blog_extra_pages = site.pages | where: 'layout', 'blog/archive' | sort: 'order' -%}
+            {%- for item in blog_extra_pages -%}
+              {%- assign in_lang = true -%}
+              {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
+              {%- if in_lang and item.published != false and item.in_menu -%}
+                <div class="menu-wrap-link">
+                  {{ item.emoji | with_class: 'spacer' -}}
+                  <a class="{% if page.url == item.url %}menu-active{% endif %}" href="{{ item.url | relative_url }}">{{- item.title | downcase -}}</a><strong class="separator">{{- menu_separator -}}</strong>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
             <div class="menu-wrap-link">
               {{ navbar.menu.blog.feed.emoji | with_class: 'spacer' -}}
               <a href="{{feed_url}}">{{- navbar.menu.blog.feed.title | default: 'feed' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
@@ -206,7 +217,7 @@
                 {%- assign in_lang = true -%}
                 {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
                 {%- if in_lang and item.path contains '_pages/' and item.in_menu -%}
-                  {%- unless item.url contains 'blog' or item.url contains '404.html' -%}
+                  {%- unless item.url contains 'blog' or item.url contains '404.html' or item.layout == 'blog/archive' -%}
                     <div class="menu-wrap-link">
                       {{ item.emoji | with_class: 'spacer' -}}
                       <a class="{% if page.url == item.url %}menu-active{% endif %}" href="{{ item.url | relative_url }}">{{- item.title | downcase -}}</a><strong class="separator">{{- menu_separator -}}</strong>
@@ -232,7 +243,7 @@
                 {%- assign in_lang = true -%}
                 {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
                 {%- if in_lang and item.path contains '_pages/' and item.published != false and item.in_menu -%}
-                  {%- unless item.url contains '/tags/' or item.url contains '404.html' -%}
+                  {%- unless item.url contains '/tags/' or item.url contains '404.html' or item.layout == 'blog/archive' -%}
                     <div class="menu-wrap-link">
                       {{ item.emoji | with_class: 'spacer' -}}
                       <a class="{% if page.url == item.url %}menu-active{% endif %}" href="{{ item.url | relative_url }}">{{- item.title | downcase -}}</a><strong class="separator">{{- menu_separator -}}</strong>
