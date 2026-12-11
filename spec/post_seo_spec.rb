@@ -48,3 +48,12 @@ RSpec.describe "Post and head templates" do
     end
   end
 end
+
+RSpec.describe "Licenses page title" do
+  it "keeps the case after the first letter" do
+    page = "---\nlayout: licenses\ntitle: \"third-party GitHub licenses\"\npermalink: /lic/\n---\nx\n"
+    ThemeSite.build(files: { "lic.md" => page }) do |site|
+      expect(site.read("lic/index.html")).to include("Third-party GitHub licenses</h1>")
+    end
+  end
+end

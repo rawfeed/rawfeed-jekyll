@@ -5,6 +5,6 @@ layout: default
 {%- include assigned -%}
 
 <div class="licenses{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
-  <h1 class="licenses-title">{{ page.title | capitalize }}</h1>
+  <h1 class="licenses-title">{{ page.title | slice: 0 | upcase }}{{ page.title | slice: 1, page.title.size }}</h1>
   <div class="licenses-content">{{ content }}</div>
 </div>
