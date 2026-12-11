@@ -17,12 +17,13 @@ rawfeed-jekyll/
 │       ├── build/            # Minifiers and the build cleaner
 │       ├── command/          # CLI router, tools, installer and backup
 │       ├── content/          # Content generators, restore commands, author generator
-│       └── plugin/           # Jekyll tags and filters, and the pub generator
+│       └── plugin/           # Jekyll tags, filters and generators (i18n, feeds, alerts, pub, ...)
 ├── spec/                     # RSpec tests (see Testing)
 ├── _layouts/                 # Page layouts (default, home, page, blog/*, pixels/*, ...)
 ├── _includes/
 │   ├── assigned              # Shared variables used by the other includes
-│   ├── layout/               # Head, navbar, footer, search, comments, paginator
+│   ├── layout/               # Head, navbar, footer, search, comments, paginator, analytics
+│   ├── feed/                 # Atom and JSON Feed templates used by the feeds generator
 │   ├── markdown/             # Helpers used in content (alert, tabs, image, chart, ...)
 │   └── contact/              # Captcha widgets, setup guide and the Apps Script source
 ├── _sass/                    # Stylesheets: base, components, includes, layouts, theme
@@ -51,10 +52,13 @@ rawfeed-jekyll/
 | `lib/rawfeed/core/layout.rb` | Switches the home, blog and pixels features on and off, and updates YAML files (`change_yml`) | CLI |
 | `lib/rawfeed/build/minifier.rb` | Minifies JavaScript (Uglifier) and HTML in `_site/` | CLI (`minify`) |
 | `lib/rawfeed/build/image_minifier.rb` | Re-encodes images with ImageMagick (JPEG, WebP and AVIF copies) | CLI (`minify`) |
+| `lib/rawfeed/build/picture_rewriter.rb` | Wraps `<img>` in `<picture>` with AVIF/WebP sources when those files exist next to the image | CLI (`minify`) |
 | `lib/rawfeed/build/cleaner.rb` | Removes the build output and caches (`clean`) | CLI |
 | `lib/rawfeed/command/cli.rb` | Routes `rawfeed <command>` to the right class | CLI |
 | `lib/rawfeed/command/tools.rb` | `help`, `install`, `build`, `serve`, `minify` and `clean` | CLI |
 | `lib/rawfeed/command/installer.rb` | `new`: copies the starter files from the gem into a new site | CLI |
+| `lib/rawfeed/command/doctor.rb` | `doctor`: checks `url`, `baseurl`, robots.txt, sitemap, broken internal links, contact form, comments and analytics settings | CLI |
+| `lib/rawfeed/command/headers.rb` | `headers`: writes HSTS, COOP, COEP and related headers for Netlify, Cloudflare Pages, nginx and Caddy | CLI |
 | `lib/rawfeed/command/backup.rb` | `backup`: creates the zip archive | CLI |
 | `lib/rawfeed/content/*.rb` | Generators for drafts, posts, pages and pixels; `restore:*` commands for the default pages; and `PostList` for `list:posts` | CLI |
 | `lib/rawfeed/content/author.rb` | `Jekyll::AuthorGenerator`: copies `author` from `_data/generic.yml` into the index files | Jekyll |
@@ -64,6 +68,9 @@ rawfeed-jekyll/
 | `lib/rawfeed/plugin/datelang.rb` | The `datelang` Liquid tag, which formats dates in the language of the page | Jekyll |
 | `lib/rawfeed/plugin/pub.rb` | Generates the "Index of" pages for files under `pub/` | Jekyll |
 | `lib/rawfeed/plugin/reading_time.rb` | The reading-time filter for posts | Jekyll |
+| `lib/rawfeed/plugin/github_alerts.rb` | Turns `> [!NOTE]` blockquotes into alert boxes after the Markdown conversion (opt-in: `content.github_alerts`) | Jekyll |
+| `lib/rawfeed/plugin/feeds.rb` | Generates the JSON Feed and the feeds per tag and per language (opt-in: `feeds` in `generic.yml`), from `_includes/feed/` | Jekyll |
+| `lib/rawfeed/plugin/blog_pages.rb` | Drops the archive and categories pages (layout `blog/archive`) when the blog is disabled | Jekyll |
 | `lib/rawfeed/plugin/with_class.rb` | The `with_class` Liquid filter, which wraps text in a `<span>` with a CSS class | Jekyll |
 | `lib/rawfeed/plugin/csp_filters.rb`, `typescript_liquid.rb` | Present in the repository but not loaded by `lib/rawfeed.rb` (`csp_filters.rb` would add a SHA-256 hash filter for inline-script CSP entries) | Not loaded |
 
@@ -80,7 +87,9 @@ rawfeed-jekyll/
 - **`_sass/`**: `main.scss` maps the colors from `_sass/theme/` (light and dark) to CSS variables, and imports the
   `base`, `components`, `layouts` and `includes` folders. The stylesheet entry point is `assets/css/style.scss`.
 - **`assets/js/`**: front-end scripts. Each file starts with empty front matter and includes `assigned`, so Liquid
-  runs on it and it can read the shared variables.
+  runs on it and it can read the shared variables. Two exceptions are plain files with no Liquid: `analytics_loader.js` and
+  `consent.js`, which read their settings from `data-*` attributes and a JSON block, so the page needs no inline script
+  (the CSP forbids it). Analytics are chosen in `_includes/layout/analytics`, which also builds the CSP hosts.
 - **`_data/`**: `generic.yml` holds values shared by the whole site. `screen/*.yml` holds one file per screen. The
   user guide describes each file in [Configuration](../user-guide/03-configuration.md).
 
