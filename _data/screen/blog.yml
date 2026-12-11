@@ -13,6 +13,16 @@ blog:
       text: "clean"
     results: "results"
     no_results: "No results found"
+    # What the index covers. Title and tags are always searched; the excerpt (the post `description`,
+    # or the start of the post) too. The full text is opt-in because it makes the index file bigger.
+    excerpt_length: 200 # characters of the excerpt kept in the index
+    content: false # true: also search the text of the posts
+    content_length: 1000 # characters of text kept per post when content is true
+    weights: # importance of each field in the ranking (higher = more important)
+      title: 3
+      tags: 2
+      excerpt: 1
+      content: 0.5
   pagination:
     newer_text: "newer posts"
     counter: ["page", "of"]

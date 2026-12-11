@@ -23,7 +23,7 @@ stay in the menu. For the full list of commands, see the [CLI](02-cli.md#layout-
 
 ## Search
 
-Search lets visitors find posts by title and tags. It runs in the browser on a search index file that the theme
+Search lets visitors find posts by title, tags and excerpt (and, if you turn it on, the text of the posts). It runs in the browser on a search index file that the theme
 builds from your posts (`assets/json/blog_search.json`). Results update as you type.
 
 - Open search from the **search** entry in the menu. The link goes to `/blog/?search=open`.
@@ -40,6 +40,14 @@ blog:
       text: "clean"
     results: "results"
     no_results: "No results found"
+    excerpt_length: 200
+    content: false
+    content_length: 1000
+    weights:
+      title: 3
+      tags: 2
+      excerpt: 1
+      content: 0.5
 ```
 
 | Key                    | Description                                              |
@@ -49,6 +57,14 @@ blog:
 | `button_clean.text`    | Label of the button that clears the search box.          |
 | `results`              | Label shown next to the number of results.               |
 | `no_results`           | Message shown when nothing matches.                      |
+| `excerpt_length`       | Characters of the excerpt kept in the index (default `200`). The excerpt is the `description` of the post, or the start of its text. |
+| `content`              | `true` also searches the text of the posts. Default `false`: the index stays small. |
+| `content_length`       | With `content: true`, the characters of text kept per post (default `1000`). A larger value finds more but makes `blog_search.json` bigger, and every visitor who searches downloads it. |
+| `weights`              | How much each field counts in the ranking: `title`, `tags`, `excerpt` and `content`. A higher number ranks first. |
+
+With several languages, each language has its own index with only its posts, and the texts above can be translated in
+`_data/screen/<lang>/blog.yml`. The message `no_results` is read from `search.no_results`, as in the table (earlier
+versions ignored this key and always showed the English text).
 
 ## Tags
 

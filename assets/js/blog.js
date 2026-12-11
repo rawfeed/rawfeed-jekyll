@@ -103,8 +103,17 @@ document.addEventListener("DOMContentLoaded", () => {
     .then(response => response.json())
     .then(data => {
       fuse = new Fuse(data, {
-        keys: ['title', 'tags'],
+        keys: [
+          { name: 'title', weight: {{ blog.search.weights.title | default: 3 | plus: 0 | jsonify }} },
+          { name: 'tags', weight: {{ blog.search.weights.tags | default: 2 | plus: 0 | jsonify }} },
+          { name: 'excerpt', weight: {{ blog.search.weights.excerpt | default: 1 | plus: 0 | jsonify }} }
+          {%- if blog.search.content -%},
+          { name: 'content', weight: {{ blog.search.weights.content | default: 0.5 | plus: 0 | jsonify }} }
+          {%- endif %}
+        ],
         threshold: 0.3,
+        // the text of a post is long: a match may be anywhere, not only near the start
+        ignoreLocation: true,
         includeMatches: true
       });
     })
@@ -116,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (results.length === 0) {
       searchResults.innerHTML = "";
       const noResults = document.createElement("p");
-      noResults.textContent = {{ blog.no_results | default: "No results found" | jsonify }};
+      noResults.textContent = {{ blog.search.no_results | default: "No results found" | jsonify }};
       searchResults.appendChild(noResults);
       return;
     }
