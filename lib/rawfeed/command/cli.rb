@@ -32,6 +32,17 @@ module Rawfeed
         return
       end
 
+      # rawfeed -a <agent> -lm: the models of an AI agent
+      if %w[-a --agent].include?(first_arg)
+        rest = [first_arg, *args]
+        unless rest.any? { |arg| %w[-lm --list-models].include?(arg) }
+          puts "[x] Use: rawfeed -a <claude|codex|opencode> -lm   (or a translate command, see rawfeed help)".red
+          exit 1
+        end
+        Rawfeed::Translate.list_models(rest)
+        return
+      end
+
       # Internal tools
       if %w[minify clean help new install build serve backup].include?(first_arg)
         case first_arg
@@ -82,6 +93,14 @@ module Rawfeed
         end
       when "translate"
         Rawfeed::Translate.run(args)
+      when "ai"
+        case task
+        when "models" then Rawfeed::Translate.list_models(args)
+        when "status" then Rawfeed::Translate.status
+        else
+          puts "Unknown ai task: #{task}"
+          exit 1
+        end
       when "lang"
         case task
         when "add" then Rawfeed::Lang.add(args)
@@ -111,7 +130,17 @@ module Rawfeed
           puts "Unknown post task: #{task}"
           exit 1
         end
-      when "blog"
+      when "blog", "page", "config", "pixel"
+        if task == "translate"
+          kinds = { "blog" => %w[posts], "page" => %w[pages], "config" => %w[data], "pixel" => %w[pixels] }
+          Rawfeed::Translate.run(args, kinds: kinds[namespace])
+          return
+        end
+        if namespace != "blog"
+          puts "Unknown #{namespace} task: #{task}"
+          exit 1
+        end
+
         case task
         when "enable"  then
           Rawfeed::Layout.blog_index(true)

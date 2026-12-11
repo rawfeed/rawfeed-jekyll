@@ -88,6 +88,36 @@ module Rawfeed
       [options, rest]
     end
 
+    # Parses short and long options. `values` and `flags` map a key to its spellings, for example
+    # { model: %w[-m --model] } and { yes: %w[-y --yes] }. Accepts "-m X", "--model X" and "--model=X".
+    # Anything else (an unknown option or a stray argument) is an error.
+    #
+    # @return [Hash] symbol keys; flags are true when given
+    def self.parse_options(args, values: {}, flags: {})
+      options = {}
+      list = args.dup
+      until list.empty?
+        arg = list.shift
+        spelling, inline = arg.start_with?("--") && arg.include?("=") ? arg.split("=", 2) : [arg, nil]
+
+        if (key = values.find { |_, names| names.include?(spelling) }&.first)
+          value = inline || list.shift
+          if value.nil? || value.empty? || (inline.nil? && value.start_with?("-"))
+            puts "[x] Option #{spelling} needs a value".red
+            exit 1
+          end
+          options[key] = value
+        elsif inline.nil? && (key = flags.find { |_, names| names.include?(spelling) }&.first)
+          options[key] = true
+        else
+          puts "[x] Unknown option or argument: #{arg}".red
+          puts "    Use: rawfeed help".yellow
+          exit 1
+        end
+      end
+      options
+    end
+
     # Safely creates a directory if it does not already exist.
     #
     # @param path [String] The path of the directory to create.
