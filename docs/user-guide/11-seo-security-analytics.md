@@ -13,7 +13,7 @@ The layout `_includes/layout/head.html` writes these tags on every page:
 
 | Tag | Source |
 |---|---|
-| `<title>` | `page.title` (capitalized) and `generic.yml` `title`. The home page uses the site title and `url`. |
+| `<title>` | `page.title` (first letter in upper case, the rest unchanged, so "using GitHub" becomes "Using GitHub") and `generic.yml` `title`. The home page uses the site title and `url`. |
 | `meta description` | `description` of the page. If it is empty, `navbar.yml` `navbar.description` is used. |
 | `meta author` | `author` of the page, or `author` in `_data/generic.yml`. |
 | `og:title`, `og:description`, `og:url`, `og:site_name`, `og:type` | Same sources as the title and description. |

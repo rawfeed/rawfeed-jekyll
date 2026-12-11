@@ -40,4 +40,11 @@ RSpec.describe "Post and head templates" do
       expect(json_ld(html)).not_to have_key("dateModified")
     end
   end
+
+  it "capitalizes only the first letter of the title" do
+    ThemeSite.build(config: "timezone: UTC", posts: { "2025-01-02-a.md" => post }) do |site|
+      html = site.read("blog/a/index.html")
+      expect(html).to match(%r{<title>\s*Using GitHub with Jekyll\s*\|})
+    end
+  end
 end
