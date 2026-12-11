@@ -14,7 +14,7 @@ pkg/
 ~*
 *.Identifier
 *.bak
-.log
+*.log
 *.gem
 .envrc
 
