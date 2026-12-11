@@ -88,9 +88,9 @@ The `head.csp` section lists the origins the site may load from, grouped by dire
 | Directive | Controls | Default origins (summary) |
 |---|---|---|
 | `frame-src` | Iframes | Google, YouTube, Giscus, Disqus |
-| `connect-src` | `fetch` and XHR requests | Google, GitHub API, Google Apps Script |
+| `connect-src` | `fetch` and XHR requests | Google, GitHub API, Google Apps Script; Google Analytics, Plausible, Umami and GoatCounter only when enabled |
 | `img-src` | Images | Google, Giphy, GitHub assets |
-| `script-src` | JavaScript | Google, gstatic, cdnjs, Giscus; Disqus, Google Analytics and the captcha only when enabled |
+| `script-src` | JavaScript | Google, gstatic, cdnjs, Giscus; Disqus, the captcha and the analytics services (Google, Plausible, Umami, GoatCounter) only when enabled |
 | `style-src` | Stylesheets | jsDelivr, Giscus, Disqus |
 | `font-src` | Fonts | None. The theme fonts and icons come from your own site (`'self'`) |
 

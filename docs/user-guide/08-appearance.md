@@ -129,8 +129,9 @@ default:
     spacing: 0em
 ```
 
-The font families listed in the file are loaded from Google Fonts by the theme. If you use a font that is not in
-the list, the browser falls back to the generic family after the comma.
+The font families listed in the file are part of the theme and are served from your own site, with no request to Google
+Fonts (see [Configuration](03-configuration.md)). If you use a font that is not in the list, add its `@font-face` rules in
+`assets/css/custom.css`; without them the browser falls back to the generic family after the comma.
 
 ## Favicon
 

@@ -123,6 +123,7 @@ Each built-in entry has an `emoji` and a `title` in `navbar.yml`:
 navbar:
   menu:
     title: "menu"
+    label: "Main menu"   # accessible name of the menu, read by screen readers
     home:
       emoji: "🏠"
       title: "/home"
@@ -147,7 +148,9 @@ navbar:
       title: "pub"
 ```
 
-The `blog` entry also has links for search, tags and the feed. The `pixels` entry appears when the pixels section is
+The `blog` entry also has links for search, tags and the feed. Pages with the `blog/archive` layout (the archive by
+year and the categories page, once published) are listed in this submenu too, between `tags` and `feed`, and not in
+the main menu. The `pixels` entry appears when the pixels section is
 enabled. The `pub` entry appears when the `pub/` folder has files. See [Blog](07-blog.md) for the blog
 entries.
 
@@ -164,6 +167,10 @@ A page is added to the menu by its front matter in `_pages/`:
 | `emoji`          | Icon shown before the page title in the menu.                                           |
 | `title`          | Text of the menu link. It is shown in lowercase.                                        |
 | `published`      | A page with `published: false` is not shown in the menu.                                |
+
+The navbar has three more texts, all in `navbar.yml`: `skip_link` (the "skip to content" link for keyboard users),
+`theme_toggle` (the name of the light/dark button) and `avatar.label` and `avatar.modal_label` (the name of the avatar
+when it opens a picture). They are translated like the other texts.
 
 For example, the sample pages use these values:
 
@@ -229,6 +236,12 @@ footer:
   licenses:
     title: "Licenses"
     page_url: "/licenses/"
+  consent:               # optional analytics consent banner, off by default
+    enable: false
+    message: "This site uses analytics to count visits."
+    accept: "Accept"
+    decline: "Decline"
+    label: "Cookie consent"
   message: |
     Your impactful phrase!
 ```
@@ -241,6 +254,7 @@ footer:
 | `copyright.since`            | Year shown after the copyright symbol and the title.                        |
 | `copyright.message`          | Optional text after the copyright line.                                     |
 | `licenses.title`, `page_url` | Text and link of the licenses link in the footer.                           |
+| `consent.*`                  | The consent banner for analytics. See [SEO, security and analytics](11-seo-security-analytics.md#consent-banner-optional). |
 | `message`                    | Markdown text shown in the middle of the footer.                            |
 
 ### The theme credit

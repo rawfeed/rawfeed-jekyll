@@ -65,6 +65,11 @@ This file holds the global settings. Changes apply to the whole site after the n
 | `default.font.style`        | `monospace`        | Font family. Other options are listed in the file comments.                      |
 | `default.font.size`         | `16.34px`          | Base font size.                                                                  |
 | `default.font.spacing`      | `-0.05em`          | Letter spacing.                                                                  |
+| `content.github_alerts`     | `false`            | `true` turns `> [!NOTE]` style blockquotes into alert boxes. See [Writing content](04-writing-content.md). |
+| `content.heading_anchors`   | `false`            | `true` adds a `#` link next to the h2 to h4 headings.                            |
+| `feeds.json`, `feeds.tags`, `feeds.languages` | `false` | Extra feeds: JSON Feed, one feed per tag, one per language. See [Blog](07-blog.md#more-feeds). |
+| `feeds.full_content`, `feeds.limit` | `false`, `20` | Full text of each post in the extra feeds, and how many posts each feed has. |
+| `seo.image`                 | `""`               | Default social sharing picture for pages with no `image:`. See [SEO, security and analytics](11-seo-security-analytics.md). |
 
 Font options you can put in `default.font.style` (keep the quotes):
 
@@ -94,12 +99,12 @@ Each file controls one screen or part of the site. The keys are in the file itse
 
 | File                  | Root key        | What it controls                                                                  | Details                                                    |
 | --------------------- | --------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `head.yml`            | `head`          | Content Security Policy (CSP), Google site verification, Analytics, contact form captcha and Apps Script URL | [SEO, security and analytics](11-seo-security-analytics.md), [Contact form](09-contact-form.md) |
-| `navbar.yml`          | `navbar`        | Header title and description, avatar images, and the menu (emoji and titles)     | [Home and navigation](06-home-and-navigation.md)            |
+| `head.yml`            | `head`          | Content Security Policy (CSP), Google site verification, analytics (Google, Plausible, Umami, GoatCounter), contact form captcha and Apps Script URL | [SEO, security and analytics](11-seo-security-analytics.md), [Contact form](09-contact-form.md) |
+| `navbar.yml`          | `navbar`        | Header title and description, avatar images, the menu (emoji and titles) and the accessibility texts (skip link, theme button, menu label) | [Home and navigation](06-home-and-navigation.md)            |
 | `home.yml`            | `home`          | Home terminal: enable it, the user and host names, prompt, welcome and help text | [Home and navigation](06-home-and-navigation.md)            |
 | `socials.yml`         | `socials`       | Social network links shown on the home page and in the terminal `socials` command | [Home and navigation](06-home-and-navigation.md)            |
-| `footer.yml`          | `footer`        | Footer message, copyright line, "back to top" button and licenses link          | [Home and navigation](06-home-and-navigation.md)            |
-| `blog.yml`            | `blog`          | Blog texts, search, pagination labels, reading time, related posts, comments     | [Blog](07-blog.md)                                         |
+| `footer.yml`          | `footer`        | Footer message, copyright line, "back to top" button, licenses link and the optional analytics consent banner | [Home and navigation](06-home-and-navigation.md)            |
+| `blog.yml`            | `blog`          | Blog texts, search, pagination labels, reading time, related posts, comments, archive and categories pages, alert titles, copy button label | [Blog](07-blog.md)                                         |
 | `contact.yml`         | `contact`       | Contact form placeholders, messages, button text and captcha messages            | [Contact form](09-contact-form.md)                         |
 | `donate.yml`          | `donate`        | Donation page title, text, and the list of payment services                      | [Resume and donate](10-resume-and-donate.md)               |
 | `resume.yml`          | none            | Resume data: name, photo, contact, sections and print button                     | [Resume and donate](10-resume-and-donate.md)               |

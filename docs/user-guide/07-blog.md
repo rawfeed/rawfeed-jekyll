@@ -239,7 +239,7 @@ comments: false
 
 ## Comments and analytics appear only in production
 
-Comments, Google Analytics and the production security headers are enabled only when Jekyll runs with
+Comments, analytics (Google Analytics, Plausible, Umami, GoatCounter) and the production security headers are enabled only when Jekyll runs with
 `JEKYLL_ENV=production`. The commands `npm run serve` and `npm run build` do not set it by themselves, so you
 will not see comments in a local preview unless you set the variable. See
 [Deployment](12-deployment.md) for how to build and publish with production settings. The analytics and CSP

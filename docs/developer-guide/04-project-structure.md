@@ -32,7 +32,7 @@ rawfeed-jekyll/
 │   ├── css/style.scss        # Stylesheet entry point
 │   ├── js/                   # Front-end scripts (Liquid-processed, see below)
 │   ├── json/                 # blog_search.json and datelang.json
-│   ├── vendors/              # Bootstrap 5.2.3 and Fuse.js
+│   ├── vendors/              # Bootstrap 5.2.3, Chart.js 4.6.3 and Fuse.js
 │   └── images/               # Avatars, favicon, donate icons, sample images
 ├── _posts/, _pages/, _pixels/, _drafts/   # Sample content
 ├── blog/, pixels/, index.md, 404.html     # Index pages of the sample site
