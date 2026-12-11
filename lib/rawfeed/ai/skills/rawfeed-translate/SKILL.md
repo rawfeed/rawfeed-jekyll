@@ -51,8 +51,9 @@ the message.
 
 ## Working in a rawfeed site by hand (interactive use)
 
-The easiest way is to run `rawfeed translate --with <claude|codex|opencode>`, which finds what is missing and
-calls you once per file. If you are asked to translate files directly instead:
+The easiest way is to run `rawfeed blog:translate -a <claude|codex|opencode>` (also `page:translate`,
+`config:translate`, `pixel:translate`, or `translate` for everything), which finds what is missing and calls you
+once per file. The `index.md` at the root is never translated. If you are asked to translate files directly instead:
 
 - The default language is `layout.language.default` in `_data/generic.yml`. Its files are at the root:
   `_posts/`, `_pages/`, `_pixels/`, `index.md`, `_data/screen/`. The other languages are listed in

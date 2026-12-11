@@ -11,12 +11,21 @@ require_relative "../core/language"
 require_relative "../ai/agents"
 
 module Rawfeed
-  # `rawfeed translate --with claude|codex|opencode`: translates the files of the default language
-  # (at the root) into the other languages, one file per call to the AI CLI. rawfeed finds what is
+  # Translates the files of the default language (at the root) into the other languages, one file per
+  # call to an AI CLI installed on the machine (Claude Code, Codex or OpenCode). rawfeed finds what is
   # missing, builds the request and writes the result; the AI only translates text.
+  #
+  #   rawfeed blog:translate   -a claude     posts
+  #   rawfeed page:translate   -a codex      pages (never the index.md at the root)
+  #   rawfeed config:translate -a opencode   interface texts in _data/screen
+  #   rawfeed pixel:translate  -a claude     pixels
+  #   rawfeed translate        -a claude     all of them
   class Translate
     SKILL = File.join(__dir__, "..", "ai", "skills", "rawfeed-translate", "SKILL.md")
     KINDS = %w[posts pages pixels data].freeze
+    # The command of each kind, as shown in the messages.
+    COMMANDS = { "posts" => "blog:translate", "pages" => "page:translate", "data" => "config:translate",
+                 "pixels" => "pixel:translate" }.freeze
     FRONT_MATTER = /\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\z)(.*)\z/m
     DATED = /\A(\d{4}-\d{2}-\d{2})-(.+)\z/
     STAMP_KEY = "rawfeed_source"
@@ -34,37 +43,110 @@ module Rawfeed
     # A leading slash alone is not enough: "/home" is a menu label, "/assets/a.png" and "/contact/" are paths.
     TECHNICAL = %r{\A(?:[a-z][\w+.-]*://|/\S*[/.]|\#|mailto:|tel:)|\A[\w.+-]+@[\w-]+\.[\w.]+\z|\A\S+\.(?:png|jpe?g|gif|svg|webp|ico|pdf|js|css|json|xml)\z}i
 
+    VALUE_OPTIONS = {
+      agent: %w[-a --agent --with], lang: %w[-l --lang], ignore: %w[-i --ignore], model: %w[-m --model],
+      effort: %w[-e --effort]
+    }.freeze
+    FLAG_OPTIONS = { update: %w[-u --update], dry_run: %w[-n --dry-run], yes: %w[-y --yes] }.freeze
+
     Task = Struct.new(:kind, :lang, :source, :target, :status, keyword_init: true)
 
     class Invalid < StandardError; end
 
-    def self.run(args)
-      new(args).run
+    Agents = Rawfeed::AI::Agents
+
+    def self.run(args, kinds: KINDS)
+      new(args, kinds: kinds).run
     end
 
-    def initialize(args)
-      @options, rest = Rawfeed::Utils.cli_options(args, %w[with lang only model])
-      flags = rest.select { |arg| arg.start_with?("-") }
-      unknown = flags - %w[--update --dry-run --yes -y --install-skill]
-      fail!("Unknown option: #{unknown.join(' ')}") if unknown.any?
+    # `rawfeed -a <agent> -lm` and `rawfeed ai:models -a <agent>`: the models that --model accepts.
+    def self.list_models(args)
+      options = Rawfeed::Utils.parse_options(args, values: { agent: %w[-a --agent --with] },
+                                                   flags: { list: %w[-lm --list-models] })
+      name = check_agent(options[:agent])
+      models = Agents.models(name)
+      if models.nil?
+        puts "[x] Could not read the models of #{Agents::TITLES[name]}. Is it logged in? Try: #{Agents::LOGIN[name]}".red
+        exit 1
+      end
 
-      @update = flags.include?("--update")
-      @dry_run = flags.include?("--dry-run")
-      @yes = flags.include?("--yes") || flags.include?("-y")
-      @install_skill = flags.include?("--install-skill")
+      default = Agents.default_model(name)
+      puts "\nModels of #{Agents::TITLES[name]} (use with -m):".bold
+      models.each do |model|
+        mark = model[:id] == default ? "*".green : " "
+        note = model[:note] ? "  #{model[:note]}" : ""
+        puts "  #{mark} #{model[:id]}#{note}"
+      end
+      puts "\n  * default when -m is not given"
+      puts "  Full model names are accepted too (e.g. claude-haiku-5-5)." if name == "claude"
+      puts "  -e/--effort is not used with OpenCode." if name == "opencode"
+    end
+
+    # `rawfeed ai:status`: which agents are installed and logged in, and their default model.
+    def self.status
+      puts "\nAI agents for translation:".bold
+      Agents::NAMES.each do |name|
+        title = Agents::TITLES[name].ljust(12)
+        unless Agents.available?(name)
+          puts "  #{'x'.red} #{title} not installed - #{Agents::INSTALL[name]}"
+          next
+        end
+
+        model = Agents.default_model(name)
+        login = Agents.logged_in?(name, model)
+        state = { true => "logged in".green, false => "not logged in - run: #{Agents::LOGIN[name]}".red,
+                  nil => "login unknown".yellow }[login]
+        effort = name == "opencode" ? "" : " / #{Agents::DEFAULT_EFFORT}"
+        puts "  #{'+'.green} #{title} #{state}  (default: #{model || 'none, use -m'}#{effort})"
+      end
+    end
+
+    def self.check_agent(value)
+      name = value.to_s.strip.downcase
+      names = Agents::NAMES.join("|")
+      fail!("Choose the AI agent with -a #{names}") if name.empty?
+      fail!("Unknown AI agent #{value.inspect}. Use: #{Agents::NAMES.join(', ')}") unless Agents::NAMES.include?(name)
+      fail!("#{Agents::TITLES[name]} (#{name}) is not installed or not on the PATH. See #{Agents::INSTALL[name]}") unless Agents.available?(name)
+
+      name
+    end
+
+    def self.fail!(message, status = 1)
+      puts "[x] #{message}".red
+      exit status
+    end
+
+    def initialize(args, kinds: KINDS)
+      @kinds = kinds
+      values = VALUE_OPTIONS
+      flags = FLAG_OPTIONS
+      if kinds == KINDS # `translate`, every kind
+        values = values.merge(only: %w[--only])
+        flags = flags.merge(install_skill: %w[--install-skill])
+      end
+      @options = Rawfeed::Utils.parse_options(args, values: values, flags: flags)
+      @update = @options[:update]
+      @dry_run = @options[:dry_run]
+      @yes = @options[:yes]
+      @install_skill = @options[:install_skill]
     end
 
     def run
       return install_skill if @install_skill
 
       default, *others = Rawfeed::Utils.languages
-      fail!("There is no language to translate into. Add one with: rawfeed lang:add <code>") if others.empty?
       @default = Rawfeed::I18n::Language.new(default)
+      if others.empty?
+        fail!("There is no language to translate into: layout.language.available in _data/generic.yml " \
+              "has no language besides #{@default.code}. Add one with: rawfeed lang:add <code>")
+      end
       @targets = target_languages(others)
       @kinds = selected_kinds
-      @agent = selected_agent unless @dry_run
+      @ignore = ignore_patterns
+      select_agent if @options[:agent] || !@dry_run
 
       tasks = discover
+      warn_unused_ignores(tasks)
       report(tasks)
       todo = tasks.select { |task| translate?(task) }
       if todo.empty?
@@ -73,8 +155,9 @@ module Rawfeed
       end
       return puts("\n[!] Dry run: nothing was changed.".yellow) if @dry_run
 
+      check_login
       unless @yes
-        answer = Rawfeed::Utils.confirm("\nTranslate #{todo.size} file(s) with #{@agent}?")
+        answer = Rawfeed::Utils.confirm("\nTranslate #{todo.size} file(s) with #{agent_label}?")
         return puts("[!] Canceled.".yellow) if answer == "n"
       end
       translate_all(todo)
@@ -92,7 +175,7 @@ module Rawfeed
     end
 
     def selected_kinds
-      return KINDS unless @options[:only]
+      return @kinds unless @options[:only]
 
       kinds = @options[:only].split(",").map(&:strip).map { |kind| kind == "post" ? "posts" : kind }
       kinds = kinds.map { |kind| kind.end_with?("s") || kind == "data" ? kind : "#{kind}s" }
@@ -101,14 +184,62 @@ module Rawfeed
       kinds
     end
 
-    def selected_agent
-      name = @options[:with].to_s.strip.downcase
-      fail!("Choose the AI with --with #{Rawfeed::AI::Agents::NAMES.join('|')}") if name.empty?
-      fail!("Unknown AI #{name.inspect}. Use: #{Rawfeed::AI::Agents::NAMES.join(', ')}") unless Rawfeed::AI::Agents::NAMES.include?(name)
-      unless Rawfeed::AI::Agents.available?(name)
-        fail!("#{name} is not installed (or not on the PATH). See #{Rawfeed::AI::Agents::INSTALL[name]}")
+    # -i a.md,_posts/2024-*: a path, a file name or a glob.
+    def ignore_patterns
+      @options[:ignore].to_s.split(",").map(&:strip).reject(&:empty?).map { |pattern| pattern.sub(%r{\A\./}, "") }
+    end
+
+    def ignored?(source)
+      @ignore.any? { |pattern| ignore_match?(pattern, source) }
+    end
+
+    def ignore_match?(pattern, source)
+      source == pattern || File.basename(source) == pattern ||
+        File.fnmatch?(pattern, source, File::FNM_PATHNAME | File::FNM_EXTGLOB) ||
+        File.fnmatch?(pattern, File.basename(source), File::FNM_EXTGLOB)
+    end
+
+    def warn_unused_ignores(tasks)
+      @ignore.each do |pattern|
+        next if tasks.any? { |task| ignore_match?(pattern, task.source) }
+
+        puts "[!] --ignore #{pattern}: no file matches it".yellow
       end
-      name
+    end
+
+    def select_agent
+      @agent = self.class.check_agent(@options[:agent])
+      @model = @options[:model] || Agents.default_model(@agent)
+      fail!("OpenCode has no free model available. Choose one with -m (see: rawfeed -a opencode -lm)") if @model.nil?
+      check_model if @options[:model]
+
+      # OpenCode: --effort is ignored, as many of its models have no reasoning levels.
+      return if @agent == "opencode"
+
+      @effort = (@options[:effort] || Agents::DEFAULT_EFFORT).downcase
+      fail!("--effort accepts: #{Agents::EFFORTS.join(', ')}") unless Agents::EFFORTS.include?(@effort)
+    end
+
+    # Codex and OpenCode list their models; Claude Code accepts aliases and full names.
+    def check_model
+      return if @agent == "claude"
+
+      models = Agents.models(@agent)
+      return if models.nil? || models.any? { |model| model[:id] == @model }
+
+      puts "[!] #{@model} is not in the list of #{Agents::TITLES[@agent]} models (see: rawfeed -a #{@agent} -lm). Trying it anyway.".yellow
+    end
+
+    def check_login
+      return unless Agents.logged_in?(@agent, @model) == false
+
+      fail!("#{Agents::TITLES[@agent]} is not logged in. Log in with: #{Agents::LOGIN[@agent]}")
+    end
+
+    def agent_label
+      parts = [@agent, @model]
+      parts << "effort #{@effort}" if @effort
+      parts.join(" / ")
     end
 
     # ---- discovery ------------------------------------------------------------------------
@@ -126,7 +257,7 @@ module Rawfeed
       when "posts" then dated(Dir.glob(File.join("_posts", "*.{md,markdown}")))
       when "pixels" then dated(Dir.glob(File.join("_pixels", "*.{md,markdown}")))
       when "pages"
-        Dir.glob(File.join("_pages", "*.{md,markdown}")).sort + %w[index.md index.markdown].select { |f| File.file?(f) }
+        Dir.glob(File.join("_pages", "*.{md,markdown}")).sort # the index.md at the root is never translated
       when "data" then Dir.glob(File.join("_data", "screen", "*.yml")).sort.select do |file|
           !CONFIG_FILES.include?(File.basename(file)) && prose_in_file?(file)
         end
@@ -147,6 +278,8 @@ module Rawfeed
     end
 
     def task_for(kind, lang, source)
+      return Task.new(kind: kind, lang: lang, source: source, status: :ignored) if ignored?(source)
+
       target = kind == "data" ? data_target(kind, lang, source) : doc_target(kind, lang, source)
       Task.new(kind: kind, lang: lang, source: source, target: target, status: status(kind, source, target))
     end
@@ -198,8 +331,8 @@ module Rawfeed
 
     def report(tasks)
       labels = { missing: "missing", copy: "untranslated copy", outdated: "outdated", current: "up to date",
-                 manual: "translated by hand, kept" }
-      puts "\nTranslations from #{@default.code} (#{@agent || 'dry run'}):".bold
+                 manual: "translated by hand, kept", ignored: "ignored (--ignore)" }
+      puts "\nTranslations from #{@default.code} (#{@agent ? agent_label : 'dry run'}):".bold
       tasks.group_by(&:lang).each do |lang, list|
         puts "\n  #{lang.code} - #{lang.label}".cyan
         list.each do |task|
@@ -227,7 +360,12 @@ module Rawfeed
           path = translate_one(task, instructions)
           done += 1
           puts "ok -> #{path}".green
-        rescue Invalid, Rawfeed::AI::Agents::Error => e
+        rescue Agents::Error => e
+          puts "failed".red
+          stop!(e, done, todo.size - index) if %i[quota auth].include?(e.kind)
+          failed << task
+          puts "    #{e.message}".red
+        rescue Invalid => e
           failed << task
           puts "skipped: #{e.message}".red
         end
@@ -242,11 +380,23 @@ module Rawfeed
       exit 130
     end
 
+    # A spent quota or a lost login would make every other file fail too: stop here.
+    def stop!(error, done, left)
+      title = Agents::TITLES[@agent]
+      puts "\n[*] #{done} file(s) translated before stopping.".green if done.positive?
+      puts "[!] #{left} file(s) left untranslated. Run the command again later to continue.".yellow
+      if error.kind == :quota
+        fail!("#{title} usage limit reached (quota exhausted or rate limited). Wait for it to reset, or use " \
+              "another model (-m) or agent (-a).\n    #{error.message}", 2)
+      end
+      fail!("#{title} is not logged in or the session expired. Log in with: #{Agents::LOGIN[@agent]}\n    #{error.message}")
+    end
+
     def translate_one(task, instructions)
       ensure_ref(task) unless task.kind == "data"
       source_text = File.read(task.source, encoding: "UTF-8")
       answer = Rawfeed::AI::Agents.call(@agent, instructions: instructions,
-                                                message: request(task, source_text), model: @options[:model])
+                                                message: request(task, source_text), model: @model, effort: @effort)
       output = extract(answer)
       raise Invalid, "the answer had no translated file" if output.nil?
 
@@ -542,9 +692,8 @@ module Rawfeed
       Digest::SHA256.hexdigest(text)[0, 12]
     end
 
-    def fail!(message)
-      puts "[x] #{message}".red
-      exit 1
+    def fail!(message, status = 1)
+      self.class.fail!(message, status)
     end
   end
 end
