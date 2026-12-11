@@ -148,16 +148,9 @@ head:
       id: "G-XXXXXXXXXX"   # your measurement ID
 ```
 
-2. Allow the Google origins in the CSP. They are not in the default list:
-
-```yml
-head:
-  csp:
-    script-src:
-      - https://www.googletagmanager.com   # add to the existing list
-    connect-src:
-      - https://www.google-analytics.com   # add to the existing list
-```
+2. Nothing else to configure. When Analytics is enabled, the theme adds the Google origins
+   (`googletagmanager.com`, `google-analytics.com` and the Google Analytics subdomains) to the Content Security Policy
+   by itself, so you do not list them in `head.csp`.
 
 Analytics runs only in production builds, and only when `enable` is `true` and `id` is not empty.
 
