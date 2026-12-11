@@ -11,5 +11,5 @@
 >
 </canvas>
 
-<script src="{{ '/assets/js/chart-loader.js' | relative_url }}" data-src="{{ '/assets/vendors/chartjs-4.4.1/chart.umd.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/chart-loader.js' | relative_url }}" data-src="{{ '/assets/vendors/chartjs-4.6.3/chart.umd.js' | relative_url }}" defer></script>
 

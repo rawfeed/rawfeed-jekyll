@@ -23,7 +23,7 @@ RSpec.describe "Markdown helpers" do
     article(%({% include markdown/chart type="bar" labels="A,B" data="1,2" label="Sales 2025" color="#3c7052" %})) do |html|
       expect(html).to include('id="chart-sales-2025"')
       expect(html).to include('data-type="bar"', 'data-labels="A,B"', 'data-data="1,2"', 'data-color="#3c7052"')
-      expect(html).to match(%r{<script src="/assets/js/chart-loader\.js" data-src="/assets/vendors/chartjs-4\.4\.1/chart\.umd\.js" defer(="")?></script>})
+      expect(html).to match(%r{<script src="/assets/js/chart-loader\.js" data-src="/assets/vendors/chartjs-4\.6\.3/chart\.umd\.js" defer(="")?></script>})
       expect(html).not_to match(/<script>/)
     end
   end

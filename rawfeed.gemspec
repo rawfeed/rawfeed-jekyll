@@ -19,8 +19,8 @@ Gem::Specification.new do |spec|
   vendor_files = %w[
     assets/vendors/bootstrap-5.2.3/css/bootstrap.min.css
     assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js
-    assets/vendors/chartjs-4.4.1/chart.umd.js
-    assets/vendors/chartjs-4.4.1/LICENSE.md
+    assets/vendors/chartjs-4.6.3/chart.umd.js
+    assets/vendors/chartjs-4.6.3/LICENSE.md
     assets/vendors/fuse.min.js
   ].freeze
 
