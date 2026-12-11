@@ -1,15 +1,16 @@
+// Keyboard focus indicator. It follows the theme (--primary-color is set for light and dark).
+// Mouse clicks do not show it: only :focus-visible does. Do not remove the outline elsewhere
+// with `outline: none` on :focus, or keyboard users lose track of where they are.
+:focus-visible {
+  outline: 2px solid var(--primary-color) !important;
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
 * {
-
-  input,
-  a,
-  button {
-
-    &:focus,
-    &:hover,
-    &:active {
-      outline: 0 !important;
-    }
-  }
 
   li {
     list-style: none;

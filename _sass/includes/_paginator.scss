@@ -7,7 +7,6 @@
     background-color: transparent;
     color: var(--text-color);
     &:hover, &:focus, &:active {
-      outline: none !important;
       box-shadow: none !important;
     }
   }

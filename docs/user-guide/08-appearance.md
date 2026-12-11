@@ -85,6 +85,13 @@ The general look is set in `_data/generic.yml`:
 | `default.user_select` | `none` | `none` blocks text selection on the site; `text` allows it. |
 | `default.separator` | `⨟` | Separator used in the social links line. |
 
+### Keyboard focus
+
+Links, buttons and fields show a 2 px outline in the theme's primary colour (`--primary-color`, defined for both the
+light and the dark theme) when you reach them with the keyboard. A mouse click does not show the outline. To change it
+in `assets/css/custom.css`, override `:focus-visible`. Do not hide it with `outline: none`, because keyboard users
+need it to see where they are.
+
 Example: a wider page with a sans-serif font and selectable text:
 
 ```yml
