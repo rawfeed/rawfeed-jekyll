@@ -221,3 +221,13 @@ RSpec.describe Rawfeed::CLI do
     end
   end
 end
+
+RSpec.describe Rawfeed::CLI, "commands without a task" do
+  it "explains that the namespace needs a task" do
+    allow($stdout).to receive(:puts)
+    %w[config lang blog ai].each do |namespace|
+      expect { described_class.run([namespace]) }.to raise_error(SystemExit) { |e| expect(e.status).to eq(1) }
+    end
+    expect($stdout).to have_received(:puts).with(/config needs a task, for example: rawfeed config:translate/)
+  end
+end

@@ -9,6 +9,13 @@ module Rawfeed
   # Command Line Interface (CLI) entry point for rawfeed-jekyll.
   # This class handles routing of commands passed from the "rawfeed" executable.
   class CLI
+    # Namespaces that need a task after the colon, with an example task.
+    TASK_NAMESPACES = {
+      "create" => "draft", "restore" => "contact", "lang" => "add", "list" => "posts", "home" => "about",
+      "post" => "draft", "blog" => "enable", "pixels" => "enable", "page" => "translate",
+      "config" => "translate", "pixel" => "translate", "ai" => "status"
+    }.freeze
+
     # Parses and executes the CLI command.
     # Exits the application if invalid commands are provided.
     #
@@ -70,6 +77,11 @@ module Rawfeed
 
       # Separate namespace and task for the main commands.
       namespace, task = first_arg.split(":")
+      if task.nil? && TASK_NAMESPACES.include?(namespace)
+        puts "[x] #{namespace} needs a task, for example: rawfeed #{namespace}:#{TASK_NAMESPACES[namespace]}".red
+        puts "    See: rawfeed help".yellow
+        exit 1
+      end
 
       case namespace
       when "create"
@@ -104,6 +116,7 @@ module Rawfeed
       when "lang"
         case task
         when "add" then Rawfeed::Lang.add(args)
+        when "rm", "remove" then Rawfeed::Lang.remove(args)
         else
           puts "Unknown lang task: #{task}"
           exit 1
@@ -147,11 +160,13 @@ module Rawfeed
           Rawfeed::Layout.tags_index(true)
           Rawfeed::Layout::change_yml("defaults", "published", true, "_posts")
           Rawfeed::Layout.change_yml("pagination", "enabled", true)
+          puts "Blog enabled successfully!".green
         when "disable" then
           Rawfeed::Layout.blog_index(false)
           Rawfeed::Layout.tags_index(false)
           Rawfeed::Layout::change_yml("defaults", "published", false, "_posts")
           Rawfeed::Layout.change_yml("pagination", "enabled", false)
+          puts "Blog disabled successfully!".green
         else
           puts "Unknown blog task: #{task}"
           exit 1
@@ -161,9 +176,11 @@ module Rawfeed
         when "enable"  then
           Rawfeed::Layout.pixels_index(true)
           Rawfeed::Layout::change_yml("defaults", "published", true, "_pixels")
+          puts "Pixels enabled successfully!".green
         when "disable" then
           Rawfeed::Layout.pixels_index(false)
           Rawfeed::Layout::change_yml("defaults", "published", false, "_pixels")
+          puts "Pixels disabled successfully!".green
         else
           puts "Unknown pixels task: #{task}"
           exit 1

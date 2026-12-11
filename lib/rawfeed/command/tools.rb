@@ -60,6 +60,7 @@ module Rawfeed
         puts "  restore:licenses  Restore the licenses page"
         puts "  post:draft        Opens a selector to move drafts to posting"
         puts "  lang:add CODE     Create the folders and data files of a language (e.g. pt-br)"
+        puts "  lang:rm CODE      Delete every file of a language and turn it off (-y: do not ask)"
         puts "                    create:* and restore:* accept --lang CODE (create:* also --ref NAME)"
         puts "                    list:posts accepts --lang CODE"
         puts "\nTranslation with AI (Claude Code, Codex or OpenCode installed on this machine):".bold

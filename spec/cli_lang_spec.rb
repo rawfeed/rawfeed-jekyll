@@ -121,6 +121,67 @@ RSpec.describe "CLI language support" do
       expect { Rawfeed::Lang.add(%w[en-us]) }.to raise_error(SystemExit)
       expect { Rawfeed::Lang.add(%w[../x]) }.to raise_error(SystemExit)
     end
+
+    it "copies the blog, tags and pixels pages into _pages/<code>/ so they can be translated" do
+      %w[blog/index.md blog/tags/index.md pixels/index.md].each do |rel|
+        FileUtils.mkdir_p(File.dirname(rel))
+        File.write(rel, "---\npermalink: /#{File.dirname(rel)}/\n---\n")
+      end
+      Rawfeed::Lang.add(%w[pt-br])
+      %w[blog/index.md blog/tags/index.md pixels/index.md].each do |rel|
+        expect(File.read("_pages/pt-br/#{rel}")).to eq(File.read(rel))
+      end
+    end
+  end
+
+  describe "lang:rm" do
+    before do
+      File.write("_data/generic.yml", "# keep me\nlayout:\n  language:\n    default: \"en-US\"\n    available: [\"en-us\", \"pt-br\", \"es-es\"]\n")
+      %w[_posts _pages _pixels _drafts].each { |dir| FileUtils.mkdir_p("#{dir}/pt-br") }
+      FileUtils.mkdir_p("_pages/pt-br/blog")
+      File.write("_pages/pt-br/blog/index.md", "x")
+      FileUtils.mkdir_p("_data/screen/pt-br")
+      FileUtils.mkdir_p("_posts/es-es")
+    end
+
+    it "deletes every folder of the language and turns it off, keeping the others" do
+      Rawfeed::Lang.remove(%w[pt-br -y])
+      %w[_posts _pages _pixels _drafts _data/screen].each { |dir| expect(Dir).not_to exist("#{dir}/pt-br") }
+      expect(Dir).to exist("_posts/es-es")
+      expect(File).to exist("_data/screen/contact.yml")
+      text = File.read("_data/generic.yml")
+      expect(text).to include("# keep me", 'available: ["en-us", "es-es"]')
+      expect(Rawfeed::Utils.languages).to eq(%w[en-us es-es])
+    end
+
+    it "asks first and keeps everything on no" do
+      allow(Rawfeed::Utils).to receive(:read_answer).and_return("n")
+      Rawfeed::Lang.remove(%w[pt-br])
+      expect(Dir).to exist("_pages/pt-br/blog")
+      expect(Rawfeed::Utils.languages).to include("pt-br")
+    end
+
+    it "comments the available line out again when only the default is left, and lang:add turns it back on" do
+      Rawfeed::Lang.remove(%w[pt-br -y])
+      Rawfeed::Lang.remove(%w[es-es -y])
+      text = File.read("_data/generic.yml")
+      expect(text).to include("# keep me", '#     available: ["en-us", "pt-br", "es-es"]')
+      expect(Rawfeed::Utils.languages).to eq(["en-us"])
+      Rawfeed::Lang.add(%w[fr-fr])
+      expect(Rawfeed::Utils.languages).to eq(%w[en-us fr-fr])
+    end
+
+    it "accepts one language at a time" do
+      expect { Rawfeed::Lang.remove(%w[pt-br es-es -y]) }.to raise_error(SystemExit)
+      expect { Rawfeed::Lang.add(%w[pt-br extra]) }.to raise_error(SystemExit)
+      expect(Dir).to exist("_pages/pt-br")
+    end
+
+    it "refuses the default language and says when there is nothing to remove" do
+      expect { Rawfeed::Lang.remove(%w[en-us -y]) }.to raise_error(SystemExit) { |e| expect(e.status).to eq(1) }
+      Rawfeed::Lang.remove(%w[fr-fr -y])
+      expect($stdout).to have_received(:puts).with(/nothing of fr-fr to remove/)
+    end
   end
 
   describe "post:draft" do
