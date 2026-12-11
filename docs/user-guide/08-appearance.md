@@ -85,6 +85,14 @@ The general look is set in `_data/generic.yml`:
 | `default.user_select` | `none` | `none` blocks text selection on the site; `text` allows it. |
 | `default.separator` | `⨟` | Separator used in the social links line. |
 
+### Icons
+
+The icons of the theme (theme toggle, language switch, copy button) are Font Awesome Free icons stored in the
+stylesheet as small SVG masks. They keep the Font Awesome class names, such as `<i class="fa-solid fa-sun"></i>`, and
+follow the text colour and size. Only these icons exist: `sun`, `moon`, `clipboard`, `check`, `xmark`, `language`
+and `earth-americas`. If a post uses another Font Awesome icon, add a rule for it in `assets/css/custom.css` (see
+`_sass/components/_icons.scss`). The icons are CC BY 4.0 (`assets/icons/FONTAWESOME-LICENSE.txt`).
+
 ### Keyboard focus
 
 Links, buttons and fields show a 2 px outline in the theme's primary colour (`--primary-color`, defined for both the

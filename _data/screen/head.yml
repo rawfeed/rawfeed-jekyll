@@ -29,15 +29,13 @@ head:
       - https://cdnjs.cloudflare.com
       - https://giscus.app
       - https://disqus.com
+    # Fonts and icons are served from this site, so Google Fonts and cdnjs are not listed for
+    # style-src and font-src. Add a host here only if your own posts load styles or fonts from it.
     style-src:
-      - https://cdnjs.cloudflare.com
-      - https://fonts.googleapis.com
       - https://cdn.jsdelivr.net
       - https://giscus.app
       - https://disqus.com
-    font-src:
-      - https://fonts.gstatic.com
-      - https://cdnjs.cloudflare.com
+    font-src: []
   google:
     site_verification: ""
     analytics:

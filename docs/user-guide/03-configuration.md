@@ -75,6 +75,13 @@ style: "'JetBrains Mono', monospace"
 Other available values are `'Ubuntu', sans-serif`, `'Inconsolata', monospace`, `'Roboto Mono', monospace` and
 `'Open Sans', sans-serif`.
 
+These fonts are part of the theme (`assets/fonts/`, latin and latin-ext characters) and are served from your own site:
+there is no request to Google Fonts. Only the family you choose is loaded, and a font file is downloaded only when the
+page uses it. With the default `monospace`, no font file is loaded. Dates and descriptions use `SUSE Mono`, and the home
+terminal uses `Inconsolata`; both are small. The fonts are under the SIL Open Font License (Ubuntu: Ubuntu Font Licence);
+each folder has a copy of its licence. Ubuntu comes in the weights 300, 400, 500 and 700, with italic at 400 and 700.
+To use another font, add its `@font-face` rules in `assets/css/custom.css` and its host to `head.csp` if it is external.
+
 > **Author values.** On every build, the theme rewrites the `author:` line of `index.md`, `blog/index.md`,
 > `blog/tags/index.md` and `pixels/index.md` with the `author` value from `_data/generic.yml`. Change the
 > author in `generic.yml`, not in those four files.

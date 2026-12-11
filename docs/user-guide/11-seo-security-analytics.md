@@ -72,8 +72,11 @@ The `head.csp` section lists the origins the site may load from, grouped by dire
 | `connect-src` | `fetch` and XHR requests | Google, GitHub API, Google Apps Script |
 | `img-src` | Images | Google, Giphy, GitHub assets |
 | `script-src` | JavaScript | Google, gstatic, cdnjs, Giscus; Disqus, Google Analytics and the captcha only when enabled |
-| `style-src` | Stylesheets | cdnjs, Google Fonts, jsDelivr, Giscus, Disqus |
-| `font-src` | Fonts | Google Fonts static host, cdnjs |
+| `style-src` | Stylesheets | jsDelivr, Giscus, Disqus |
+| `font-src` | Fonts | None. The theme fonts and icons come from your own site (`'self'`) |
+
+The theme loads its fonts and its icons from the site itself, so Google Fonts and cdnjs are no longer in `style-src`
+and `font-src`. Sites that already have their own `head.yml` keep the old entries until they remove them.
 
 The theme allows `'self'` for scripts and styles. Scripts do not allow `'unsafe-inline'`: the theme's JavaScript lives
 in `assets/js/`, and per-page data is passed with `data-*` attributes or `jsonify`. Styles still allow
