@@ -24,6 +24,7 @@ module Rawfeed
         file.puts("comments: false")
         file.puts("toc:")
         file.puts("  enable: true")
+        file.puts("categories: []")
         file.puts("tags: [tag1, tag2]")
         file.puts("---")
         file.puts("")

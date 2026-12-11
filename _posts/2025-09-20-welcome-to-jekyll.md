@@ -6,6 +6,7 @@ author: "William Canin"
 date: 2025-09-20 16:36:34 -0300
 update_date: 2025-09-28 07:16:01 -0300
 comments: true
+categories: [jekyll]
 tags: [welcome,jekyll,example]
 toc:
   enable: true
