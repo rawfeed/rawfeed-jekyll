@@ -89,13 +89,11 @@
         border-bottom: 1px solid var(--text-color);
         border-radius: 0px;
 
-        &:focus {
-          outline: none;
-        }
-
+        // No focus frame on the search field: the typing cursor and the underline show where you are.
+        &:focus,
         &:focus-visible {
-          outline: 2px solid var(--primary-color);
-          outline-offset: 2px;
+          outline: none !important;
+          box-shadow: none !important;
         }
         background-color: transparent;
         height: auto;

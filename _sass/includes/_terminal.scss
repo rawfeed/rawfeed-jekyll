@@ -187,6 +187,14 @@ $font-size: 18px;
       background: transparent;
       border: none;
       outline: none;
+
+      // The global :focus-visible ring is not drawn here: the prompt line is the focus.
+      &:focus,
+      &:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+      }
+
       font-size: $font-size;
       color: var(--terminal-prompt-text-color);
       caret-color: transparent;

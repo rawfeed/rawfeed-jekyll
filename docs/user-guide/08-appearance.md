@@ -115,7 +115,7 @@ and `earth-americas`. If a post uses another Font Awesome icon, add a rule for i
 Links, buttons and fields show a 2 px outline in the theme's primary colour (`--primary-color`, defined for both the
 light and the dark theme) when you reach them with the keyboard. A mouse click does not show the outline. To change it
 in `assets/css/custom.css`, override `:focus-visible`. Do not hide it with `outline: none`, because keyboard users
-need it to see where they are.
+need it to see where they are. The two text inputs that draw their own focus, the home terminal prompt and the blog search field, show no frame.
 
 Example: a wider page with a sans-serif font and selectable text:
 
