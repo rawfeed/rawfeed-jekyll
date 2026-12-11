@@ -113,6 +113,14 @@ RSpec.describe "Rawfeed::I18n generator" do
       expect(page.data["translations"]).to eq("pt-br" => "/pt-br/about/")
     end
 
+    it "paginates a translated blog page with the posts of its language only" do
+      write("_pages/pt-br/blog/index.md", "---\nlayout: blog\ntitle: Blog PT\npagination:\n  enabled: true\npermalink: /blog/\n---\n")
+      build(%w[en-us pt-br es-es])
+      text = out("pt-br/blog/index.html")
+      expect(text).to include("BLOG pt-br", "[/pt-br/blog/ola/]")
+      expect(text).not_to include("/blog/hello/", "/blog/root/")
+    end
+
     it "paginates the blog of each language with its own posts" do
       pages = [out("blog/index.html"), out("blog/page/2/index.html")]
       expect(pages.first).to include("BLOG en-us 1/2")

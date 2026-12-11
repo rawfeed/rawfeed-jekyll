@@ -21,6 +21,10 @@ module Rawfeed
     # Languages whose datelang.json key does not start with the language code.
     DATELANG_ALIASES = { "ja" => "jp", "zh" => "ch" }.freeze
 
+    # Pages of the theme sections, at the root of the site. Each language gets its own copy; a page with
+    # the same path in _pages/<code>/ (for example _pages/pt-br/blog/index.md) is its translation.
+    SECTION_PAGES = %w[blog/index.md blog/tags/index.md pixels/index.md].freeze
+
     CODE_FORMAT = /\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\z/.freeze
     # Folders such as _posts/fr or _posts/fr-fr look like a language; used only to warn.
     LANGUAGE_LIKE = /\A[a-z]{2}(?:-[a-z]{2})?\z/.freeze

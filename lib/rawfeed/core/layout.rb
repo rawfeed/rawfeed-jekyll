@@ -128,26 +128,38 @@ module Rawfeed
     end
 
     def self.blog_index(value)
-      set_front_matter("blog/index.md", "published", value)
-      set_front_matter("blog/index.md", "enabled", value, indented: true)
+      each_section_page("blog/index.md") do |file, copy|
+        set_front_matter(file, "published", value, optional: copy)
+        set_front_matter(file, "enabled", value, indented: true, optional: copy)
+      end
     end
 
     def self.pixels_index(value)
-      set_front_matter("pixels/index.md", "published", value)
+      each_section_page("pixels/index.md") { |file, copy| set_front_matter(file, "published", value, optional: copy) }
     end
 
     def self.tags_index(value)
-      set_front_matter("blog/tags/index.md", "published", value)
+      each_section_page("blog/tags/index.md") { |file, copy| set_front_matter(file, "published", value, optional: copy) }
+    end
+
+    # The section page at the root and its copies in the language folders (_pages/pt-br/blog/index.md),
+    # so turning the blog or the pixels off also hides them in every language.
+    def self.each_section_page(rel)
+      yield rel, false
+      Dir.glob(File.join(Rawfeed::CONFIG['PAGES_DIR'], "*", rel)).sort.each { |file| yield file, true }
     end
 
     # Replaces the value of `key` inside the front matter of `file`.
     # Only the front matter is edited, so a `layout:` line in the body is left alone.
     # Exits with an error when the key is missing, instead of reporting success.
-    def self.set_front_matter(file, key, value, indented: false)
+    # With optional: true (the copies in the language folders) a missing key is only a warning.
+    def self.set_front_matter(file, key, value, indented: false, optional: false)
       content = File.read(file, encoding: "UTF-8")
       match = content.match(FRONT_MATTER)
       unless match
         puts "[!] #{file} has no front matter".red
+        return if optional
+
         exit 1
       end
 
@@ -156,6 +168,8 @@ module Rawfeed
       pattern = /(#{prefix}#{Regexp.escape(key)}:)[ \t]*[^\s#]+([ \t]+#.*)?[ \t]*(\r?)$/
       unless front.match?(pattern)
         puts "[!] #{file}: the '#{key}' key was not found in the front matter".red
+        return if optional
+
         exit 1
       end
 

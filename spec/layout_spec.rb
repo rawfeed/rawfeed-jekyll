@@ -36,6 +36,17 @@ RSpec.describe Rawfeed::Layout do
     expect(File.read("pixels/index.md")).to include("published: false # keep")
   end
 
+  it "turns the section pages of every language off too" do
+    File.write("pixels/index.md", "---\nlayout: pixels/index\npublished: true\n---\n")
+    FileUtils.mkdir_p("_pages/pt-br/pixels")
+    File.write("_pages/pt-br/pixels/index.md", "---\nlayout: pixels/index\npublished: true\n---\n")
+    FileUtils.mkdir_p("_pages/es-es/pixels")
+    File.write("_pages/es-es/pixels/index.md", "---\nlayout: pixels/index\n---\n") # no key: only a warning
+    described_class.pixels_index(false)
+    expect(File.read("_pages/pt-br/pixels/index.md")).to include("published: false")
+    expect(File.read("pixels/index.md")).to include("published: false")
+  end
+
   it "stops with an error when the key is missing from the front matter" do
     File.write("pixels/index.md", "---\nlayout: pixels/index\n---\n")
     expect { described_class.pixels_index(false) }.to raise_error(SystemExit)

@@ -257,7 +257,10 @@ module Rawfeed
       when "posts" then dated(Dir.glob(File.join("_posts", "*.{md,markdown}")))
       when "pixels" then dated(Dir.glob(File.join("_pixels", "*.{md,markdown}")))
       when "pages"
-        Dir.glob(File.join("_pages", "*.{md,markdown}")).sort # the index.md at the root is never translated
+        # The index.md at the root is never translated. The blog, tags and pixels pages are, into
+        # _pages/<code>/blog/index.md and so on.
+        Dir.glob(File.join("_pages", "*.{md,markdown}")).sort +
+          Rawfeed::I18n::SECTION_PAGES.select { |rel| File.file?(rel) }
       when "data" then Dir.glob(File.join("_data", "screen", "*.yml")).sort.select do |file|
           !CONFIG_FILES.include?(File.basename(file)) && prose_in_file?(file)
         end
@@ -303,7 +306,7 @@ module Rawfeed
 
     def candidates(kind, lang)
       @candidates ||= {}
-      @candidates[[kind, lang.code]] ||= Dir.glob(File.join(target_dir(kind, lang), "*.{md,markdown,html}")).sort.map do |path|
+      @candidates[[kind, lang.code]] ||= Dir.glob(File.join(target_dir(kind, lang), "**", "*.{md,markdown,html}")).sort.map do |path|
         [path, front_matter_data(File.read(path, encoding: "UTF-8"))]
       end
     end
@@ -393,7 +396,7 @@ module Rawfeed
     end
 
     def translate_one(task, instructions)
-      ensure_ref(task) unless task.kind == "data"
+      ensure_ref(task) unless task.kind == "data" || section_page?(task)
       source_text = File.read(task.source, encoding: "UTF-8")
       answer = Rawfeed::AI::Agents.call(@agent, instructions: instructions,
                                                 message: request(task, source_text), model: @model, effort: @effort)
@@ -479,7 +482,7 @@ module Rawfeed
       out = front_matter_data(output, strict: true)
       check_doc(src, src_body, out, out_body, source_text, output)
 
-      fm = set_key(out_fm, "ref", src["ref"])
+      fm = src["ref"].to_s.empty? ? out_fm : set_key(out_fm, "ref", src["ref"])
       fm = set_key(fm, STAMP_KEY, source_hash(task.kind, source_text))
       permalink = translated_permalink(src, out) if task.kind == "pages"
       fm = set_key(fm, "permalink", permalink) if permalink
@@ -527,8 +530,15 @@ module Rawfeed
       "/#{parts.join('/')}#{original.end_with?('/') ? '/' : ''}"
     end
 
+    # The blog, tags and pixels pages at the root (blog/index.md). They keep their address and are
+    # linked to their translation by it, so no `ref` is added to them.
+    def section_page?(task)
+      task.kind == "pages" && Rawfeed::I18n::SECTION_PAGES.include?(task.source)
+    end
+
     def doc_path(task, out, permalink)
       dir = target_dir(task.kind, task.lang)
+      return File.join(dir, task.source) if section_page?(task) # _pages/<code>/blog/index.md
       ext = File.extname(task.source)
       base = File.basename(task.source, ext)
       name = case task.kind

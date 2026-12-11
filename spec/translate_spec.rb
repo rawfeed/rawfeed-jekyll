@@ -277,6 +277,19 @@ RSpec.describe Rawfeed::Translate, "commands and options" do
     expect(output.join("\n")).to include("ignored (--ignore)")
   end
 
+  it "translates the blog page into _pages/<code>/blog/index.md, keeping its address and adding no ref" do
+    write("blog/index.md", "---\nlayout: blog/index\ntitle: \"Hello\"\npermalink: /blog/\n---\nHello.\n")
+    FileUtils.mkdir_p("_pages/pt-br/blog")
+    File.write("_pages/pt-br/blog/index.md", File.read("blog/index.md")) # the copy made by lang:add
+    described_class.run(%w[-a claude -y -i about.md], kinds: %w[pages])
+    expect(sources).to eq(["blog/index.md"])
+    text = File.read("_pages/pt-br/blog/index.md")
+    expect(text).to include("Olá.", %(permalink: "/blog/"))
+    expect(text).not_to include("ref:")
+    expect(File.read("blog/index.md")).not_to include("ref:")
+    expect(Dir.glob("_pages/pt-br/**/*.md")).to eq(["_pages/pt-br/blog/index.md"])
+  end
+
   it "warns about an --ignore pattern that matches nothing" do
     described_class.run(%w[-a claude -n -i nothing.md], kinds: %w[posts])
     expect(output.join("\n")).to include("--ignore nothing.md: no file matches it")

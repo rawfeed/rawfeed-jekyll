@@ -266,6 +266,7 @@ module Rawfeed
 
       def localize_page(page, lang)
         apply_lang(page.data, lang)
+        filter_pagination(page, lang) # a translated blog page lists only the posts of its language
         return if default?(lang)
 
         page.data["permalink"] = prefix(lang, page_url(page))
