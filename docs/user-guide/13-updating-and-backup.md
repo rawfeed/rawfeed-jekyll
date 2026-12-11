@@ -69,6 +69,16 @@ content.
   was shared by all languages now appears only in the default language. Copy and translate it into the
   language folders. See [Languages](15-languages.md).
 
+## Upgrading to 1.4.0
+
+- New commands translate one kind of content each: `blog:translate` (posts), `page:translate` (pages),
+  `config:translate` (interface texts) and `pixel:translate` (pixels). `translate` still runs all of them. See
+  [Translate with AI](15-languages.md#translate-with-ai).
+- `translate --with` still works. `-a` (`--agent`) is the new name, and both are accepted.
+- The `index.md` at the root is no longer translated. Write the home page text for each language yourself.
+- The default models are light models: `haiku` for Claude Code, the newest Luna model for Codex and a free model
+  for OpenCode. To use another model, pass `-m`. List them with `rawfeed -a <tool> -lm`.
+
 ## Restore default pages
 
 The `restore:*` commands rewrite a default page in `_pages/` with the theme's current version. They ask before

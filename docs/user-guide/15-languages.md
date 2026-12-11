@@ -109,36 +109,103 @@ The `{% datelang %}` tag still works, and its `format:"..."` argument still over
 
 ## Translate with AI
 
-`rawfeed translate` can write the translations for you. It uses an AI command line tool that is already
-installed and logged in on your machine: Claude Code (`claude`), OpenAI Codex (`codex`) or OpenCode
-(`opencode`). rawfeed has no API keys and sends nothing by itself. The tool uses your own account, so it uses
-your plan or credits.
+rawfeed can write the translations for you. It uses an AI command line tool that is already installed and logged
+in on your machine: Claude Code (`claude`), OpenAI Codex (`codex`) or OpenCode (`opencode`). rawfeed has no API
+keys and sends nothing by itself. The tool uses your own account, so it uses your plan or credits.
+
+Translation starts only when `layout.language.available` lists a language besides the default. `available: ["pt-br"]`
+is enough.
 
 ```sh
-npm run translate -- --with claude              # starter project
-bundle exec rawfeed translate --with claude     # any site with the gem
+npm run blog:translate -- -a claude            # starter project
+bundle exec rawfeed blog:translate -a claude   # any site with the gem
 ```
 
-Options (after `--` with npm):
+### Commands
 
-| Option                        | Description                                                         |
-| ----------------------------- | ------------------------------------------------------------------- |
-| `--with claude\|codex\|opencode` | The AI tool to use. Required, except with `--dry-run` or `--install-skill` |
-| `--lang CODE`                 | Translate only into this language                                   |
-| `--only posts,pages,pixels,data` | Translate only these kinds of files                              |
-| `--model NAME`                | Model name passed to the AI tool                                    |
-| `--update`                    | Also translate files whose source changed since the translation     |
-| `--dry-run`                   | List what would be translated. Changes nothing                      |
-| `--yes`, `-y`                 | Do not ask for confirmation before starting                         |
-| `--install-skill`             | Copy the translation instructions for interactive use (see below)   |
+| Command            | What it translates                                                       |
+| ------------------ | ------------------------------------------------------------------------ |
+| `blog:translate`   | Posts in `_posts/`                                                       |
+| `page:translate`   | Pages in `_pages/`. The `index.md` at the root is never translated       |
+| `config:translate` | Interface texts in `_data/screen/`, except `head.yml`                    |
+| `pixel:translate`  | Pixels in `_pixels/`                                                     |
+| `translate`        | All of the above. Also accepts `--only` and `--install-skill`            |
+
+The starter has an npm script with each name, for example `npm run page:translate -- -a codex`.
+
+### Options
+
+| Option                             | Description                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| `-a`, `--agent claude\|codex\|opencode` | The AI tool to use. Required, except with `-n` and `--install-skill`. `--with` also works |
+| `-m`, `--model NAME`               | The model. See [Default models](#default-models)                         |
+| `-e`, `--effort low\|medium\|high`   | Reasoning effort. Default `medium`. Not used by OpenCode                 |
+| `-i`, `--ignore FILES`             | Files to skip, separated by commas. See [Ignore files](#ignore-files)    |
+| `-l`, `--lang CODE`                | Translate only into this language                                        |
+| `-u`, `--update`                   | Also translate files whose source changed since the translation          |
+| `-n`, `--dry-run`                  | List what would be translated. Changes nothing                           |
+| `-y`, `--yes`                      | Do not ask for confirmation before starting                              |
+| `--only posts,pages,pixels,data`   | `translate` only: translate only these kinds of files                    |
+| `--install-skill`                  | `translate` only: copy the instructions for interactive use (see below)  |
 
 Without `--yes`, the command lists the files and asks before it calls the AI tool.
 
+### Default models
+
+| Tool        | Default model                                                                 | Effort       |
+| ----------- | ----------------------------------------------------------------------------- | ------------ |
+| Claude Code | `haiku`                                                                       | `medium`     |
+| Codex       | The newest "Luna" model of the Codex catalog (today `gpt-6-luna`)             | `medium`     |
+| OpenCode    | The first free model (name ends in `-free`) from `opencode models`            | not used     |
+
+These are light models, so each file is cheap. Use `-m` to choose another one.
+
+### Listing models and status
+
+```sh
+rawfeed -a codex -lm              # or: rawfeed ai:models -a codex
+npm run rawfeed -- -a codex -lm   # starter project
+rawfeed ai:status                 # or: npm run ai:status
+```
+
+`-lm` (also `--list-models`) lists the models that `-m` accepts. The default has a `*` mark. Claude Code has no
+list command, so it shows the aliases `haiku`, `sonnet`, `opus` and `fable`. Full model names also work.
+
+`ai:status` shows, for each tool, whether it is installed (with an install link if not), whether it is logged in
+(with the login command if not), and its default model.
+
+### Errors
+
+Before it starts, the command checks the tool:
+
+- **Not installed.** The message gives the install link. Exit status 1.
+- **Not logged in.** The message gives the login command: `claude auth login`, `codex login` or
+  `opencode auth login`. Exit status 1. Free OpenCode models need no login. `ANTHROPIC_API_KEY`, `CODEX_API_KEY`
+  and `OPENAI_API_KEY` count as logged in.
+
+During the run:
+
+- **Usage limit, quota or rate limit.** The whole run stops, because the other files would fail too. The message
+  shows how many files are done and how many are left. Exit status 2. Run the command again later.
+- **Login lost.** The run stops. Exit status 1.
+- **Other failures.** Only that file is skipped. The others continue, and the command exits with status 1 at the end.
+
+### Ignore files
+
+`-i` takes a comma-separated list. Each item is a file name, a path or a glob:
+
+```sh
+npm run translate -- -a claude -i "contact.md,_posts/2024-*"
+```
+
+Ignored files are listed as `ignored (--ignore)` and are not sent to the AI. A pattern that matches no file
+prints a warning.
+
 ### What is translated
 
-The source is the default language at the root: `_posts/`, `_pixels/`, `_pages/`, `index.md` and
-`_data/screen/*.yml`. `_drafts/` is not translated. `_data/screen/head.yml` is skipped, and so are data files
-with no text for visitors.
+The source is the default language at the root: `_posts/`, `_pixels/`, `_pages/` and `_data/screen/*.yml`.
+The `index.md` at the root is never translated, so write the home page text for each language yourself.
+`_drafts/` is not translated. `_data/screen/head.yml` is skipped, and so are data files with no text for visitors.
 
 Each file is checked first:
 
@@ -165,7 +232,7 @@ line (in front matter, or as a first line in YAML). rawfeed uses it to find outd
 
 If the source has no `ref`, rawfeed adds `ref: "<slug of the source>"` to the source file. This is the only
 change to the default-language files. The translation gets the same `ref`, so the language selector works. Pages
-at the root are also linked by `ref`, so the selector works when the address is translated.
+in `_pages/` are also linked by `ref`, so the selector works when the address is translated.
 
 ### Checks
 
@@ -182,12 +249,12 @@ A failed file is reported and skipped. The command then exits with status 1. Run
 
 `rawfeed translate --install-skill` copies `SKILL.md` to `.claude/skills/rawfeed-translate/` and to
 `.agents/skills/rawfeed-translate/`. Claude Code, Codex and OpenCode can then use it in a chat. Ask the AI
-to translate a file, or to run `rawfeed translate --with <tool>`.
+to translate a file, or to run `rawfeed translate -a <tool>`.
 
 ### Cost and review
 
-Each file is one call to the AI tool, so a large site uses a lot of your plan or credits. Use `--dry-run` first
-to see how many files there are, and `--lang` or `--only` to start small.
+Each file is one call to the AI tool, so a large site uses a lot of your plan or credits. Use `--dry-run` (`-n`)
+first to see how many files there are, and `--lang` or `--only` to start small.
 
 AI can make mistakes. Review every translation before you publish it, especially the links, the addresses and
 the text of the interface.
