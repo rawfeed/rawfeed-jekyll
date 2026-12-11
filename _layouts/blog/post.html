@@ -64,7 +64,7 @@ layout: default
     <div class="row post-tags">
       <ul class="tag-list">
         {%- assign tags = page.tags | sort -%}
-        <strong>[{{ blog.post.tags_label | default: "tags" | with_class: "spacer" }}]:</strong>
+        <li class="tag-list__item"><strong>[{{ blog.post.tags_label | default: "tags" | with_class: "spacer" }}]:</strong></li>
         {%- for tag in tags -%}
           {%- assign tag_slug = tag | slugify -%}
           <li class="tag-list__item">
@@ -72,7 +72,7 @@ layout: default
               {{ tag | escape }}
             </a>
           </li>
-          <strong class="separator">{{ menu_separator }}</strong>
+          <li class="tag-list__item" aria-hidden="true"><strong class="separator">{{ menu_separator }}</strong></li>
         {%- endfor -%}
       </ul>
     </div>
@@ -118,7 +118,7 @@ layout: default
 
     {%- if related_posts.size > 0 -%}
       <div class="row related-posts">
-        <h3 class="related-posts-title">[&nbsp;{{ blog.post.related_posts.title | default: "related posts" }}&nbsp;]</h3>
+        <h2 class="related-posts-title">[&nbsp;{{ blog.post.related_posts.title | default: "related posts" }}&nbsp;]</h2>
 
         <ul class="related-posts-list">
           {%- for post in related_posts limit: 5 -%}

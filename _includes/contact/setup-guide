@@ -52,7 +52,7 @@
 
   <table>
     <thead>
-      <tr><th></th><th>Google Cloud Fraud Defense</th><th>Cloudflare Turnstile</th></tr>
+      <tr><th><span class="visually-hidden">Option</span></th><th>Google Cloud Fraud Defense</th><th>Cloudflare Turnstile</th></tr>
     </thead>
     <tbody>
       <tr>

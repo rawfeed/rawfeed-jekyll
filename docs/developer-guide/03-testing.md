@@ -20,7 +20,7 @@ bundle exec rake          # default task, runs the specs
 bundle exec rake spec     # same as above
 ```
 
-The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 284 examples.
+The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 285 examples.
 
 ## Spec files
 

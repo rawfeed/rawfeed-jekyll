@@ -28,6 +28,7 @@ layout:
   --shadow-color: #{theme.theme-color(shadow-color, light)};
   --code-block-header-color: #{theme.theme-color(code-block-header-color, light)};
   --code-color: #{theme.theme-color(code-color, light)};
+  --bs-code-color: #{theme.theme-color(code-color, light)}; // Bootstrap <code>
   --border-color: #{theme.theme-color(border-color, light)};
   --scrollbar-color: #{theme.theme-color(scrollbar-color, light)};
   --blockquote-bg-color: #{theme.theme-color(blockquote-bg-color, light)};
@@ -100,6 +101,7 @@ layout:
   --primary-color: #{theme.theme-color(primary, dark)};
   --shadow-color: #{theme.theme-color(shadow-color, dark)};
   --code-color: #{theme.theme-color(code-color, dark)};
+  --bs-code-color: #{theme.theme-color(code-color, dark)}; // Bootstrap <code>
   --code-block-header-color: #{theme.theme-color(code-block-header-color, dark)};
   --border-color: #{theme.theme-color(border-color, dark)};
   --scrollbar-color: #{theme.theme-color(scrollbar-color, dark)};

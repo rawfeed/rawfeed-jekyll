@@ -108,3 +108,17 @@ RSpec.describe "Social sharing tags" do
     end
   end
 end
+
+RSpec.describe "Post accessibility structure" do
+  it "uses only <li> inside the tag list and an h2 for related posts" do
+    one = "---\nlayout: blog/post\ntitle: A\ndate: 2025-01-01 10:00:00 +0000\ntags: [x, y]\n---\nB\n"
+    two = one.sub("title: A", "title: B").sub("2025-01-01", "2025-01-02")
+    ThemeSite.build(config: "timezone: UTC", posts: { "2025-01-01-a.md" => one, "2025-01-02-b.md" => two }) do |site|
+      html = site.read("blog/a/index.html")
+      list = html[%r{<ul class="tag-list">.*?</ul>}m]
+      expect(list.gsub(%r{<li\b.*?</li>}m, "").gsub(/\s+/, "")).to eq('<ulclass="tag-list"></ul>')
+      expect(html).to include('<h2 class="related-posts-title">')
+      expect(html).not_to include("<h3")
+    end
+  end
+end
