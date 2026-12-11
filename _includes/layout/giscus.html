@@ -2,7 +2,7 @@
 
 {%- if page.comments != false and jekyll.environment == 'production' and blog.post.comments.provider == 'giscus' and blog.post.comments.giscus.repo != '' and blog.post.comments.giscus.category_id != ''
 -%}
-  <div id="giscus" class="row comments">
+  <div id="giscus" class="row comments" data-theme-light="{{ blog.post.comments.giscus.theme_light | default: 'noborder_light' }}" data-theme-dark="{{ blog.post.comments.giscus.theme_dark | default: 'noborder_gray' }}">
     <h1 class="comments-title">[&nbsp;{{ blog.post.comments.title | default: 'comments' }}&nbsp;]</h1>
     <div class="row comments-content">
       <script

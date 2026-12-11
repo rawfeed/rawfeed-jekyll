@@ -8,6 +8,10 @@ the favicon, and the avatar images.
 Visitors switch between the light and the dark theme with the moon/sun button. The choice is saved in the
 browser (`localStorage`), so it is kept on the next visit. There is nothing to configure for this.
 
+A visitor who has not chosen yet gets the theme of the operating system (`prefers-color-scheme`), with no flash of the
+wrong theme on load, and the site follows the system if it changes. The system preference is not saved; only a click on
+the button is. The Giscus comment box follows the theme in use (set `theme_light` and `theme_dark` in `blog.yml`).
+
 The colors come from CSS custom properties (variables) that the theme writes for each mode. You can override
 them in your site without touching the theme files.
 
@@ -92,6 +96,19 @@ stylesheet as small SVG masks. They keep the Font Awesome class names, such as `
 follow the text colour and size. Only these icons exist: `sun`, `moon`, `clipboard`, `check`, `xmark`, `language`
 and `earth-americas`. If a post uses another Font Awesome icon, add a rule for it in `assets/css/custom.css` (see
 `_sass/components/_icons.scss`). The icons are CC BY 4.0 (`assets/icons/FONTAWESOME-LICENSE.txt`).
+
+### Accessibility
+
+- **Skip link:** the first Tab on any page shows "Skip to content", which jumps to the `<main>` area.
+- **Reduced motion:** for visitors who ask the system to reduce motion, the avatar flip, transitions and animations
+  are turned off, and the avatar picture opens right away.
+- **Keyboard and screen readers:** the theme button is a real button with a name and a pressed state, the menu is a
+  labelled navigation landmark, and the avatar can be opened with Enter or Space.
+- **Texts:** the names used by screen readers are in `navbar.yml` (`skip_link`, `theme_toggle`, `menu.label`,
+  `avatar.label`, `avatar.modal_label`) and can be translated like any other text.
+- **Text selection:** `default.user_select: none` (the default) blocks selecting and copying text, and the site also
+  blocks the right-click menu. This hurts people who rely on selection, translation or screen magnifiers. Set
+  `user_select: text` in `generic.yml` to allow selection. The default stays `none` so existing sites do not change.
 
 ### Keyboard focus
 

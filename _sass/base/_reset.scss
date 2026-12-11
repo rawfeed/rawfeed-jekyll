@@ -10,6 +10,52 @@
   outline: none;
 }
 
+// Skip link: hidden until it gets keyboard focus.
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  z-index: 2000;
+  padding: 6px 12px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  border: 1px solid var(--text-color);
+
+  &:focus {
+    top: 8px;
+  }
+}
+
+main:focus {
+  outline: none;
+}
+
+// The theme button is a real <button>: remove the browser look, keep the icon.
+.theme-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+// Respect "reduce motion": no flip, transitions or animations (the terminal cursor blink stays static).
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .avatar-flipper.can-flip:hover .avatar-card {
+    transform: none !important;
+  }
+}
+
 // <picture> is added by `rawfeed minify`. It adds no box, so image CSS keeps working.
 picture {
   display: contents;

@@ -18,6 +18,7 @@
   class="modal fade"
   id="avatarModal"
   tabindex="-1"
+  aria-label="{{ navbar.avatar.modal_label | default: 'Avatar' | escape }}"
   aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content bg-transparent border-0 shadow-none">
@@ -68,7 +69,7 @@
       {%- if images_ contains avatar_path_light and images_ contains avatar_path_dark and images_ contains avatar_path_back
       -%}
         <div class="avatar-wrapper">
-          <div class="avatar-flipper light-theme {% if navbar.avatar.open %}avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}">
+          <div class="avatar-flipper light-theme {% if navbar.avatar.open %}avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}"{% if navbar.avatar.open %} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ navbar.avatar.label | default: 'Open the avatar picture' | escape }}"{% endif %}>
             <div class="avatar-card">
               <div class="avatar-front">
                 <img
@@ -81,12 +82,12 @@
                 <img
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_back | relative_url }}"
-                  alt="{{ site_title | escape }}">
+                  alt="">
               </div>
             </div>
           </div>
 
-          <div class="avatar-flipper dark-theme {% if navbar.avatar.open %} avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}">
+          <div class="avatar-flipper dark-theme {% if navbar.avatar.open %} avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}"{% if navbar.avatar.open %} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ navbar.avatar.label | default: 'Open the avatar picture' | escape }}"{% endif %}>
             <div class="avatar-card">
               <div class="avatar-front">
                 <img
@@ -99,7 +100,7 @@
                 <img
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_back | relative_url }}"
-                  alt="{{ site_title | escape }}">
+                  alt="">
               </div>
             </div>
           </div>
@@ -119,7 +120,7 @@
 
   <!-- row menu -->
   <div class="row">
-    <div class="col-sm d-flex justify-content-center menu">
+    <div class="col-sm d-flex justify-content-center menu" role="navigation" aria-label="{{ navbar.menu.label | default: 'Main menu' | escape }}">
       {%- if index.layout == 'blog' -%}
         <div>
           {{ navbar.menu.title }}&nbsp;»&nbsp;
@@ -255,9 +256,14 @@
       </div>
     {%- endif -%}
     <div class="col-sm-2 d-flex justify-content-end ms-auto">
-      <span id="toggle-theme">
-        <i class="fa-solid fa-moon"></i>
-      </span>
+      <button
+        type="button"
+        id="toggle-theme"
+        class="theme-toggle"
+        aria-label="{{ navbar.theme_toggle | default: 'Toggle light/dark theme' | escape }}"
+        aria-pressed="false">
+        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+      </button>
     </div>
   </div>
 <!-- row button light/dark -->

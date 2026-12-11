@@ -17,25 +17,39 @@ document.addEventListener("DOMContentLoaded", () => {
     const navigation = document.querySelector('.navigation');
     const bsModal = new bootstrap.Modal(modalEl);
 
+    const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
     flipperAvatars.forEach((flipper) => {
-      flipper.addEventListener("click", () => {
+      const open = () => {
         const card = flipper.querySelector('.avatar-card');
         const backImage = flipper.querySelector('.avatar-back img');
         const backImageSrc = backImage.src;
+        const front = flipper.querySelector('.avatar-front img');
+        modalAvatar.alt = front ? front.alt : '';
+
+        const showModal = () => {
+          card.classList.remove("flip-avatar");
+          modalAvatar.src = backImageSrc;
+          bsModal.show();
+        };
+
+        // With reduced motion there is no flip animation, so animationend would never fire.
+        if (reduceMotion && reduceMotion.matches) {
+          showModal();
+          return;
+        }
 
         card.classList.add("flip-avatar");
+        card.addEventListener("animationend", showModal, { once: true });
+      };
 
-        card.addEventListener(
-          "animationend",
-          () => {
-            card.classList.remove("flip-avatar");
-
-            modalAvatar.src = backImageSrc;
-
-            bsModal.show();
-          },
-          { once: true }
-        );
+      flipper.addEventListener("click", open);
+      // keyboard: the avatar is a role="button"
+      flipper.addEventListener("keydown", (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
       });
     });
 
@@ -71,7 +85,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     topButton.addEventListener("click", (e) => {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
     });
   }
 
@@ -79,11 +94,13 @@ document.addEventListener("DOMContentLoaded", () => {
   --------------------------------------------------------------------------------------------------
   */
   function setGiscusTheme(theme) {
-    // The function only executes if the themes object exists
-    if (window.giscusThemes) {
-      const giscusTheme = theme === 'light'
-        ? window.giscusThemes.light
-        : window.giscusThemes.dark;
+    // The themes come from data-theme-light / data-theme-dark on #giscus (see giscus.html)
+    const box = document.getElementById('giscus');
+    const themes = window.giscusThemes || (box && box.dataset.themeLight
+      ? { light: box.dataset.themeLight, dark: box.dataset.themeDark }
+      : null);
+    if (themes) {
+      const giscusTheme = theme === 'light' ? themes.light : themes.dark;
 
       const message = {
         giscus: {
@@ -113,6 +130,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Giscus starts in the light theme. When it reports that it has loaded, send the theme in use,
+  // so a visitor in dark mode (saved or from the system) does not get a light comment box.
+  let giscusSynced = false;
+  window.addEventListener('message', (event) => {
+    if (event.origin !== 'https://giscus.app' || !event.data || !event.data.giscus || giscusSynced) return;
+    giscusSynced = true;
+    setGiscusTheme(document.documentElement.getAttribute('data-theme'));
+  });
+
   /* change theme light/dark
   --------------------------------------------------------------------------------------------------
   */
@@ -140,19 +166,34 @@ document.addEventListener("DOMContentLoaded", () => {
       //     : avatar.dataset.dark;
       // }
 
-      localStorage.setItem('theme', theme);
-
+      toggleButton.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     }
 
-    // boot with saved or light
-    setTheme(localStorage.getItem('theme') || 'light');
+    // Saved choice, else the system preference (the same rule as theme_load.js). The system
+    // preference is not saved: only a click on the button stores a choice.
+    const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const savedTheme = () => {
+      const value = localStorage.getItem('theme');
+      return value === 'dark' || value === 'light' ? value : null;
+    };
+    const systemTheme = () => (darkQuery && darkQuery.matches ? 'dark' : 'light');
+
+    setTheme(savedTheme() || systemTheme());
 
     // change theme on click
     toggleButton.addEventListener('click', () => {
       const current = root.getAttribute('data-theme');
       const next = current === 'light' ? 'dark' : 'light';
+      localStorage.setItem('theme', next);
       setTheme(next);
     });
+
+    // follow the system while the visitor has not chosen
+    if (darkQuery && darkQuery.addEventListener) {
+      darkQuery.addEventListener('change', () => {
+        if (!savedTheme()) setTheme(systemTheme());
+      });
+    }
   }
 
 

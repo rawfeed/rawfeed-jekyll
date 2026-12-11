@@ -3,6 +3,8 @@ navbar:
   title: hey, i'm rawfeed-jekyll!
   description: "A batteries-included Jekyll framework and CLI"
   width: 860 # default: 860
+  skip_link: "Skip to content" # keyboard "skip to content" link
+  theme_toggle: "Toggle light/dark theme" # accessible name of the theme button
   # label of the language selector (shown only with two or more languages)
   language:
     label: Language
@@ -10,6 +12,8 @@ navbar:
   avatar:
     open: true
     flip: true
+    label: "Open the avatar picture" # accessible name of the avatar when it opens the modal
+    modal_label: "Avatar" # accessible name of the avatar modal
     # note: the image (.jpg|.png) will be searched in the directory: assets/images/
     image:
       front:
@@ -18,6 +22,7 @@ navbar:
       back: "/assets/images/avatars/back.png"
   # menu: use emoji unicode 6.0, to have greater compatibility
   menu:
+    label: "Main menu" # accessible name of the menu
     title: "menu"
     # default: 🏠📝🔍🔖📰 legacy: ⌂✐⌕▮▤
     home:
