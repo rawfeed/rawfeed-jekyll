@@ -250,6 +250,32 @@ settings are in [SEO, security and analytics](11-seo-security-analytics.md).
 The feed is generated at `/feed.xml` and lists your posts. The feed is advertised in the page head, and the
 **feed** entry in the menu links to it. Change the feed entry's text in `navbar.yml` under `menu.blog.feed`.
 
+### More feeds
+
+The `feeds` block of `_data/generic.yml` adds feeds. Everything is **off by default**:
+
+```yml
+feeds:
+  json: false          # /feed.json (JSON Feed 1.1), and a .json copy of the other feeds below
+  tags: false          # one feed per tag
+  languages: false     # one feed per language (two or more languages)
+  full_content: false  # the full post in the feed, not only a summary
+  limit: 20            # posts per feed
+```
+
+| Feed | Address | Needs |
+|---|---|---|
+| JSON Feed of the site | `/feed.json` | `json: true` |
+| One tag | `/feed/tags/<tag>.xml` (Atom), `.json` with `json: true` | `tags: true` |
+| One language | `/feed/<lang>.xml`, `.json` with `json: true` | `languages: true` and two or more languages |
+| One tag in one language | `/feed/<lang>/tags/<tag>.xml` | `tags: true` and `languages: true` |
+
+`<lang>` is the lowercase code, such as `pt-br`. Only tags that have posts in that language get a feed. With
+`json: true` the head links the JSON Feed (the one of the page language when `languages: true`), so feed readers find
+it. The feed summary is the post `description` (or the start of the text); with `full_content: true` each entry also
+has the full HTML of the post. The site-wide `/feed.xml` is made by `jekyll-feed`; for the same choice there, set
+`feed: excerpt_only: false` in `_config.yml`.
+
 ## Next steps
 
 - [Writing content](04-writing-content.md): front matter for posts, including `tags`, `comments` and `toc`.

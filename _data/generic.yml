@@ -9,6 +9,14 @@ content:
   github_alerts: false # true: "> [!NOTE]", "> [!TIP]", "> [!IMPORTANT]", "> [!WARNING]", "> [!CAUTION]" become alert boxes
   heading_anchors: false # true: a "#" link next to the headings (h2 to h4) of posts and pages
 
+# Extra feeds (all off by default). The site-wide Atom feed /feed.xml is always there (jekyll-feed).
+feeds:
+  json: false # true: /feed.json (JSON Feed 1.1); the other feeds below also get a .json version
+  tags: false # true: one feed per tag, /feed/tags/<tag>.xml
+  languages: false # true: one feed per language, /feed/<lang>.xml (sites with two or more languages)
+  full_content: false # true: the full text of each post in the feed. false: only a short summary
+  limit: 20 # posts per feed
+
 # Social sharing (Open Graph / Twitter card). `image` is the default picture when a page has no
 # `image:` in its front matter, e.g. "/assets/images/social.png" (1200x630 works well). Empty: no image.
 seo:

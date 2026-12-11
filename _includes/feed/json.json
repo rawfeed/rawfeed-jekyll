@@ -1,0 +1,37 @@
+{%- include assigned -%}
+{%- assign feed_posts = site.posts -%}
+{%- if page.feed_lang -%}
+  {%- assign feed_posts = feed_posts | where: 'lang_code', page.feed_lang -%}
+{%- endif -%}
+{%- if page.feed_tag -%}
+  {%- assign feed_posts = feed_posts | where_exp: 'item', 'item.tags contains page.feed_tag' -%}
+{%- endif -%}
+{%- assign feed_posts = feed_posts | slice: 0, page.feed_limit -%}
+{%- assign feed_title = site_title -%}
+{%- if page.feed_tag -%}
+  {%- assign feed_title = site_title | append: ' - ' | append: page.feed_tag -%}
+{%- endif -%}
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": {{ feed_title | jsonify }},
+  "home_page_url": {{ '/' | absolute_url | jsonify }},
+  "feed_url": {{ page.url | absolute_url | jsonify }},
+  "language": {{ html_lang | jsonify }},
+  "authors": [{ "name": {{ author | default: site.title | jsonify }} }],
+  "items": [
+{%- for post in feed_posts %}
+    {
+      "id": {{ post.url | absolute_url | jsonify }},
+      "url": {{ post.url | absolute_url | jsonify }},
+      "title": {{ post.title | jsonify }},
+      "date_published": {{ post.date | date_to_xmlschema | jsonify }},
+      "date_modified": {{ post.update_date | default: post.date | date_to_xmlschema | jsonify }},
+      "tags": {{ post.tags | jsonify }},
+      {%- if page.feed_full %}
+      "content_html": {{ post.content | strip | jsonify }},
+      {%- endif %}
+      "summary": {{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 300 | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+  ]
+}

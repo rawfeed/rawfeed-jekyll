@@ -240,6 +240,14 @@
     title="{{ site_title | escape }}"
     href="{{ '/feed.xml' | relative_url }}">
 
+  {%- if generic.feeds.json == true -%}
+    {%- if generic.feeds.languages == true and multilang -%}
+      <link rel="alternate" type="application/feed+json" title="{{ site_title | escape }}" href="{{ '/feed/' | append: lang_code | append: '.json' | relative_url }}">
+    {%- else -%}
+      <link rel="alternate" type="application/feed+json" title="{{ site_title | escape }}" href="{{ '/feed.json' | relative_url }}">
+    {%- endif -%}
+  {%- endif -%}
+
   <!-- Google Analytics -->
   {%- if jekyll.environment == 'production' and head.google.analytics.enable == true and head.google.analytics.id != '' %}
     <script src="{{ '/assets/js/analytics.js' | relative_url }}" data-id="{{ head.google.analytics.id | escape }}" data-domain="{{ site.url | replace: 'https://', '' | replace: 'http://', '' | split: '/' | first | escape }}"></script>
