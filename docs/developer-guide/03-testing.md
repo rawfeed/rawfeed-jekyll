@@ -20,7 +20,7 @@ bundle exec rake          # default task, runs the specs
 bundle exec rake spec     # same as above
 ```
 
-The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 61 examples.
+The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 198 examples.
 
 ## Spec files
 
@@ -37,6 +37,13 @@ The `.rspec` file sets `--format documentation`, so each example prints a line. 
 | `spec/content_spec.rb` | Generators: titles are escaped in the YAML front matter; author substitution does not expand `\\1` |
 | `spec/layout_spec.rb` | Front-matter edits: CRLF line endings, inline comments, missing keys stop with an error, `_config.yml.bak` is written once, and a column-0 comment inside a section |
 | `spec/safety_spec.rb` | Path and input safety: backup refuses paths outside the project, installer refuses the gem's own folder, `--force` does not delete into the theme |
+| `spec/support/theme_site.rb` | Helper: builds a fixture site with the real theme into a temporary folder (the theme is symlinked, nothing is written in the repository) |
+| `spec/post_seo_spec.rb` | `dt-modified` and `dateModified` from `update_date`; the page title keeps its case |
+| `spec/blog_texts_spec.rb` | Blog texts come from `blog.yml`, with the English defaults and per-language overrides |
+| `spec/focus_style_spec.rb` | The compiled CSS shows a `:focus-visible` ring and has no `outline: 0 !important` |
+| `spec/robots_spec.rb` | `robots.txt`: `Sitemap:` from `url`/`baseurl`, no asset or feed blocks |
+| `spec/picture_rewriter_spec.rb` | `rawfeed minify`: `<img>` with AVIF/WebP copies becomes `<picture>`; everything else is untouched |
+| `spec/fonts_icons_spec.rb` | No external font/icon hosts, only the chosen font family is linked, font files and licenses exist, `fa-*` icon classes exist |
 
 ## Lessons from the audit (what the specs now guard against)
 
