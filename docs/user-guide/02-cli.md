@@ -45,7 +45,13 @@ cancel.
 | `post:draft`                                        | `npm run post:draft`                   | Move drafts from `_drafts/` to `_posts/`                       |
 | `list:posts [--tag=x] [--date=YYYY-MM-DD]`          | `npm run list:posts`                   | List the posts in a table (not shown by `help`)                |
 | `lang:add CODE`                                     | `npm run lang:add pt-br`               | Prepare a language: its folders, copied screen texts and pages (see [Languages](15-languages.md)) |
-| `translate --with claude\|codex\|opencode`          | `npm run translate -- --with claude`   | Translate the content with an AI tool installed on this machine (see [Translate with AI](15-languages.md#translate-with-ai)) |
+| `blog:translate`                                    | `npm run blog:translate -- -a claude`  | Translate the posts with an AI tool installed on this machine (see [Translate with AI](15-languages.md#translate-with-ai)) |
+| `page:translate`                                    | `npm run page:translate -- -a claude`  | Translate the pages in `_pages/` (never the `index.md` at the root) |
+| `config:translate`                                  | `npm run config:translate -- -a claude` | Translate the interface texts in `_data/screen/` (not `head.yml`) |
+| `pixel:translate`                                   | `npm run pixel:translate -- -a claude` | Translate the pixels                                           |
+| `translate`                                         | `npm run translate -- -a claude`       | Translate all of the above (`--only`, `--install-skill`)       |
+| `-a AGENT -lm`                                      | `npm run rawfeed -- -a codex -lm`      | List the models of an AI tool (also `ai:models -a AGENT`)      |
+| `ai:status`                                         | `npm run ai:status`                    | Show which AI tools are installed and logged in                |
 | `restore:resume`                                    | `npm run restore:resume`               | Restore the default resume page                                |
 | `restore:donate`                                    | `npm run restore:donate`               | Restore the default donate page                                |
 | `restore:contact`                                   | `npm run restore:contact`              | Restore the default contact page                               |
