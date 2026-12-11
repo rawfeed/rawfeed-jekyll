@@ -4,7 +4,7 @@ archive_by: category
 author: # "Your Name"
 title: "categories"
 order: 9
-emoji: 🔖
+emoji: 📚
 in_menu: true
 published: false # set to true to publish the posts grouped by category at /categories/
 permalink: /categories/
