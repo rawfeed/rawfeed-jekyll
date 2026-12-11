@@ -35,15 +35,16 @@ Tips for better results:
 ## Sitemap, robots.txt and feed
 
 - **Sitemap:** the `jekyll-sitemap` plugin creates `sitemap.xml` at build time.
-- **robots.txt:** the file at the root of your site lists the paths search engines may crawl, and blocks system
-  files, assets and `404.html`. Add a line to `Allow:` for each page you create. Replace the placeholder in the
-  last line with your own sitemap address:
-
-```txt
-Sitemap: https://example.com/sitemap.xml
-```
-
-- **Feed:** the blog feed is at `/feed.xml` (`jekyll-feed`). The default robots.txt blocks it from crawling.
+- **robots.txt:** the file at the root of your site starts with `Allow: /`, so every page, asset and the feed can be
+  crawled, and new pages need no line. It blocks only system files (`/LICENSE`, `/README.md`, `/CNAME`) and
+  `/404.html`. The CSS and JavaScript stay open on purpose: search engines need them to render the pages. The
+  `Sitemap:` line is generated from `url` and `baseurl` in `_config.yml` (for example
+  `Sitemap: https://example.com/sitemap.xml`). It is left out when `url` is empty. The file has an empty front matter
+  block, so keep the `---` lines at the top.
+- **Existing sites:** updating the gem does not change your `robots.txt`. To adopt the new file, copy it from the
+  theme and keep your own `Disallow` lines.
+- **Feed:** the blog feed is at `/feed.xml` (`jekyll-feed`). It is not blocked: feed readers and crawlers find it
+  through the `<link rel="alternate">` in the page head, and a `Disallow` would not remove it from search results anyway.
 
 ## Production-only features
 

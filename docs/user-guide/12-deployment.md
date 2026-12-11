@@ -74,7 +74,7 @@ transparent PNG areas.
 
    Canonical links, the sitemap and the social previews are built from these values.
 
-2. **Update robots.txt.** Replace the sitemap line with your address (see [SEO, security and analytics](11-seo-security-analytics.md#sitemap-robotstxt-and-feed)).
+2. **Check robots.txt.** Its `Sitemap:` line is built from `url` and `baseurl`, so there is nothing to edit (see [SEO, security and analytics](11-seo-security-analytics.md#sitemap-robotstxt-and-feed)).
 
 3. **Check the production-only settings**: contact form, analytics ID, comments provider, and the CSP origins.
 
