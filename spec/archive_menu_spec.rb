@@ -31,3 +31,30 @@ RSpec.describe "Archive and categories in the weblog menu" do
     end
   end
 end
+
+RSpec.describe "Archive and categories when the blog is off" do
+  let(:pages) do
+    {
+      "archive.md" => "---\nlayout: blog/archive\narchive_by: year\ntitle: archive\norder: 8\nin_menu: true\npermalink: /archive/\n---\n",
+      "categories.md" => "---\nlayout: blog/archive\narchive_by: category\ntitle: categories\norder: 9\nin_menu: true\npermalink: /categories/\n---\n"
+    }
+  end
+
+  it "builds them when the blog index is published" do
+    ThemeSite.build(config: "timezone: UTC", pages: pages) do |site|
+      expect(File).to exist(File.join(site.dest, "archive/index.html"))
+      expect(File).to exist(File.join(site.dest, "categories/index.html"))
+    end
+  end
+
+  it "does not build or list them when the blog index is unpublished" do
+    # `exclude` has the same effect as `blog:disable`: no page with layout blog/index is read.
+    ThemeSite.build(config: "timezone: UTC\nexclude: [blog/index.md]", pages: pages) do |site|
+      expect(File).not_to exist(File.join(site.dest, "archive/index.html"))
+      expect(File).not_to exist(File.join(site.dest, "categories/index.html"))
+      home = site.read("index.html")
+      expect(home).not_to include('href="/archive/"')
+      expect(home).not_to include('href="/categories/"')
+    end
+  end
+end

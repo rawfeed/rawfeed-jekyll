@@ -18,7 +18,7 @@ The commands change these files:
 - `_config.yml`: the `published` and `pagination.enabled` values for `_posts`. The previous file is saved as
   `_config.yml.bak`.
 
-When the blog is disabled, the **weblog** entry leaves the menu. The posts in `_posts/` are not shown. Your pages
+When the blog is disabled, the **weblog** entry leaves the menu. The archive and categories pages are not built either, even if their `published` is `true`. The posts in `_posts/` are not shown. Your pages
 stay in the menu. For the full list of commands, see the [CLI](02-cli.md#layout-commands).
 
 ## Search
