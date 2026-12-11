@@ -1,19 +1,22 @@
-.home {
-  &-terminal {
-    display: block;
-  }
+.home-text {
+  overflow-wrap: anywhere;
+}
 
-  &-text {
-    display: none;
-  }
+.command-menu {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 13px;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--text-muted-color);
 
-  @media (max-width: 767px) {
-    &-terminal {
-      display: none !important;
-    }
+  .hint {
+    margin-left: auto;
 
-    &-text {
-      display: block !important;
+    @media (max-width: 630px) {
+      margin-left: 0;
+      flex-basis: 100%;
     }
   }
 }

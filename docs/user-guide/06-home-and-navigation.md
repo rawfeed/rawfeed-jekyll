@@ -48,7 +48,8 @@ home:
 | --------------------------- | --------------------------------------------------------------------------- |
 | `enable`                    | `true` shows the terminal on the home page.                                 |
 | `user`, `hostname`, `signal`| Parts of the terminal prompt.                                               |
-| `welcome`                   | Text printed after the prompt when the terminal opens.                      |
+| `welcome`                   | Placeholder shown in the command input.                      |
+| `show_about_on_start` | Set to `true` to show the same content as the `about` command above the first prompt. Defaults to `false`. |
 | `error`                     | Text printed after an unknown command name.                                 |
 | `no_socials`                | Text printed by `socials` when no links are set.                            |
 | `help.description`          | Introduction line shown above the help list.                                |
@@ -69,8 +70,7 @@ text that describes them in `help.menu`.
 | `date`     | Prints the current date and time                                |
 | `clear`    | Clears the screen. `Esc` does the same                          |
 
-The terminal has a maximize button that makes it fill the screen. On small screens, the home page shows a text
-version of the same content.
+Activate the terminal title to maximize or restore it. The terminal works on small screens, and the text view is available when the terminal or JavaScript is disabled. Use ↑ and ↓ to recall commands.
 
 > Keep the `help.menu` text in line with the commands above. If you remove a command from the text, visitors will
 > not see it in `help`, but the command still works.
@@ -117,7 +117,7 @@ entry for each page you add.
 
 ### Built-in entries
 
-Each built-in entry has an `emoji` and a `title` in `navbar.yml`:
+The text of each built-in entry comes from its `title` in `navbar.yml`:
 
 ```yml
 navbar:
@@ -154,7 +154,7 @@ the main menu. The `pixels` entry appears when the pixels section is
 enabled. The `pub` entry appears when the `pub/` folder has files. See [Blog](07-blog.md) for the blog
 entries.
 
-Use Unicode 6.0 emoji for the best compatibility.
+The Unix menu leaves decorative emoji out of the visible links.
 
 ### Pages in the menu
 
@@ -164,7 +164,7 @@ A page is added to the menu by its front matter in `_pages/`:
 | ---------------- | --------------------------------------------------------------------------------------- |
 | `in_menu`        | `true` adds the page to the menu. `false` keeps it out.                                 |
 | `order`          | Position in the menu. Lower numbers come first.                                         |
-| `emoji`          | Icon shown before the page title in the menu.                                           |
+| `emoji`          | Legacy decorative menu icon.                                           |
 | `title`          | Text of the menu link. It is shown in lowercase.                                        |
 | `published`      | A page with `published: false` is not shown in the menu.                                |
 

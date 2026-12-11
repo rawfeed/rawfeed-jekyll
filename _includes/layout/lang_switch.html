@@ -12,7 +12,7 @@
   {%- if page.layout == 'blog/post' -%}{%- assign is_post = true -%}{%- endif -%}
   <nav class="lang-switch" aria-label="{{ lang_label | escape }}">
     <details>
-      <summary title="{{ lang_label | escape }}: {{ lang_info.label | escape }}" aria-label="{{ lang_label | escape }}: {{ lang_info.label | escape }}"><i class="fa-solid fa-language lang-switch__icon lang-switch__icon--closed" aria-hidden="true"></i><i class="fa-solid fa-earth-americas lang-switch__icon lang-switch__icon--open" aria-hidden="true"></i></summary>
+      <summary class="text-link" aria-label="{{ lang_label | escape }}: {{ lang_info.label | escape }}">[ {{ lang_info.code | upcase | escape }} ]</summary>
       <ul class="lang-switch__list">
         {%- for item in lang_list -%}
           {%- assign target = page.translations[item.code] -%}

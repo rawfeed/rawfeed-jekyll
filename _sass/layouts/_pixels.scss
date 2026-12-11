@@ -1,5 +1,4 @@
 .pixels {
-  margin: 0 auto;
   margin-bottom: var(--margin-bottom);
 
   &-title {
@@ -20,7 +19,7 @@
 
   &-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
     gap: 1rem;
   }
 
@@ -70,7 +69,7 @@
         .date {
           background: rgba(0, 0, 0, 0.8);
           padding: 0.25rem 0.5rem;
-          border-radius: 0.25rem;
+          border-radius: 0;
           display: inline-block;
           font-weight: bold;
           color: white;

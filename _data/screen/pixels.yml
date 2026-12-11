@@ -4,4 +4,4 @@
 pixels:
   title: "pixels"
   layout:
-    width: 860 # default: 860
+    width: # optional maximum width of the gallery in pixels

@@ -1,108 +1,81 @@
 @use "../components/index";
 
-.blog {
-  margin-bottom: var(--margin-bottom);
+.list-header {
+  border-bottom: 1px dotted var(--border-color);
+  padding-bottom: 10px;
+  margin: 0 0 20px;
 
-  &-subtitle {
-    font-size: 1.05rem;
-    font-weight: bold;
-    margin: 0px 0px 10px 0px;
-  }
-
-  &-description {
-    line-height: 1.6 !important;
-    display: flex;
-    align-items: center;
-    margin-bottom: 40px;
-
-    p {
-      margin: 0;
-    }
-  }
-
-  &-list {
-    list-style: none;
-    padding: 0;
+  h2 {
     margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: inherit;
+  }
 
-    li {
-      margin: 5px 0px;
+  p {
+    margin: 3px 0 0;
+    color: var(--text-muted-color);
+    font-size: 14px;
+  }
+}
 
-      @media (max-width: 578px) {
-        line-height: 1.5rem;
-      }
+.subnav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.blog-subtitle {
+  color: var(--text-color);
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: normal;
+  line-height: inherit;
+}
+
+.blog-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  &__item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px dotted var(--border-color);
+    overflow-wrap: anywhere;
+
+    @media (max-width: 630px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
     }
 
-    &__item {
-      .draft-badge {
-        @extend %draft-badge;
-      }
-    }
-
-    &__meta {
-      display: inline-block;
-      // min-width: 115px !important;
-      // font-family: "SUSE Mono", sans-serif;
-      font-optical-sizing: auto;
-      font-style: normal;
-      line-height: 1rem;
-      color: var(--text-muted-color);
-
-      @media (max-width: 578px) {
-        display: none;
-      }
-    }
-
-    &__link {
-      text-transform: none !important;
-      text-decoration: underline;
+    .draft-badge {
+      @extend %draft-badge;
     }
   }
 
-  &-search {
-    display: block;
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition: max-height 400ms ease, opacity 300ms ease;
-    pointer-events: none;
+  &__meta {
+    color: var(--text-muted-color);
+    font-size: 13px;
+  }
+}
 
-    &.is-open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+.blog-search__wrap {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
 
-    &__wrap {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      margin: 0px 0px 35px 0px;
-
-      .blog-search__input {
-        flex: 1;
-        padding: 0.5rem;
-        color: var(--text-color);
-        width: 100%;
-        box-shadow: none;
-        border: none;
-        border-radius: 4px 0 0 4px;
-        border-bottom: 1px solid var(--text-color);
-        border-radius: 0px;
-
-        // No focus frame on the search field: the typing cursor and the underline show where you are.
-        &:focus,
-        &:focus-visible {
-          outline: none !important;
-          box-shadow: none !important;
-        }
-        background-color: transparent;
-        height: auto;
-      }
-
-      .blog-search__btn-clean {
-        @extend %button;
-      }
-
-    }
+  .blog-search__input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    background: var(--bg-color);
+    color: var(--text-color);
   }
 }

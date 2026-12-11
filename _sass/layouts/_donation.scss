@@ -23,15 +23,7 @@
 
   &__box {
     padding: 1rem;
-    border: 2px dotted var(--card-border-color);
-    background-color: var(--card-bg-color);
-    transition: all 0.2s ease;
-
-    &:hover {
-      // transform: translateY(-3px);
-      border: 2px dotted var(--background-focus-border-color) !important;
-      box-shadow: 0 1rem 1.2rem var(--card-box-shadow-color-hover);
-    }
+    border: 1px dotted var(--border-color);
   }
 
   &__logo {
@@ -45,7 +37,6 @@
     color: var(--text-secondary);
     background-color: var(--background-focus-color);
     padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
     border: 1px solid var(--background-focus-border-color);
     width: fit-content;
   }
@@ -77,7 +68,6 @@
     color: var(--text-secondary);
     background-color: var(--background-focus-color);
     padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
     border: 1px solid var(--background-focus-border-color);
     width: fit-content;
 

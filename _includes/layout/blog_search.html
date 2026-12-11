@@ -1,27 +1,37 @@
-{%- include assigned -%}
+{%- assign posts_url = blog_url -%}
+{%- if index.layout == 'blog/index' or index.layout == 'blog' -%}
+  {%- assign posts_url = home_url -%}
+{%- endif -%}
+<nav class="subnav" aria-label="{{ navbar.menu.blog.title | default: 'weblog' | escape }}">
+  <a href="{{ posts_url }}">{{ navbar.menu.blog.subtitle | default: 'posts' | escape }}</a>
+  {%- if blog.search.enable -%}
+    <a id="blog-search__btn" href="{{ search_url }}"{% if page.layout == 'blog/index' %} aria-controls="blog-search" aria-expanded="false"{% endif %}>{{ navbar.menu.blog.search.title | default: 'search' | escape }}</a>
+  {%- endif -%}
+  <a href="{{ tags_url }}"{% if page.url == tags_path or page.url == tags_index_path %} class="menu-active" aria-current="page"{% endif %}>{{ navbar.menu.blog.tags.title | default: 'tags' | escape }}</a>
+  {%- assign blog_extra_pages = site.pages | where: 'layout', 'blog/archive' | sort: 'order' -%}
+  {%- for item in blog_extra_pages -%}
+    {%- if multilang and item.lang_code != lang_code -%}{%- continue -%}{%- endif -%}
+    {%- if item.published != false and item.in_menu -%}
+      <a{% if page.url == item.url %} class="menu-active"{% endif %} href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | downcase | escape }}</a>
+    {%- endif -%}
+  {%- endfor -%}
+  <a href="{{ feed_url }}">{{ navbar.menu.blog.feed.title | default: 'feed' | escape }}</a>
+</nav>
 
-{%- if blog.search.enable -%}
-  <div class="row blog-search" inert>
-    <div class="col-sm">
-      <div class="blog-search__wrap">
-        <strong>»</strong><input
-          id="blog-search__input"
-          type="text"
-          class="blog-search__input"
-          placeholder="{{ blog.search.placeholder }}"
-          aria-label="{{ blog.search.placeholder }}">
-        <button
-          id="blog-search__btn-clean"
-          class="blog-search__btn-clean"
-          type="button">
-          {{ blog.search.button_clean.text }}
-        </button>
-      </div>
+{%- if blog.search.enable and page.layout == 'blog/index' -%}
+  <div id="blog-search" class="blog-search" hidden>
+    <div class="blog-search__wrap">
+      <input id="blog-search__input" type="search" class="blog-search__input"
+        placeholder="{{ blog.search.placeholder | escape }}" aria-label="{{ blog.search.placeholder | escape }}">
+      <button id="blog-search__btn-clean" class="blog-search__btn-clean text-link" type="button">
+        {{ blog.search.button_clean.text | escape }}
+      </button>
     </div>
 
-    <div id="blog-search__results-wrap" class="row disabled">
-      <h2 class="blog-subtitle">[&nbsp;{{ blog.search.results | default: 'results' }}&nbsp;]</h2>
-      <ul id="blog-search__results" class="row blog-list"></ul>
+    <div id="blog-search__results-wrap" hidden>
+      <h2 class="blog-subtitle" aria-live="polite"></h2>
+      <p id="blog-search__no-results" hidden>{{ blog.search.no_results | default: 'No results found' | escape }}</p>
+      <ul id="blog-search__results" class="blog-list"></ul>
     </div>
   </div>
 {%- endif -%}

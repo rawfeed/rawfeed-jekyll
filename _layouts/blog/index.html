@@ -18,21 +18,12 @@ layout: default
   {%- endfor -%}
 {%- endif -%}
 
-<div id="blog" class="blog{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
-  {%- include layout/blog_search.html -%}
-
-  <div id="posts" class="row">
-    {%- if page.description -%}
-      <div class="blog-description">
-        <span>»&nbsp;</span>
-        {{ page.description | markdownify }}</div>
-    {%- endif -%}
-    {%- if page.title -%}
-      <h2 class="blog-subtitle">[&nbsp;{{ blog.subtitle | default: 'posts' }}:&nbsp;&nbsp;{{ count_posts }}&nbsp;]</h2>
-    {%- endif -%}
+<div id="blog" class="blog{% if default.background_focus %} background_focus{% endif %}{% if default.rounding %} rounding{% endif %}">
+  <div id="posts">
+    <h2 class="blog-subtitle">[ {{ blog.subtitle | default: 'posts' | escape }}: {{ count_posts | plus: 0 }} ]</h2>
 
     {%- if lang_posts.size > 0 -%}
-      <ul class="row blog-list">
+      <ul class="blog-list">
         {%- if page.pagination.enabled == true and site.pagination.enabled == true -%}
           {%- assign posts = paginator.posts -%}
         {%- else -%}
@@ -41,11 +32,13 @@ layout: default
 
         {%- for post in posts -%}
           <li class="blog-list__item">
-            <span class="blog-list__meta">{% datelang post.date %}</span>&nbsp;»&nbsp;
-            <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
-            {%- if post.draft -%}
-              <span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: "this is a draft" }}&nbsp;]</span>
-            {%- endif -%}
+            <time class="blog-list__meta" datetime="{{ post.date | date_to_xmlschema }}">{% datelang post.date %}</time>
+            <div>
+              <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+              {%- if post.draft %}
+                <span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: "this is a draft" }}&nbsp;]</span>
+              {%- endif -%}
+            </div>
           </li>
         {%- endfor -%}
       </ul>

@@ -146,25 +146,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const root = document.documentElement;
 
   if (toggleButton) {
-    const icon = toggleButton.querySelector('i');
-
     function setTheme(theme) {
       root.setAttribute('data-theme', theme);
-
-      if (icon) {
-        icon.classList.remove('fa-sun', 'fa-moon');
-        icon.classList.add(theme === 'dark' ? 'fa-sun' : 'fa-moon');
-      }
 
       if (typeof setGiscusTheme === 'function') {
         setGiscusTheme(theme);
       }
-
-      // if (avatar) {
-      //   avatar.src = theme === 'light'
-      //     ? avatar.dataset.light
-      //     : avatar.dataset.dark;
-      // }
 
       toggleButton.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     }
@@ -173,8 +160,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // preference is not saved: only a click on the button stores a choice.
     const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const savedTheme = () => {
-      const value = localStorage.getItem('theme');
-      return value === 'dark' || value === 'light' ? value : null;
+      try {
+        const value = localStorage.getItem('theme');
+        return value === 'dark' || value === 'light' ? value : null;
+      } catch (error) {
+        return null;
+      }
     };
     const systemTheme = () => (darkQuery && darkQuery.matches ? 'dark' : 'light');
 
@@ -184,8 +175,10 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleButton.addEventListener('click', () => {
       const current = root.getAttribute('data-theme');
       const next = current === 'light' ? 'dark' : 'light';
-      localStorage.setItem('theme', next);
       setTheme(next);
+      try { localStorage.setItem('theme', next); } catch (error) {
+        // The toggle still works if storage is unavailable.
+      }
     });
 
     // follow the system while the visitor has not chosen

@@ -28,22 +28,22 @@ seo:
 layout:
   language:
     default: "en-US"
-#     available: ["en-us", "pt-br", "es-es"]
+    available: ["en-us", "pt-br"]
 
 default:
   # Some compatible separators: ⨟∫⦁;⬨⬖︙︰𐄛🢝
   separator: ⨟
-  width: 860 # default: 860
-  background_focus: true
+  width: 920 # default: 920
+  background_focus: false
   rounding: false
-  user_select: none # none | text
+  user_select: text # none | text
   font:
-    # Fonts Style Options: [default: monospace]
+    # Choose a local font stack or one of the bundled font families.
     # "'Ubuntu', sans-serif"
     # "'Inconsolata', monospace"
     # "'JetBrains Mono', monospace"
     # "'Roboto Mono', monospace"
     # "'Open Sans', sans-serif"
-    style: monospace
-    size: 16.34px
-    spacing: -0.05em
+    style: '"IBM Plex Mono", "DejaVu Sans Mono", Consolas, monospace'
+    size: 16px
+    spacing: normal

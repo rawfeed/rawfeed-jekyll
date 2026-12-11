@@ -3,65 +3,71 @@ layout: default
 ---
 {%- include assigned -%}
 
-  {%- if home.terminal.enable and page.url == home_path -%}
-  <div class="d-flex justify-content-center align-items-center mb-5 home home-terminal">
+{%- if home.terminal.enable and page.url == home_path -%}
+  {%- capture terminal_host -%}{{ home.terminal.user }}@{{ home.terminal.hostname }}{%- endcapture -%}
+  {%- capture terminal_about -%}
+    {{ content }}
+    {{ socials.description.terminal.about.description | markdownify }}
+  {%- endcapture -%}
+  <section class="home home-terminal" hidden>
+    <div class="section-label">
+      <strong id="terminal-label">{{ home.terminal.label | default: '/dev/tty — terminal' | escape }}</strong>
+      <span>{{ terminal_host | escape }}</span>
+    </div>
     <div id="terminal" class="terminal">
       <div class="terminal-header">
-        <div class="terminal-header__title">{{ home.terminal.user }}@{{ home.terminal.hostname }}</div>
-        <div class="terminal-header__controls">
-          <div class="terminal-header__btn terminal-header__min" title="minimize"></div>
-          <div class="terminal-header__btn terminal-header__max" title="maximize"></div>
-          <div class="terminal-header__btn terminal-header__close" title="close"></div>
-        </div>
+        <button type="button" class="terminal-header__title terminal-header__max" aria-pressed="false"
+          data-maximize="{{ home.terminal.maximize | default: 'Maximize terminal' | escape }}"
+          data-restore="{{ home.terminal.restore | default: 'Restore terminal size' | escape }}"
+          title="{{ home.terminal.maximize | default: 'Maximize terminal' | escape }}">{{ terminal_host | escape }}: ~</button>
+        <button type="button" class="terminal-clear">[ {{ home.terminal.clear | default: 'clear' | escape }} ]</button>
       </div>
 
-      <div id="screen" class="terminal-screen">
-        <div id="home-content" style="display:none !important;">
-          {{ content }}
-          {{ socials.description.terminal.about.description | markdownify }}
+      <div id="screen" class="terminal-screen" role="region" aria-labelledby="terminal-label" tabindex="0">
+        <div class="terminal-history" role="log">
+          {%- if home.terminal.show_about_on_start == true -%}
+            <div class="terminal-block">{{ terminal_about }}</div>
+          {%- endif -%}
         </div>
-
-        <div id="terminal-screen--socials" style="display:none">
-          {%- assign menu_separator = default.separator -%}
-          {%- assign links = socials.links -%}
-          {%- for item in links -%}
-            <a
-              class="socials-link"
-              title="{{ item.title | escape }}"
-              href="{{ item.url }}"
-              target="_blank" rel="noopener noreferrer">{{ item.title | escape }}</a>
-            <strong class="separator">{{ menu_separator }}</strong>
-          {%- endfor -%}
-        </div>
+        <form class="inputline">
+          <label class="prompt" for="terminal-command">[{{ terminal_host | escape }} ~]{{ home.terminal.signal | escape }}</label>
+          <input id="terminal-command" class="input" type="text" autocomplete="off" autocorrect="off"
+            autocapitalize="off" spellcheck="false" placeholder="{{ home.terminal.welcome | escape }}"
+            aria-label="{{ home.terminal.input_label | default: 'Terminal command' | escape }}">
+        </form>
+      </div>
+      <div class="terminal-foot">
+        <span>{{ home.terminal.status | default: 'tty ready · UTF-8' | escape }}</span>
+        <span>{{ home.terminal.keys | default: '↑ ↓ history · Esc clear' | escape }}</span>
       </div>
     </div>
-  </div>
-
-  <!-- For responsive/mobile (disable terminal) - -->
-  <div class="home-text">
-    <div class="container home">
-      <div class="row">
-        <div class="content" style="{%- if page.text_center -%} text-align: center; {%- endif -%}">
-          {{ content }}
-          {{ socials.description.text | markdownify }}
-        </div>
-      </div>
+    <div class="command-menu">
+      <span>{{ home.terminal.shortcuts_label | default: 'commands:' | escape }}</span>
+      {%- assign shortcuts = 'about,socials,date,help' | split: ',' -%}
+      {%- for command in shortcuts -%}
+        <button type="button" class="text-link" data-cmd="{{ command }}">{{ command }}</button>
+      {%- endfor -%}
+      <span class="hint">{{ home.terminal.shortcuts_hint | default: 'type a command or follow the links.' | escape }}</span>
     </div>
-    {%- include markdown/socials pos="center" -%}
-  </div>
 
-{%- else -%}
-  <div class="home">
-    <div class="row">
-      <div class="content" style="{%- if page.text_center -%} text-align: center; {%- endif -%}">
-        {{ content }}
-        {{ socials.description.text | markdownify }}
-      </div>
-    </div>
-  </div>
+    <template id="home-content">{{ terminal_about }}</template>
+    {%- if socials.links.size > 0 -%}
+      <template id="terminal-screen--socials">
+        {%- for item in socials.links -%}
+          <a class="socials-link" title="{{ item.title | escape }}" href="{{ item.url | escape }}"
+            target="_blank" rel="noopener noreferrer">{{ item.title | escape }}</a>
+          {%- unless forloop.last %} <strong class="separator">{{ default.separator | escape }}</strong> {% endunless -%}
+        {%- endfor -%}
+      </template>
+    {%- endif -%}
+  </section>
 {%- endif -%}
 
-{%- if home.terminal.enable == false -%}
+<div class="home home-text">
+  <div{% if page.text_center %} class="text-center"{% endif %}>
+    {{ content }}
+    {{ socials.description.text | markdownify }}
+  </div>
   {%- if page.url == home_path and socials.enable -%}
     {%- if page.text_center -%}
       {%- include markdown/socials pos="center" -%}
@@ -69,4 +75,4 @@ layout: default
       {%- include markdown/socials pos="left" -%}
     {%- endif -%}
   {%- endif -%}
-{%- endif -%}
+</div>

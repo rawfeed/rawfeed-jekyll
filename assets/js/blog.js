@@ -4,98 +4,45 @@
 {%- include assigned -%}
 
 document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById('blog-search__btn');
-  const box = document.querySelector('.blog-search');
-  const searchInput = document.getElementById('blog-search__input');
-  const blogPosts = document.getElementById('posts');
-  const searchResults = document.getElementById('blog-search__results');
-  const searchResultsWrap = document.getElementById('blog-search__results-wrap');
-  const btnSearchClean = document.getElementById('blog-search__btn-clean');
-  const blogSearchInput = document.getElementById('blog-search__input');
-
-
+  const btn = document.getElementById("blog-search__btn");
+  const box = document.getElementById("blog-search");
   if (!btn || !box) return;
 
-  const openSearch = () => {
-    box.classList.add('is-open');
-    box.removeAttribute('inert');
-    box.style.maxHeight = box.scrollHeight + 'px';
-    box.style.opacity = '1';
-    box.addEventListener('transitionend', function onOpened(e) {
-      if (e.propertyName === 'max-height') {
-        box.style.maxHeight = 'none';
-        box.removeEventListener('transitionend', onOpened);
-      }
-    });
-    blogSearchInput.focus();
-  };
+  const searchInput = document.getElementById("blog-search__input");
+  const blogPosts = document.getElementById("posts");
+  const searchResults = document.getElementById("blog-search__results");
+  const resultsWrap = document.getElementById("blog-search__results-wrap");
+  const count = resultsWrap.querySelector(".blog-subtitle");
+  const noResults = document.getElementById("blog-search__no-results");
 
-  const closeSearch = () => {
-    box.style.maxHeight = box.scrollHeight + 'px';
-    void box.offsetHeight; // reflow force
-    requestAnimationFrame(() => {
-      box.style.maxHeight = '0';
-      box.style.opacity = '0';
-    });
-    box.setAttribute('inert', '');
-    box.classList.remove('is-open');
-  };
-
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-
-    // if are already in /blog/, toggle
-    const pathname = location.pathname.replace(/\/$/, '');
-    const blogPath = {{ '/blog' | relative_url | jsonify }};
-    const isBlog = pathname === blogPath || pathname === blogPath + '/index.html';
-
-    if (!isBlog) {
-      // if are on another page, go to /blog/ and open it
-      window.location.href = {{ search_url | jsonify }};
-      return;
-    }
-
-    // toggle
-    if (box.classList.contains('is-open')) {
-      closeSearch();
-      searchInput.value = '';
-      blogPosts.classList.remove('disabled');
-      searchResultsWrap.classList.add('disabled');
+  function setSearchOpen(open) {
+    box.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      searchInput.focus();
     } else {
-      openSearch();
+      searchInput.value = "";
+      updateResults();
+      btn.focus();
+    }
+  }
+
+  btn.addEventListener("click", (event) => {
+    event.preventDefault();
+    setSearchOpen(box.hidden);
+  });
+  document.getElementById("blog-search__btn-clean").addEventListener("click", () => {
+    searchInput.value = "";
+    updateResults();
+    searchInput.focus();
+  });
+  box.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setSearchOpen(false);
     }
   });
 
-  // opens automatically if arrived from another link with ?search=open
-  const params = new URLSearchParams(location.search);
-  if (params.get('search') === 'open') {
-    setTimeout(openSearch, 30);
-  }
-
-  /* clean button input blog search
-  --------------------------------------------------------------------------------------------------
-  */
-  function clearSearch() {
-    blogSearchInput.value = '';
-    blogPosts.classList.remove('disabled');
-    searchResults.classList.add('disabled');
-    searchResultsWrap.classList.add('disabled');
-    blogSearchInput.focus();
-  }
-  btnSearchClean.addEventListener('click', clearSearch);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      clearSearch();
-      closeSearch();
-    }
-  });
-
-  /* open results and close posts in search (toggle)
-  --------------------------------------------------------------------------------------------------
-  */
-  /* Fuse.js search implementation
-  --------------------------------------------------------------------------------------------------
-  */
   let fuse;
   const searchJsonUrl = {{ search_json_path | relative_url | jsonify }};
 
@@ -116,61 +63,48 @@ document.addEventListener("DOMContentLoaded", () => {
         ignoreLocation: true,
         includeMatches: true
       });
+      updateResults();
     })
     .catch(error => {
       console.error('Error fetching search data:', error);
     });
 
   function renderResults(results) {
-    if (results.length === 0) {
-      searchResults.innerHTML = "";
-      const noResults = document.createElement("p");
-      noResults.textContent = {{ blog.search.no_results | default: "No results found" | jsonify }};
-      searchResults.appendChild(noResults);
-      return;
-    }
-
-    // Built with DOM methods: titles, dates and URLs are text, never HTML.
-    searchResults.innerHTML = "";
+    const label = {{ blog.search.results | default: "results" | jsonify }};
+    count.textContent = "[ " + label + ": " + results.length + " ]";
+    noResults.hidden = results.length !== 0;
+    searchResults.textContent = "";
     for (const result of results) {
       const item = result.item;
 
       const li = document.createElement("li");
+      li.className = "blog-list__item";
       const meta = document.createElement("span");
       meta.className = "blog-list__meta";
-      const time = document.createElement("time");
-      time.setAttribute("datetime", item.date);
-      time.textContent = item.date;
-      meta.appendChild(time);
+      meta.textContent = item.date;
 
       const link = document.createElement("a");
       link.className = "blog-list__link";
-      link.setAttribute("href", item.url);
+      link.href = item.url;
       link.textContent = item.title;
 
-      li.appendChild(meta);
-      li.appendChild(document.createTextNode("\u00a0»\u00a0 "));
-      li.appendChild(link);
+      li.append(meta, link);
       searchResults.appendChild(li);
     }
   }
 
-  searchInput.addEventListener('input', () => {
+  function updateResults() {
     const query = searchInput.value.trim();
-    if (query.length > 0) {
-      blogPosts.classList.add('disabled');
-      searchResults.classList.remove('disabled');
-      searchResultsWrap.classList.remove('disabled');
-
-      if (fuse) {
-        const results = fuse.search(query);
-        renderResults(results);
-      }
-    } else {
-      blogPosts.classList.remove('disabled');
-      searchResults.classList.add('disabled');
-      searchResultsWrap.classList.add('disabled');
-      searchResults.innerHTML = '';
+    if (!query || !fuse) {
+      blogPosts.hidden = false;
+      resultsWrap.hidden = true;
+      return;
     }
-  });
+    blogPosts.hidden = true;
+    resultsWrap.hidden = false;
+    renderResults(fuse.search(query));
+  }
+
+  searchInput.addEventListener("input", updateResults);
+  if (new URLSearchParams(location.search).get("search") === "open") setSearchOpen(true);
 });

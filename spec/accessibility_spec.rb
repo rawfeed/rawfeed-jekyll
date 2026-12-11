@@ -15,7 +15,7 @@ RSpec.describe "Accessibility" do
       expect(html).to include('role="navigation" aria-label="Main menu"')
       expect(html).to match(/role="button" tabindex="0" aria-haspopup="dialog" aria-label="Open the avatar picture"/)
       expect(html).to match(/id="avatarModal"\s+tabindex="-1"\s+aria-label="Avatar"/m)
-      expect(html.scan('<i class="fa-solid fa-moon" aria-hidden="true">').size).to eq(1)
+      expect(html).to include('<span class="theme-target-dark">[ dark ]</span>', '<span class="theme-target-light">[ light ]</span>')
     end
   end
 

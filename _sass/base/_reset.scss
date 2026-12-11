@@ -2,8 +2,8 @@
 // Mouse clicks do not show it: only :focus-visible does. Do not remove the outline elsewhere
 // with `outline: none` on :focus, or keyboard users lose track of where they are.
 :focus-visible {
-  outline: 2px solid var(--primary-color) !important;
-  outline-offset: 2px;
+  outline: 2px dashed var(--primary-color) !important;
+  outline-offset: 4px;
 }
 
 :focus:not(:focus-visible) {
@@ -28,16 +28,6 @@
 
 main:focus {
   outline: none;
-}
-
-// The theme button is a real <button>: remove the browser look, keep the icon.
-.theme-toggle {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 
 // Respect "reduce motion": no flip, transitions or animations (the terminal cursor blink stays static).

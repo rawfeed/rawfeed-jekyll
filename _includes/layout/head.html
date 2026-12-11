@@ -204,19 +204,13 @@
 
   {%- comment -%}
     Fonts are served from this site (assets/fonts, SIL OFL; Ubuntu: Ubuntu Font Licence). Only the family
-    chosen in default.font.style is loaded, plus SUSE Mono (dates and descriptions) and Inconsolata (home
-    terminal). The browser downloads a font file only when a page uses it. Any other value, such as
-    "monospace", loads nothing.
+    chosen in default.font.style is loaded when it is bundled. The default stack uses local fonts.
   {%- endcomment -%}
   {%- assign font_slug = default.font.style | split: ',' | first | remove: "'" | remove: '"' | strip | downcase | replace: ' ', '-' -%}
   {%- assign font_slugs = 'ubuntu,inconsolata,jetbrains-mono,roboto-mono,open-sans,suse-mono' | split: ',' -%}
-  {%- if font_slugs contains font_slug and font_slug != 'suse-mono' and font_slug != 'inconsolata' -%}
+  {%- if font_slugs contains font_slug -%}
     <link rel="stylesheet" href="{{ '/assets/fonts/' | append: font_slug | append: '/' | append: font_slug | append: '.css' | relative_url }}">
   {%- endif -%}
-  {%- if font_slug == 'inconsolata' or page.layout == 'home' -%}
-    <link rel="stylesheet" href="{{ '/assets/fonts/inconsolata/inconsolata.css' | relative_url }}">
-  {%- endif -%}
-  <link rel="stylesheet" href="{{ '/assets/fonts/suse-mono/suse-mono.css' | relative_url }}">
 
   {%- comment -%} bootstrap {%- endcomment -%}
   <link rel="stylesheet" href="{{ '/assets/vendors/bootstrap-5.2.3/css/bootstrap.min.css' | relative_url }}">

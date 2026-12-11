@@ -52,10 +52,10 @@ layout: default
           {%- assign in_category = in_category | where: 'lang_code', lang_code -%}
         {%- endif -%}
         <h2 class="archive__group" id="category-{{ name | slugify }}">{{ name | escape }} <small>({{ in_category.size }})</small></h2>
-        <ul class="row blog-list archive__list">
+        <ul class="blog-list archive__list">
           {%- for post in in_category -%}
             <li class="blog-list__item">
-              <span class="blog-list__meta">{% datelang post.date %}</span>&nbsp;»&nbsp;
+              <time class="blog-list__meta" datetime="{{ post.date | date_to_xmlschema }}">{% datelang post.date %}</time>
               <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
             </li>
           {%- endfor -%}
@@ -74,10 +74,10 @@ layout: default
       </ul>
       {%- for year in years -%}
         <h2 class="archive__group" id="year-{{ year.name }}">{{ year.name }} <small>({{ year.items.size }})</small></h2>
-        <ul class="row blog-list archive__list">
+        <ul class="blog-list archive__list">
           {%- for post in year.items -%}
             <li class="blog-list__item">
-              <span class="blog-list__meta">{% datelang post.date %}</span>&nbsp;»&nbsp;
+              <time class="blog-list__meta" datetime="{{ post.date | date_to_xmlschema }}">{% datelang post.date %}</time>
               <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
             </li>
           {%- endfor -%}

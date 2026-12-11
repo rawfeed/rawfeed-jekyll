@@ -1,8 +1,18 @@
 @use "reset";
 @use "typography";
 
+html {
+  min-height: 100%;
+}
+
 body {
-  transition: background-color 0.2s ease, color 0.2s ease;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--site-font, "IBM Plex Mono", "DejaVu Sans Mono", Consolas, monospace);
+  font-size: var(--site-font-size, 16px);
+  line-height: 1.65;
   background-color: var(--bg-color);
   color: var(--text-color);
 
@@ -18,15 +28,6 @@ body {
     margin-top: -10px !important;
   }
 
-  a {
-    color: var(--primary-color);
-    font-weight: normal !important;
-
-    &:hover {
-      color: var(--text-color);
-    }
-  }
-
   .btn-close {
 
     &:active,
@@ -36,21 +37,46 @@ body {
   }
 }
 
-/* Switch between terminal and simple mode on the home screen */
-body[data-terminal-enabled="false"] .home-terminal {
+a,
+.text-link {
+  color: var(--primary-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    background: var(--primary-color);
+    color: var(--bg-color);
+    text-decoration: none;
+  }
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.text-link {
+  border: 0;
+  background: none;
+  color: var(--primary-color);
+  padding: 0;
+
+  &:hover {
+    background: var(--primary-color);
+    color: var(--bg-color);
+    text-decoration: underline;
+  }
+}
+
+[hidden] {
   display: none !important;
-}
-
-body[data-terminal-enabled="false"] .home-simple {
-  display: block !important;
-}
-
-body[data-layout="mobile"] .home-terminal {
-  display: none !important;
-}
-
-body[data-layout="mobile"] .home-simple {
-  display: block !important;
 }
 
 .disabled {
@@ -60,7 +86,7 @@ body[data-layout="mobile"] .home-simple {
 .background_focus {
   @media (min-width: 600px) {
     background-color: var(--background-focus-color) !important;
-    border: 2px dotted var(--background-focus-border-color) !important;
+    border: 1px dotted var(--background-focus-border-color) !important;
     padding: 15px !important;
     // box-shadow: var(--background-focus-box-shadow) !important;
   }

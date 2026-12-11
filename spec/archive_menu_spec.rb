@@ -9,7 +9,7 @@ RSpec.describe "Archive and categories in the weblog menu" do
   end
 
   def menu(html)
-    html[%r{<div class="col-sm d-flex justify-content-center menu".*?<!-- row menu -->}m]
+    html[%r{<nav class="subnav".*?</nav>}m]
   end
 
   it "lists them inside the weblog submenu, not in the root menu" do
@@ -17,8 +17,8 @@ RSpec.describe "Archive and categories in the weblog menu" do
     pages = { "archive.md" => page_md("blog/archive", "archive", "year"), "categories.md" => page_md("blog/archive", "categories", "category") }
     ThemeSite.build(config: "timezone: UTC", posts: { "2025-01-02-p.md" => post }, pages: pages) do |site|
       home = menu(site.read("index.html"))
-      expect(home).not_to include('href="/archive/"')
-      expect(home).not_to include('href="/categories/"')
+      expect(home.to_s).not_to include('href="/archive/"')
+      expect(home.to_s).not_to include('href="/categories/"')
 
       %w[archive/index.html categories/index.html blog/p/index.html].each do |file|
         html = menu(site.read(file))

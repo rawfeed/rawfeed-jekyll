@@ -1,89 +1,37 @@
-// Language selector (see _includes/layout/lang_switch.html). A <details> element, so it also
-// works without JavaScript.
 .lang-switch {
   position: relative;
-  font-size: inherit;
-
-  details {
-    position: relative;
-  }
 
   summary {
     cursor: pointer;
     list-style: none;
-    color: var(--text-color);
-    min-height: 24px;
-    display: inline-flex;
-    align-items: center;
-    padding: 0 4px;
-    font-size: 1.1rem;
+    white-space: nowrap;
 
     &::-webkit-details-marker {
       display: none;
     }
-
-    &:focus-visible,
-    a:focus-visible {
-      outline: 2px dotted var(--primary-color);
-      outline-offset: 2px;
-    }
-  }
-
-  // Two icons, like the theme toggle: language when closed, globe while the list is open.
-  .lang-switch__icon {
-    cursor: pointer;
-  }
-
-  .lang-switch__icon--open,
-  details[open] > summary .lang-switch__icon--closed {
-    display: none;
-  }
-
-  details[open] > summary .lang-switch__icon--open {
-    display: inline-block;
   }
 
   &__list {
     position: absolute;
-    left: 0;
+    right: 0;
     z-index: 1000;
     margin: 4px 0 0;
-    padding: 6px 0;
-    min-width: 11rem;
-    list-style: none;
+    padding: 4px 0;
+    width: max-content;
+    max-width: min(16rem, 55vw);
     background: var(--bg-color);
-    border: 1px dotted var(--text-color);
-
-    li {
-      margin: 0;
-      padding: 0;
-    }
+    border: 1px dotted var(--border-color);
 
     a,
     span {
       display: block;
-      padding: 6px 14px;
-      color: var(--text-color);
-      white-space: nowrap;
+      padding: 4px 10px;
+      overflow-wrap: anywhere;
     }
-
-    a:hover {
-      color: var(--primary-color);
-    }
-  }
-
-  // The navbar lowercases every link with !important; the language names keep their casing.
-  .navigation &__list a,
-  .navigation &__list span {
-    text-transform: none !important;
   }
 
   &__current {
     font-weight: bold;
-    color: var(--primary-color) !important;
-
-    &::before {
-      content: "✓ ";
-    }
+    color: var(--text-color);
   }
 }

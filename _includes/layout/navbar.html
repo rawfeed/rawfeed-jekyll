@@ -1,17 +1,9 @@
 {%- include assigned -%}
-
 {%- assign index = site.pages | where: 'path', 'index.md' | first -%}
-
-{%- for item in site.defaults -%}
-  {%- if item.scope.path == '_posts' -%}
-    {%- assign blog_page = item.values.published -%}
-  {%- endif -%}
-  {%- if item.scope.path == '_pixels' -%}
-    {%- assign pixels_page = item.values.published -%}
-  {%- endif -%}
-{%- endfor -%}
-
-{%- assign menu_separator = default.separator -%}
+{%- assign blog_page = site.defaults | where_exp: 'item', "item.scope.path == '_posts'" | last -%}
+{%- assign pixels_page = site.defaults | where_exp: 'item', "item.scope.path == '_pixels'" | last -%}
+{%- assign weblog_title = navbar.menu.blog.title | default: 'weblog' | remove_first: '/' | remove_first: 'ls ' -%}
+{%- assign directory = page.url | remove_first: home_path | remove: 'index.html' -%}
 
 <!-- modal avatar -->
 <div
@@ -35,33 +27,28 @@
 </div>
 <!-- modal avatar -->
 
-<header class="navigation" style="max-width: {{ navbar.width | default: "860" }}px !important; font-family: {{ default.font.style }} !important; font-size: {{ default.font.size }} !important; letter-spacing:{{ default.font.spacing }} !important;">
-  <div class="row ">
-    <!-- column home -->
-    <div class="col-sm-3 d-flex flex-column justify-content-end navigation__column-home">
-      {%- if index.layout == 'blog' -%}
-        <span>[{{ navbar.menu.home.emoji | with_class: 'spacer' -}}
-          <a class="{% if page.url == home_path or page.url == home_index_path %}menu-active{% endif %}" href="{{home_url}}">
-            {{- navbar.menu.blog.title | default: 'blog' | downcase -}}</a>&nbsp;]</span>
-      {%- else -%}
-        <span>[{{ navbar.menu.home.emoji | with_class: 'spacer' -}}
-          <a class="{% if page.url == home_path or page.url == home_index_path %}menu-active{% endif %}" href="{{home_url}}">
-            {{- navbar.menu.home.title | default: 'home' | downcase -}}</a>&nbsp;]</span>
+<header class="navigation wrap"{% if navbar.width %} style="--wrap-width: {{ navbar.width | escape }}px"{% endif %}>
+  <div class="topline">
+    <span>[ <a href="{{ home_url }}">{{ navbar.menu.home.title | default: '/home' | escape }}</a> ]
+      {%- if page.url == home_path or page.url == home_index_path %} ~
+      {%- elsif page.layout == 'blog/index' %} ~/{{ weblog_title | escape }}
+      {%- else %} ~/{{ directory | remove_first: '/' | escape }}
       {%- endif -%}
+    </span>
+    <div class="preferences">
+      {%- if multilang -%}
+        {%- include layout/lang_switch.html -%}
+        <span aria-hidden="true">·</span>
+      {%- endif -%}
+      <button
+        type="button"
+        id="toggle-theme"
+        class="theme-toggle text-link"
+        aria-label="{{ navbar.theme_toggle | default: 'Toggle light/dark theme' | escape }}"
+        aria-pressed="false"><span class="theme-target-dark">[ {{ navbar.theme_dark | default: 'dark' | escape }} ]</span><span class="theme-target-light">[ {{ navbar.theme_light | default: 'light' | escape }} ]</span></button>
     </div>
-    <!-- column home -->
-
-    <!-- column description -->
-    <div class="col-sm-6 d-flex flex-column justify-content-end">
-      <span class="title">{{ navbar.title | default: theme_name }}</span>
-      <small class="description">
-        {{ navbar.description | default: 'A batteries-included Jekyll framework and CLI' }}
-      </small>
-    </div>
-    <!-- column description -->
-
-    <!-- column avatar -->
-    <div class="col-sm-3 d-flex justify-content-end avatar">
+  </div>
+  <div class="masthead">
       {%- assign images_ = site.static_files | map: 'path' -%}
       {%- assign avatar_path_light = navbar.avatar.image.front.light -%}
       {%- assign avatar_path_dark = navbar.avatar.image.front.dark -%}
@@ -69,10 +56,13 @@
 
       {%- if images_ contains avatar_path_light and images_ contains avatar_path_dark and images_ contains avatar_path_back
       -%}
-        <div class="avatar-wrapper">
+        <div class="avatar-wrapper site-mark{% if navbar.avatar.mark and navbar.avatar.mark != '' %} site-mark--text{% endif %}">
           <div class="avatar-flipper light-theme {% if navbar.avatar.open %}avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}"{% if navbar.avatar.open %} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ navbar.avatar.label | default: 'Open the avatar picture' | escape }}"{% endif %}>
             <div class="avatar-card">
               <div class="avatar-front">
+                {%- if navbar.avatar.mark and navbar.avatar.mark != '' -%}
+                  <span class="avatar-mark" aria-hidden="true">{{ navbar.avatar.mark | escape }}</span>
+                {%- endif -%}
                 <img
                   id="avatarImgLight"
                   decoding="async"
@@ -94,6 +84,9 @@
           <div class="avatar-flipper dark-theme {% if navbar.avatar.open %} avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}"{% if navbar.avatar.open %} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ navbar.avatar.label | default: 'Open the avatar picture' | escape }}"{% endif %}>
             <div class="avatar-card">
               <div class="avatar-front">
+                {%- if navbar.avatar.mark and navbar.avatar.mark != '' -%}
+                  <span class="avatar-mark" aria-hidden="true">{{ navbar.avatar.mark | escape }}</span>
+                {%- endif -%}
                 <img
                   id="avatarImgDark"
                   decoding="async"
@@ -112,177 +105,45 @@
             </div>
           </div>
         </div>
-      {%- endif -%}
-    </div>
-  <!-- column avatar -->
-  </div>
-
-  <!-- row separator -->
-  <div class="row ">
-    <div class="col-sm d-flex justify-content-center">
-      <div class="line-separator"></div>
-    </div>
-  </div>
-  <!-- row separator -->
-
-  <!-- row menu -->
-  <div class="row">
-    <div class="col-sm d-flex justify-content-center menu" role="navigation" aria-label="{{ navbar.menu.label | default: 'Main menu' | escape }}">
-      {%- if index.layout == 'blog' -%}
-        <div>
-          {{ navbar.menu.title }}&nbsp;»&nbsp;
-          <div class="menu-wrap-link">
-            {{ navbar.menu.blog.search.emoji | with_class: 'spacer' }}
-            {%- if blog.search.enable -%}
-              <a id="blog-search__btn" href="{{search_url}}">{{- navbar.menu.blog.search.title | default: 'search' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-            {%- endif -%}
-          </div>
-          <div class="menu-wrap-link">
-            {{ navbar.menu.blog.tags.emoji | with_class: 'spacer' -}}
-            <a class="{% if page.url == tags_path or page.url == tags_index_path %} menu-active{% endif %}" href="{{tags_url}}">{{- navbar.menu.blog.tags.title | default: 'tags' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-          </div>
-          {%- assign sorted_pages = site.pages | sort: 'order' -%}
-          {%- for item in sorted_pages -%}
-            {%- assign in_lang = true -%}
-            {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
-            {%- if in_lang and item.path contains '_pages/' and item.published != false and item.in_menu -%}
-              {%- unless item.url contains '/tags/' or item.url contains '404.html' -%}
-                <div class="menu-wrap-link">
-                  {{ item.emoji | with_class: 'spacer' -}}
-                  <a class="{% if page.url == item.url %}menu-active{% endif %}" href="{{ item.url | relative_url }}">{{- item.title | downcase -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-                </div>
-              {%- endunless -%}
-            {%- endif -%}
-          {%- endfor -%}
-          <div class="menu-wrap-link">
-            {{ navbar.menu.blog.feed.emoji | with_class: 'spacer' -}}
-            <a href="{{feed_url}}">{{- navbar.menu.blog.feed.title | default: 'feed' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-          </div>
-        </div>
       {%- else -%}
-        {%- if page.url contains blog_path or page.layout == 'blog/archive' -%}
-          <div>
-            {{ navbar.menu.blog.title | replace: '/', '' | replace: 'ls ', '' }}&nbsp;»
-            <div class="menu-wrap-link">
-              {{ navbar.menu.blog.emoji | with_class: 'spacer' -}}
-              <a class="{% if page.url == blog_path or page.url == blog_index_path or page.url contains blog_page_path %} menu-active{% endif %}" href="{{blog_url}}">{{- navbar.menu.blog.subtitle -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-            </div>
-            {%- if blog.search.enable -%}
-              <span style="display: inline-block;">
-                {{- navbar.menu.blog.search.emoji | with_class: 'spacer' -}}
-                <a id="blog-search__btn" href="{{search_url}}">{{- navbar.menu.blog.search.title | default: 'search' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-              </span>
-            {%- endif -%}
-            <div class="menu-wrap-link">
-              {{ navbar.menu.blog.tags.emoji | with_class: 'spacer' -}}
-              <a class="{% if page.url == tags_path or page.url == tags_index_path %} menu-active{% endif %}" href="{{tags_url}}">{{- navbar.menu.blog.tags.title | default: 'tags' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-            </div>
-            {%- assign blog_extra_pages = site.pages | where: 'layout', 'blog/archive' | sort: 'order' -%}
-            {%- for item in blog_extra_pages -%}
-              {%- assign in_lang = true -%}
-              {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
-              {%- if in_lang and item.published != false and item.in_menu -%}
-                <div class="menu-wrap-link">
-                  {{ item.emoji | with_class: 'spacer' -}}
-                  <a class="{% if page.url == item.url %}menu-active{% endif %}" href="{{ item.url | relative_url }}">{{- item.title | downcase -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-                </div>
-              {%- endif -%}
-            {%- endfor -%}
-            <div class="menu-wrap-link">
-              {{ navbar.menu.blog.feed.emoji | with_class: 'spacer' -}}
-              <a href="{{feed_url}}">{{- navbar.menu.blog.feed.title | default: 'feed' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-            </div>
-          </div>
-        {%- else -%}
-          <div>
-            {%- assign published_pages = site.pages | where_exp: 'p', "p.path contains '_pages/' and p.published" -%}
-            {%- if published_pages.size > 0 -%}
-              <span>{{ navbar.menu.title }}&nbsp;»&nbsp;</span>
-            {%- endif -%}
-            {%- if site.pagination.enabled == true -%}
-              {%- if blog_page -%}
-                <div class="menu-wrap-link">
-                  {{ navbar.menu.blog.emoji | with_class: 'spacer' -}}
-                  <a href="{{blog_url}}">{{- navbar.menu.blog.title | replace: 'ls ', '' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-                </div>
-              {%- endif -%}
-              {%- if pixels_page -%}
-                <div class="menu-wrap-link">
-                  {{ navbar.menu.pixels.emoji | with_class: 'spacer' -}}
-                  <a href="{{pixels_url}}">{{- navbar.menu.pixels.title -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-                </div>
-              {%- endif -%}
-              {%- assign sorted_pages = site.pages | sort: 'order' -%}
-              {%- for item in sorted_pages -%}
-                {%- assign in_lang = true -%}
-                {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
-                {%- if in_lang and item.path contains '_pages/' and item.in_menu -%}
-                  {%- unless item.url contains 'blog' or item.url contains '404.html' or item.layout == 'blog/archive' -%}
-                    <div class="menu-wrap-link">
-                      {{ item.emoji | with_class: 'spacer' -}}
-                      <a class="{% if page.url == item.url %}menu-active{% endif %}" href="{{ item.url | relative_url }}">{{- item.title | downcase -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-                    </div>
-                  {%- endunless -%}
-                {%- endif -%}
-              {%- endfor -%}
-            {%- else -%}
-              {%- if blog_page -%}
-                <div class="menu-wrap-link">
-                  {{ navbar.menu.blog.emoji | with_class: 'spacer' -}}
-                  <a href="{{blog_url}}">{{- navbar.menu.blog.title | replace: '/', '' -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-                </div>
-              {%- endif -%}
-              {%- if pixels_page -%}
-                <div class="menu-wrap-link">
-                  {{ navbar.menu.pixels.emoji | with_class: 'spacer' -}}
-                  <a href="{{pixels_url}}">pixels</a><strong class="separator">{{- menu_separator -}}</strong>
-                </div>
-              {%- endif -%}
-              {%- assign sorted_pages = site.pages | sort: 'order' -%}
-              {%- for item in sorted_pages -%}
-                {%- assign in_lang = true -%}
-                {%- if multilang and item.lang_code != lang_code -%}{%- assign in_lang = false -%}{%- endif -%}
-                {%- if in_lang and item.path contains '_pages/' and item.published != false and item.in_menu -%}
-                  {%- unless item.url contains '/tags/' or item.url contains '404.html' or item.layout == 'blog/archive' -%}
-                    <div class="menu-wrap-link">
-                      {{ item.emoji | with_class: 'spacer' -}}
-                      <a class="{% if page.url == item.url %}menu-active{% endif %}" href="{{ item.url | relative_url }}">{{- item.title | downcase -}}</a><strong class="separator">{{- menu_separator -}}</strong>
-                    </div>
-                  {%- endunless -%}
-                {%- endif -%}
-              {%- endfor -%}
-            {%- endif -%}
-            {%- assign files_in_pub = site.static_files | where_exp: 'item', 'item.path contains pub_url' -%}
-            {%- if files_in_pub.size > 0 -%}
-              <div class="menu-wrap-link">
-                {{ navbar.menu.pub.emoji | with_class: 'spacer' -}}
-                <a href="{{ pub_url | relative_url }}">{{ navbar.menu.pub.title }}</a>
-              </div>
-            {%- endif -%}
-          </div>
-        {%- endif -%}
+        <span class="site-mark" aria-hidden="true">{% if navbar.avatar.mark and navbar.avatar.mark != '' %}{{ navbar.avatar.mark | escape }}{% else %}{~}{% endif %}</span>
       {%- endif -%}
+    <div>
+      {%- if page.url == home_path and page.layout != 'blog/index' -%}
+        <h1 class="title">{{ navbar.title | default: theme_name | escape }}</h1>
+      {%- else -%}
+        <div class="title">{{ navbar.title | default: theme_name | escape }}</div>
+      {%- endif -%}
+      <p class="description">{{ navbar.description | default: 'A batteries-included Jekyll framework and CLI' | escape }}</p>
     </div>
   </div>
-  <!-- row menu -->
 
-  <!-- row button light/dark -->
-  <div class="row justify-content-between">
-    {%- if multilang -%}
-      <div class="col-sm-auto d-flex justify-content-start align-items-center">
-        {%- include layout/lang_switch.html -%}
-      </div>
+  <nav class="menu" role="navigation" aria-label="{{ navbar.menu.label | default: 'Main menu' | escape }}">
+    <span class="menu-prefix">{{ navbar.menu.title | default: 'menu' | escape }} »</span>
+    {%- if blog_page.values.published or index.layout == 'blog/index' or index.layout == 'blog' -%}
+      {%- assign weblog_url = blog_url -%}
+      {%- if index.layout == 'blog/index' or index.layout == 'blog' -%}
+        {%- assign weblog_url = home_url -%}
+      {%- endif -%}
+      <span class="menu-wrap-link"><a{% if is_weblog %} class="menu-active"{% endif %} href="{{ weblog_url }}"{% if page.layout == 'blog/index' %} aria-current="page"{% endif %}>{{ weblog_title | escape }}</a></span>
     {%- endif -%}
-    <div class="col-sm-2 d-flex justify-content-end ms-auto">
-      <button
-        type="button"
-        id="toggle-theme"
-        class="theme-toggle"
-        aria-label="{{ navbar.theme_toggle | default: 'Toggle light/dark theme' | escape }}"
-        aria-pressed="false">
-        <i class="fa-solid fa-moon" aria-hidden="true"></i>
-      </button>
-    </div>
-  </div>
-<!-- row button light/dark -->
+    {%- if pixels_page.values.published -%}
+      <span class="menu-wrap-link"><a{% if page.url contains pixels_path %} class="menu-active"{% endif %} href="{{ pixels_url }}"{% if page.url == pixels_path %} aria-current="page"{% endif %}>{{ navbar.menu.pixels.title | default: 'pixels' | escape }}</a></span>
+    {%- endif -%}
+    {%- assign sorted_pages = site.pages | sort: 'order' -%}
+    {%- for item in sorted_pages -%}
+      {%- if multilang and item.lang_code != lang_code -%}{%- continue -%}{%- endif -%}
+      {%- if item.path contains '_pages/' and item.published != false and item.in_menu -%}
+        {%- unless item.url contains '/tags/' or item.url contains '404.html' or item.layout contains 'blog/' -%}
+          <span class="menu-wrap-link">
+            <a{% if page.url == item.url %} class="menu-active"{% endif %} href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | downcase | escape }}</a>
+          </span>
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign files_in_pub = site.static_files | where_exp: 'item', 'item.path contains pub_url' -%}
+    {%- if files_in_pub.size > 0 -%}
+      <span class="menu-wrap-link"><a href="{{ pub_url | relative_url }}">{{ navbar.menu.pub.title | default: 'pub' | escape }}</a></span>
+    {%- endif -%}
+  </nav>
 </header>

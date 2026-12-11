@@ -100,7 +100,7 @@ RSpec.describe "Tag page pagination" do
     yaml = File.read(File.join(ThemeSite::ROOT, "_data/screen/blog.yml")).sub("per_page: 0", "per_page: 2")
     ThemeSite.build(config: "timezone: UTC", posts: posts, data: { "screen/blog.yml" => yaml }) do |site|
       html = site.read("blog/tags/big/index.html")
-      expect(html).to match(/<ul class="row posts_by_tag__list"\s+data-per-page="2" data-newer="newer posts" data-older="older posts" data-counter-page="page" data-counter-of="of">/)
+      expect(html).to match(/<ul class="blog-list posts_by_tag__list"\s+data-per-page="2" data-newer="newer posts" data-older="older posts" data-counter-page="page" data-counter-of="of">/)
       expect(html).to include('<script src="/assets/js/tag_pages.js"></script>')
       expect(html.scan(/posts_by_tag__list__link/).size).to eq(5) # all are still in the HTML
     end

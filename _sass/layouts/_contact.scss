@@ -90,3 +90,8 @@
     margin-top: 5px;
   }
 }
+
+.contact-disabled table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}

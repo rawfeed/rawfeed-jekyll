@@ -17,6 +17,7 @@ layout:
        dark: "hacking"
 */
 :root[data-theme="light"] {
+  color-scheme: light;
   // margins
   --margin-bottom: 35px !important; // note: This is the height of the footer.
 
@@ -91,6 +92,7 @@ layout:
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
   // margins
   --margin-bottom: 35px !important; // note: This is the height of the footer.
 

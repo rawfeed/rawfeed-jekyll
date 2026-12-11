@@ -2,12 +2,15 @@
 
 .error {
   &-image {
+    max-width: 100%;
+    height: auto;
+    box-shadow: none;
     @extend %gif_border;
     margin-bottom: var(--margin-bottom);
   }
 
   &-title {
-    color: red;
+    color: var(--primary-color);
     font-weight: bold;
   }
 

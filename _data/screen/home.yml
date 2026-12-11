@@ -7,15 +7,25 @@ home:
     user: "rawfeed"
     hostname: "linux"
     signal: "#"
-    welcome: " type 'help'"
+    welcome: "type 'help'"
+    show_about_on_start: false # true shows the about content above the first prompt
+    label: "/dev/tty — terminal"
+    input_label: "Terminal command"
+    clear: "clear"
+    status: "tty ready · UTF-8"
+    keys: "↑ ↓ history · Esc clear"
+    shortcuts_label: "commands:"
+    shortcuts_hint: "type a command or follow the links."
+    maximize: "Maximize terminal"
+    restore: "Restore terminal size"
     error: ": command not found."
     no_socials: "No socials found"
     help:
       description: |
         Use the commands below:
       commands:
-        title: "Commands:"
-        description: "Description:"
+        title: ""
+        description: ""
       menu: |
         about ------------- A brief summary about 'rawfeed'
         socials ----------- Links to my active social networks

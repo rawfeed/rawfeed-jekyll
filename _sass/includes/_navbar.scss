@@ -1,5 +1,3 @@
-@use "../components/index";
-
 @keyframes flip-coin {
   0% {
     transform: rotateY(0deg) scale(1);
@@ -33,184 +31,181 @@
   }
 }
 
-.menu-active {
-  color: var(--text-color) !important;
-  text-decoration: none !important;
-  border-bottom: 1px solid var(--text-color);
+.navigation {
+  padding-top: 40px;
 }
 
-.navigation {
-  margin: 0 auto;
-  margin-top: 20px;
-  margin-bottom: 20px;
-  transition: margin 0.3s ease;
+.topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px dotted var(--border-color);
+  padding-bottom: 12px;
+  color: var(--text-muted-color);
+  font-size: 13px;
 
-  .menu {
-    margin-top: 8px;
-
-    @media (max-width: 760px) {
-      line-height: 1.7rem;
-    }
-
-    &-wrap-link {
-      display: inline-block !important;
-    }
+  > span {
+    overflow-wrap: anywhere;
   }
 
-  &__column-home {
-    @media (max-width: 760px) {
-      margin-bottom: 26px;
+  a {
+    color: var(--text-color);
+
+    &:hover {
+      color: var(--bg-color);
     }
   }
+}
 
-  .line-separator {
-    margin-top: 8px;
-    border-bottom: 2px dotted var(--text-color);
-    width: 100% !important;
-  }
+.preferences {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 
-  span {
-    font-weight: bold;
+  .theme-toggle {
+    white-space: nowrap;
   }
+}
 
-  .column-center {
-    @media (max-width: 400px) {
-      max-width: 399px;
-      justify-content: end !important;
-      position: absolute;
-      float: right;
-      right: 0;
-    }
-  }
+.theme-target-light,
+[data-theme="dark"] .theme-target-dark {
+  display: none;
+}
+
+[data-theme="dark"] .theme-target-light {
+  display: inline;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 0 23px;
+  overflow-wrap: anywhere;
 
   .title {
-    text-align: center;
-    font-weight: bold !important;
-    color: var(--text-color);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin: 0 0 1px;
+    line-height: 1.4;
   }
 
   .description {
-    text-align: center;
     color: var(--text-muted-color);
-    font-weight: normal !important;
-    font-family: "SUSE Mono", sans-serif;
+    font-size: 14px;
+    margin: 0;
   }
+}
 
-  a {
+.site-mark {
+  width: 62px;
+  height: 62px;
+  border: 1px dotted var(--primary-color);
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--primary-color);
+  letter-spacing: -5px;
+  flex: none;
+
+  &:not(.avatar-wrapper),
+  .avatar-mark {
+    padding-right: 5px;
+  }
+}
+
+.menu {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px 0;
+  border-block: 1px solid var(--border-color);
+  padding: 11px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+
+  &-prefix {
     font-weight: bold;
-    text-decoration: underline;
-    // margin: 0px 5px;
+    color: var(--text-color);
+    margin-right: 16px;
   }
 
-  .avatar {
-    &-wrapper {
-      // Define the perspective for the 3D effect.
-      perspective: 1000px;
-    }
-
-    &-img {
-      width: 70px !important;
-      border: 2px dotted var(--primary-color);
-      margin-bottom: 5px;
-      cursor: pointer !important;
-
-      &__open-true {
-        object-fit: cover;
-        transition: transform 0.3s ease;
-        transition: opacity 0.4s ease;
-
-        &:hover {
-          transform: scale(1.05);
-        }
-
-        &.hidden {
-          opacity: 0;
-          visibility: hidden;
-        }
-      }
-    }
-
-    &-flipper {
-      width: 70px;
-      height: 70px;
-      position: relative;
-
-      // Hides the dark theme avatar by default
-      &.dark-theme {
-        display: none;
-      }
-
-      // Hover logic: Rotates the card when you hover the mouse over the flipper
-      &.can-flip:hover {
-        .avatar-card {
-          transform: rotateY(180deg);
-        }
-      }
-    }
-
-    &-card {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      transition: transform 0.6s;
-      transform-style: preserve-3d; // Enables 3D space
-    }
-
-    // Styles for the front and back
-    &-front,
-    &-back {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      -webkit-backface-visibility: hidden; // Prevents the back of the element from being visible
-      backface-visibility: hidden;
-    }
-
-    // The verse starts already turned
-    &-back {
-      transform: rotateY(180deg);
-    }
-
-    // disable for mobile
-    @media (max-width: 578px) {
-      display: none !important;
-    }
+  &-wrap-link {
+    display: contents;
   }
 
-  .fa-sun {
-    color: white;
-  }
-
-  .fa-moon {
-    color: black;
-  }
-
-  .fa-sun,
-  .fa-moon {
-    cursor: pointer !important;
-    font-size: 1.1rem;
+  &-wrap-link + &-wrap-link::before {
+    content: "/" / "";
+    color: var(--border-color);
+    padding: 0 10px;
   }
 
   a {
-    // all link menu in lowercase
-    text-transform: lowercase !important;
+    padding: 0 2px;
   }
 }
 
-// toggle avatar
-#avatarImgDark {
+.menu-active {
+  color: var(--text-color);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.avatar-wrapper {
+  perspective: 1000px;
+}
+
+.avatar-flipper,
+.avatar-card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.avatar-flipper[role="button"] {
+  cursor: pointer;
+}
+
+.avatar-card {
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.avatar-flipper.can-flip:hover .avatar-card {
+  transform: rotateY(180deg);
+}
+
+.avatar-front,
+.avatar-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+}
+
+.avatar-front .avatar-img,
+.avatar-back .avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.site-mark--text .avatar-front .avatar-img,
+.avatar-flipper.dark-theme,
+[data-theme="dark"] .avatar-flipper.light-theme {
   display: none;
 }
 
-[data-theme="dark"] #avatarImgLight {
-  display: none;
+[data-theme="dark"] .avatar-flipper.dark-theme {
+  display: block;
 }
 
-[data-theme="dark"] #avatarImgDark {
-  display: inline-block;
-}
-
-// modal avatar
 .flip-avatar {
   animation: flip-coin 0.6s forwards;
 }
@@ -219,23 +214,52 @@
   max-width: 90vw;
   max-height: 80vh;
   animation: appear 0.6s ease forwards;
-  transform: rotateY(180deg) scale(0.6);
-  opacity: 0;
-  border: 4px dotted var(--text-color);
+  border: 1px dotted var(--border-color);
 }
 
-[data-theme="dark"] {
-  .avatar {
-    &-flipper {
-      &.light-theme {
-        display: none;
-      }
+@media (max-width: 630px) {
+  .navigation {
+    padding-top: 20px;
+  }
+
+  .topline {
+    align-items: flex-start;
+  }
+
+  .preferences {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .masthead {
+    padding: 17px 0;
+    gap: 13px;
+
+    .title {
+      font-size: 19px;
     }
 
-    &-flipper {
-      &.dark-theme {
-        display: block;
-      }
+    .description {
+      font-size: 12px;
+    }
+  }
+
+  .site-mark {
+    width: 48px;
+    height: 48px;
+    font-size: 23px;
+  }
+
+  .menu {
+    font-size: 13px;
+    gap: 8px 0;
+
+    &-prefix {
+      margin-right: 8px;
+    }
+
+    &-wrap-link + &-wrap-link::before {
+      padding: 0 6px;
     }
   }
 }

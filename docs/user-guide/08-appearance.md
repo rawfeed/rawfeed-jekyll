@@ -5,7 +5,7 @@ the favicon, and the avatar images.
 
 ## Light and dark mode
 
-Visitors switch between the light and the dark theme with the moon/sun button. The choice is saved in the
+Visitors switch between the light and the dark theme with the text button in the top bar. The choice is saved in the
 browser (`localStorage`), so it is kept on the next visit. There is nothing to configure for this.
 
 A visitor who has not chosen yet gets the theme of the operating system (`prefers-color-scheme`), with no flash of the
@@ -45,23 +45,23 @@ variable named `--<key>`. The table lists the ones you are most likely to change
 
 | Variable | Light | Dark | Used for |
 |---|---|---|---|
-| `--bg-color` | `#f3f3f3` | `#181818` | Page background |
-| `--text-color` | `#020202` | `#d5d5d5` | Main text |
-| `--text-muted-color` | `#3e3e3e` | `#9b9b9b` | Secondary text |
-| `--primary-color` | `#a00` | `#5ebdac` | Links, buttons, accents |
-| `--border-color` | `#dfdfdf` | `#373737` | Borders |
-| `--code-color` | `#db3688` | `#f55ca8` | Inline code |
-| `--code-block-header-color` | `#f5f5f5` | `#141414` | Code block header |
-| `--blockquote-bg-color` | `#e4e4e4` | `#131313` | Blockquotes |
-| `--details-bg-color` | `#fbfbfb` | `#383838` | Collapsible `details` blocks |
-| `--summary-bg-color` | `#fbfbfb` | `#303030` | `summary` line |
-| `--card-bg-color` | `#f3f3f3` | `#181818` | Cards |
-| `--tags-bg-color` | `#e8e8e8` | `#1e1e1e` | Blog tag badges |
-| `--footer-bg-color` | `#f3f3f3` | `#111111` | Footer background |
-| `--terminal-color` | `#131313` | `#97ff97` | Home terminal text |
-| `--terminal-bg-color` | `#ffffff` | `#000000` | Home terminal background |
-| `--table-tr-odd-bg-color` | `#f3f3f3` | `#313131` | Odd table rows |
-| `--table-tr-even-bg-color` | `#e7e7e7` | `#181818` | Even table rows |
+| `--bg-color` | `#f4f3ef` | `#1b1c1a` | Page background |
+| `--text-color` | `#24231f` | `#e2e0d7` | Main text |
+| `--text-muted-color` | `#77746c` | `#aaa99f` | Secondary text |
+| `--primary-color` | `#981b1e` | `#f2a99d` | Links, buttons, accents |
+| `--border-color` | `#a6a39b` | `#55584f` | Borders |
+| `--code-color` | `#a81f63` | `#f55ca8` | Inline code |
+| `--code-block-header-color` | `#eae8e2` | `#252722` | Code block header |
+| `--blockquote-bg-color` | `#eae8e2` | `#252722` | Blockquotes |
+| `--details-bg-color` | `#eae8e2` | `#252722` | Collapsible `details` blocks |
+| `--summary-bg-color` | `#eae8e2` | `#252722` | `summary` line |
+| `--card-bg-color` | `#f4f3ef` | `#1b1c1a` | Cards |
+| `--tags-bg-color` | `#eae8e2` | `#252722` | Blog tag badges |
+| `--footer-bg-color` | `#f4f3ef` | `#1b1c1a` | Footer background |
+| `--terminal-color` | `#deded5` | `#deded5` | Home terminal text |
+| `--terminal-bg-color` | `#1c1e1b` | `#10120f` | Home terminal background |
+| `--table-tr-odd-bg-color` | `#f4f3ef` | `#1b1c1a` | Odd table rows |
+| `--table-tr-even-bg-color` | `#eae8e2` | `#252722` | Even table rows |
 
 Example: a dark theme with a green accent only:
 
@@ -80,18 +80,18 @@ The general look is set in `_data/generic.yml`:
 
 | Key | Default | Effect |
 |---|---|---|
-| `default.font.style` | `monospace` | Font family. Options are listed in the file comments, for example `'Ubuntu', sans-serif`, `'Inconsolata', monospace`, `'JetBrains Mono', monospace`, `'Roboto Mono', monospace`, `'Open Sans', sans-serif`. |
-| `default.font.size` | `16.34px` | Base font size. |
-| `default.font.spacing` | `-0.05em` | Letter spacing. |
-| `default.width` | `860` | Content width in pixels. |
-| `default.background_focus` | `true` | Adds the framed "focus" background to the main content (applied from 600 px wide screens). |
+| `default.font.style` | IBM Plex Mono, DejaVu Sans Mono, Consolas, monospace | Font family. Options are listed in the file comments, for example `'Ubuntu', sans-serif`, `'Inconsolata', monospace`, `'JetBrains Mono', monospace`, `'Roboto Mono', monospace`, `'Open Sans', sans-serif`. |
+| `default.font.size` | `16px` | Base font size. |
+| `default.font.spacing` | `normal` | Letter spacing. |
+| `default.width` | `920` | Content width in pixels. |
+| `default.background_focus` | `false` | Adds the framed "focus" background to the main content (applied from 600 px wide screens). |
 | `default.rounding` | `false` | Rounds the corners of the frames (applied from 600 px wide screens). |
-| `default.user_select` | `none` | `none` blocks text selection on the site; `text` allows it. |
+| `default.user_select` | `text` | `none` blocks text selection on the site; `text` allows it. |
 | `default.separator` | `⨟` | Separator used in the social links line. |
 
 ### Icons
 
-The icons of the theme (theme toggle, language switch, copy button) are Font Awesome Free icons stored in the
+The icons used by features such as the code copy button are Font Awesome Free icons stored in the
 stylesheet as small SVG masks. They keep the Font Awesome class names, such as `<i class="fa-solid fa-sun"></i>`, and
 follow the text colour and size. Only these icons exist: `sun`, `moon`, `clipboard`, `check`, `xmark`, `language`
 and `earth-americas`. If a post uses another Font Awesome icon, add a rule for it in `assets/css/custom.css` (see
@@ -106,16 +106,14 @@ and `earth-americas`. If a post uses another Font Awesome icon, add a rule for i
   labelled navigation landmark, and the avatar can be opened with Enter or Space.
 - **Texts:** the names used by screen readers are in `navbar.yml` (`skip_link`, `theme_toggle`, `menu.label`,
   `avatar.label`, `avatar.modal_label`) and can be translated like any other text.
-- **Text selection:** `default.user_select: none` (the default) blocks selecting and copying text, and the site also
-  blocks the right-click menu. This hurts people who rely on selection, translation or screen magnifiers. Set
-  `user_select: text` in `generic.yml` to allow selection. The default stays `none` so existing sites do not change.
+- **Text selection:** the default permits selection. Sites can still set `default.user_select: none`.
 
 ### Keyboard focus
 
 Links, buttons and fields show a 2 px outline in the theme's primary colour (`--primary-color`, defined for both the
 light and the dark theme) when you reach them with the keyboard. A mouse click does not show the outline. To change it
 in `assets/css/custom.css`, override `:focus-visible`. Do not hide it with `outline: none`, because keyboard users
-need it to see where they are. The two text inputs that draw their own focus, the home terminal prompt and the blog search field, show no frame.
+need it to see where they are. The terminal input uses a colored caret. The search field retains its outline.
 
 Example: a wider page with a sans-serif font and selectable text:
 
@@ -148,6 +146,7 @@ including the avatar options, is described in [Home and navigation](06-home-and-
 ```yml
 navbar:
   avatar:
+    mark: "" # display the configured front images
     open: true
     flip: true
     image:

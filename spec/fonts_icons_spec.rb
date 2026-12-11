@@ -34,11 +34,11 @@ RSpec.describe "Fonts, icons and CSP" do
     end
   end
 
-  it "loads only the chosen font family (plus SUSE Mono)" do
+  it "loads only the chosen font family" do
     build(font: "'Ubuntu', sans-serif") do |site|
       html = site.read("blog/index.html")
       expect(html).to include("/assets/fonts/ubuntu/ubuntu.css")
-      expect(html).to include("/assets/fonts/suse-mono/suse-mono.css")
+      expect(html).not_to include("/assets/fonts/suse-mono/suse-mono.css")
       expect(html).not_to match(%r{fonts/(jetbrains-mono|roboto-mono|open-sans)/})
       expect(html).not_to include("fonts/inconsolata")
     end
@@ -47,7 +47,7 @@ RSpec.describe "Fonts, icons and CSP" do
   it "loads no family stylesheet with the default monospace" do
     build do |site|
       html = site.read("blog/index.html")
-      expect(html.scan(%r{/assets/fonts/[a-z-]+/[a-z-]+\.css})).to eq(["/assets/fonts/suse-mono/suse-mono.css"])
+      expect(html.scan(%r{/assets/fonts/[a-z-]+/[a-z-]+\.css})).to be_empty
     end
   end
 
