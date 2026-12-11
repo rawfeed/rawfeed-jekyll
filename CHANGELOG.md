@@ -1,6 +1,73 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v1.5.0] - 2026-12-11
+
+### Bug Fixes
+
+- Remove the list bullets on the archive and categories pages ([`12548ea`](https://github.com/rawfeed/rawfeed-jekyll/commit/12548eabf6bfbe30b1e16a337b52dc3b1d206e31))
+- Use a different emoji for the categories page ([`4269741`](https://github.com/rawfeed/rawfeed-jekyll/commit/426974100afaa6b2b81ea722795ce8266d980122))
+- Do not build archive and categories when the blog is disabled ([`b9b19c0`](https://github.com/rawfeed/rawfeed-jekyll/commit/b9b19c01192cccbeb6a87ceac3b21aa4a0e53da0))
+- Show archive and categories inside the weblog submenu ([`843dc2c`](https://github.com/rawfeed/rawfeed-jekyll/commit/843dc2c7d924b5909e293e6b643ea927b4c8bf10))
+- No focus frame on the terminal and search inputs ([`81df268`](https://github.com/rawfeed/rawfeed-jekyll/commit/81df2684bc921d560769e3bef2d093dfc7489e0e))
+- Reach Lighthouse accessibility 1.0 on the checked pages ([`71edcaa`](https://github.com/rawfeed/rawfeed-jekyll/commit/71edcaafadfb0874a90f03db6ad0b67881c3eab9))
+- Keep the case of the licenses page title ([`63f7ae1`](https://github.com/rawfeed/rawfeed-jekyll/commit/63f7ae1aa8555466572114fead9655472db83ad4))
+- Allow assets and the feed, drop per-page Allow lines, generate Sitemap ([`cc773fa`](https://github.com/rawfeed/rawfeed-jekyll/commit/cc773fa0c687a7243512f64cc2d3ed5b4dc4e2b9))
+- Show a keyboard focus ring instead of removing the outline ([`4607328`](https://github.com/rawfeed/rawfeed-jekyll/commit/460732821b7f038ea2a55b5112eb7610287936fd))
+- Move the fixed English texts of the blog layouts to blog.yml ([`a2b387d`](https://github.com/rawfeed/rawfeed-jekyll/commit/a2b387d60f28fc1c9758ab61fc59d0b100f1bd5d))
+- Keep the case of the page title after the first letter ([`e89ebf3`](https://github.com/rawfeed/rawfeed-jekyll/commit/e89ebf3f30cc61a9ffc8a336f3cc6b9f19693328))
+- Use update_date for dt-modified and add dateModified to JSON-LD ([`b62f51c`](https://github.com/rawfeed/rawfeed-jekyll/commit/b62f51c3412270b5d202a2a90c400dca4ff25aec))
+
+### Features
+
+- Plausible, Umami and GoatCounter, with an optional consent banner ([`9605b56`](https://github.com/rawfeed/rawfeed-jekyll/commit/9605b56c5b045730fa68019e2c6991fcb0b12db8))
+- Add rawfeed doctor and rawfeed headers ([`776d473`](https://github.com/rawfeed/rawfeed-jekyll/commit/776d473c2255649609ddb53020103e8e11873a11))
+- JSON Feed, feeds per tag and per language, full content option ([`044b9b0`](https://github.com/rawfeed/rawfeed-jekyll/commit/044b9b0b1cfab0856dbb641370a3b4be8f9e954e))
+- GitHub alerts, heading anchors, print styles and a translatable copy label ([`d799f53`](https://github.com/rawfeed/rawfeed-jekyll/commit/d799f5353ad0f02b95aeecad4c1437acd442f8a4))
+- Yearly archive, category page, related posts by shared tags, tag pagination ([`a477767`](https://github.com/rawfeed/rawfeed-jekyll/commit/a4777675c5f430ec5325bc31b21c9731febf977a))
+- Index the excerpt and, as an option, the text of the posts ([`9e21ce2`](https://github.com/rawfeed/rawfeed-jekyll/commit/9e21ce26cd26db8e28a44d6e9d1eb3b8b63ec1fe))
+- Lazy loading, async decoding, size and priority hints ([`ed3e420`](https://github.com/rawfeed/rawfeed-jekyll/commit/ed3e42002fedadae0b79c793e32f9b0bf3dd2984))
+- Follow the system theme, reduced motion, skip link and labelled controls ([`df9048b`](https://github.com/rawfeed/rawfeed-jekyll/commit/df9048b64593e1325bfbe9c4746588ff0c15280c))
+- Add og:image, summary_large_image and article metadata ([`5be78aa`](https://github.com/rawfeed/rawfeed-jekyll/commit/5be78aa48c7eb6a0c442685d116599ac54a92895))
+- Serve AVIF and WebP copies through <picture> ([`0723804`](https://github.com/rawfeed/rawfeed-jekyll/commit/0723804faf4036dfbe1f498e0491b7306f88995c))
+
+### Performance
+
+- Serve fonts and icons from the site instead of Google Fonts and cdnjs ([`72901fe`](https://github.com/rawfeed/rawfeed-jekyll/commit/72901fec8be82d552178cb2fc1cf6ad523d8bfdd))
+
+### Testing
+
+- Add html-proofer, Lighthouse CI, a Ruby 3.0-3.4 matrix and markdown helper specs ([`e136e63`](https://github.com/rawfeed/rawfeed-jekyll/commit/e136e638858dd5860f47bed1b5a93ad96b8ea7c2))
+
+## [v1.4.2] - 2026-12-11
+
+### Bug Fixes
+
+- Align the columns of list:posts ([`1346cc8`](https://github.com/rawfeed/rawfeed-jekyll/commit/1346cc85b64ceed055d925a76c019946277be9fe))
+- Include pixels, drafts and the section pages ([`80c9aab`](https://github.com/rawfeed/rawfeed-jekyll/commit/80c9aab81b3562fb343695ca2be308a09cafc223))
+- Blog, tags and pixels pages in every language ([`fc6b6fd`](https://github.com/rawfeed/rawfeed-jekyll/commit/fc6b6fdadeb8c22aa1448c340566a69a4908c919))
+
+### Features
+
+- Lang:rm, and lang:add copies the section pages ([`f009428`](https://github.com/rawfeed/rawfeed-jekyll/commit/f0094285065508e771b57779c8dc637f48e37ddf))
+
+## [v1.4.1] - 2026-12-11
+
+### Bug Fixes
+
+- Install the minify tools in the site CI templates ([`6cbad32`](https://github.com/rawfeed/rawfeed-jekyll/commit/6cbad32dd2b3f81e30df435c72d9abed619d49bb))
+
+## [v1.4.0] - 2026-12-11
+
+### Features
+
+- Translate commands per content kind, with light default models ([`097aea3`](https://github.com/rawfeed/rawfeed-jekyll/commit/097aea3785c87ba4aebf371f18047c5cf4ae40ff))
+- Translate commands per content kind, with light default models ([`1c5c3ba`](https://github.com/rawfeed/rawfeed-jekyll/commit/1c5c3ba6faa491483f269daec32a3474679cfc95))
+
+### Miscellaneous
+
+- Merge branch 'v1.4.0' ([`89f1cc5`](https://github.com/rawfeed/rawfeed-jekyll/commit/89f1cc514b1f3ec0ce2316fbaa699f97fcb93a1b))
+
 ## [v1.3.0] - 2026-12-10
 
 ### Bug Fixes
