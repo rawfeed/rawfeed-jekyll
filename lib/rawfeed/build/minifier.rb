@@ -124,7 +124,7 @@ module Rawfeed
 
         require "date"
         require "yaml"
-        config = YAML.safe_load_file("_config.yml", permitted_classes: [Date, Time], aliases: true)
+        config = YAML.safe_load(File.read("_config.yml", encoding: "UTF-8"), permitted_classes: [Date, Time], aliases: true)
         config.is_a?(Hash) ? config["baseurl"].to_s : ""
       rescue StandardError
         ""

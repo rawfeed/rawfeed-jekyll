@@ -27,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     img.addEventListener("click", function() {
       if (qrModalImg) {
         qrModalImg.src = this.dataset.qr;
+        qrModalImg.alt = this.alt || '';
       }
     });
   });

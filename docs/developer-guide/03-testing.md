@@ -20,7 +20,7 @@ bundle exec rake          # default task, runs the specs
 bundle exec rake spec     # same as above
 ```
 
-The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 198 examples.
+The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 228 examples.
 
 ## Spec files
 
@@ -43,6 +43,10 @@ The `.rspec` file sets `--format documentation`, so each example prints a line. 
 | `spec/focus_style_spec.rb` | The compiled CSS shows a `:focus-visible` ring and has no `outline: 0 !important` |
 | `spec/robots_spec.rb` | `robots.txt`: `Sitemap:` from `url`/`baseurl`, no asset or feed blocks |
 | `spec/picture_rewriter_spec.rb` | `rawfeed minify`: `<img>` with AVIF/WebP copies becomes `<picture>`; everything else is untouched |
+| `spec/accessibility_spec.rb` | Skip link, landmarks and labels, system theme rule, reduced motion, Giscus theme attributes |
+| `spec/image_include_spec.rb` | `markdown/image` loading, decoding, size and priority attributes; hints on theme images |
+| `spec/search_index_spec.rb` | `blog_search.json` fields, optional text, Fuse weights, language filter |
+| `spec/markdown_helpers_spec.rb` | `alert`, `chart`, `details`/`tabs`, `video`, `socials`, `image`, `datelang`, and the `with_class` and `reading_time` filters |
 | `spec/fonts_icons_spec.rb` | No external font/icon hosts, only the chosen font family is linked, font files and licenses exist, `fa-*` icon classes exist |
 
 ## Lessons from the audit (what the specs now guard against)
@@ -90,8 +94,13 @@ if it was created: `rm -f _config.yml.bak`.
 
 ## Reproducing CI locally
 
-The `test` job in `.github/workflows/ci.yml` runs on Ruby 3.4 with `RAWFEED_DEV_PATH` set to the workspace. To run the
-same checks locally:
+The `test` job in `.github/workflows/ci.yml` runs on Ruby 3.0, 3.1, 3.2, 3.3 and 3.4 (the gemspec requires
+`>= 3.0`) with `RAWFEED_DEV_PATH` set to the workspace. `Gemfile.lock` is only used on 3.4; older versions resolve
+their own gems. The 3.4 run also checks the links and images of the built site with
+[html-proofer](https://github.com/gjtorikian/html-proofer). The `accessibility` job builds the site in production mode
+and runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) with `.lighthouserc.json`: accessibility below
+0.9 fails the job, SEO and best practices only warn. The `release` job still waits only for `test`. To run the same
+checks locally:
 
 ```sh
 export RAWFEED_DEV_PATH="$PWD"
@@ -101,7 +110,12 @@ bundle exec ruby -Ilib -e 'require "rawfeed"; puts "rawfeed v#{Rawfeed::VERSION}
 bundle exec rspec
 bundle exec rawfeed build --destination .site_build
 gem build rawfeed.gemspec
+gem install html-proofer --no-document     # once
+htmlproofer .site_build --disable-external --allow-missing-href
 ```
+
+For Lighthouse (needs Chrome): `JEKYLL_ENV=production bundle exec rawfeed build --destination .site_build`, then
+`npx @lhci/cli@0.14.0 autorun --config=.lighthouserc.json`. Reports go to `.lighthouseci/` (git-ignored).
 
 `gem build` writes `rawfeed-<version>.gem` to the repository root, and `--destination .site_build` writes the build to a
 git-ignored folder. Delete the package with `rm -f rawfeed-*.gem` when you are done.

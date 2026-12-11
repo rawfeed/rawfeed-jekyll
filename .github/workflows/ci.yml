@@ -22,7 +22,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The gemspec promises Ruby >= 3.0, so every minor version from 3.0 to 3.4 is tested.
         ruby:
+          - "3.0"
+          - "3.1"
+          - "3.2"
+          - "3.3"
           - "3.4"
 
     steps:
@@ -32,7 +37,14 @@ jobs:
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
-          bundler-cache: true
+          # Gemfile.lock is resolved on the newest Ruby, so older versions resolve their own gems.
+          bundler-cache: ${{ matrix.ruby == '3.4' }}
+
+      - name: Install gems (Ruby older than 3.4)
+        if: matrix.ruby != '3.4'
+        run: |
+          rm -f Gemfile.lock
+          bundle install --jobs 4 --retry 3
 
       - name: Check Ruby syntax
         run: ruby -c lib/rawfeed.rb
@@ -46,6 +58,12 @@ jobs:
       - name: Build site with theme
         run: bundle exec rawfeed build --destination .site_build
 
+      - name: Check internal links and images (html-proofer)
+        if: matrix.ruby == '3.4'
+        run: |
+          gem install html-proofer --version '~> 5.0' --no-document
+          htmlproofer .site_build --disable-external --allow-missing-href
+
       - name: Build gem package
         run: gem build rawfeed.gemspec
 
@@ -56,7 +74,8 @@ jobs:
           mkdir -p /tmp/test-backup-site/_posts /tmp/test-backup-site/_pages
           echo "post" > /tmp/test-backup-site/_posts/hello.md
           echo "page" > /tmp/test-backup-site/_pages/about.md
-          cp Gemfile Gemfile.lock /tmp/test-backup-site/
+          cp Gemfile /tmp/test-backup-site/
+          if [ -f Gemfile.lock ]; then cp Gemfile.lock /tmp/test-backup-site/; fi
           cd /tmp/test-backup-site
           bundle install --jobs 4 --retry 3 --quiet
           bundle exec ruby -e "
@@ -80,6 +99,30 @@ jobs:
           bundle install --jobs 4 --retry 3
           bundle exec rawfeed build
           echo "rawfeed new test passed"
+
+  accessibility:
+    name: Accessibility and quality (Lighthouse CI)
+    runs-on: ubuntu-latest
+    env:
+      RAWFEED_DEV_PATH: ${{ github.workspace }}
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Build the site in production mode
+        env:
+          JEKYLL_ENV: production
+        run: bundle exec rawfeed build --destination .site_build
+
+      # Scores are written to the job log and to .lighthouseci/; nothing is uploaded to a public server.
+      - name: Run Lighthouse CI (accessibility must score at least 0.9)
+        run: npx --yes @lhci/cli@0.14.0 autorun --config=.lighthouserc.json
 
   release:
     name: GitHub Release and CHANGELOG
