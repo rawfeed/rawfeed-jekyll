@@ -126,11 +126,11 @@ Examples:
 # Write the backup to another folder
 npm run backup -- -d ~/backups
 
-# Add the drafts, pixels and blog folders
-npm run backup -- -a _drafts -a _pixels -a blog -a pixels
+# Add another folder and a file
+npm run backup -- -a notes -a package.json
 
 # Both at once
-npm run backup -- -d ~/backups -a _drafts -a _pixels
+npm run backup -- -d ~/backups -a notes
 ```
 
 A path that does not exist is reported with a warning, and the backup is still created.
@@ -142,24 +142,16 @@ By default the backup includes:
 | Item | Notes |
 |---|---|
 | `assets/`, `pub/`, `.vscode/` | Folders |
-| `_posts/`, `_pages/`, `_data/` | Folders with your posts, pages and settings |
-| `_config.yml`, `index.md`, `robots.txt`, `CNAME` | Files in the site root |
+| `_posts/`, `_drafts/`, `_pages/`, `_pixels/`, `_data/` | Folders with your posts, drafts, pages, pixels and settings, in every language |
+| `blog/`, `pixels/` | The blog, tags and pixels pages |
+| `_config.yml`, `index.md`, `404.html`, `robots.txt`, `CNAME`, `Gemfile` | Files in the site root |
 | `*.sh`, `*.py`, `*.rb`, `*.bat`, `*.ps1` | Scripts in the site root |
 | `google*.html` | Google verification files in the site root |
 
 ### What is not included
 
-These are left out by default. Add them with `-a` when you need them:
-
-| Item | Add with |
-|---|---|
-| `_pixels/` | `-a _pixels` |
-| `_drafts/` | `-a _drafts` |
-| `blog/` | `-a blog` |
-| `pixels/` | `-a pixels` |
-
-Also not included: `Gemfile`, `Gemfile.lock`, `_site/` and the cache folders. They can be rebuilt. Keep your
-`Gemfile` in version control.
+`Gemfile.lock`, `_site/`, `node_modules/` and the cache folders are left out: they can be rebuilt. Add any
+other file or folder with `-a`.
 
 ## See also
 

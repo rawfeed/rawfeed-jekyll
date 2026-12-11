@@ -45,6 +45,7 @@ cancel.
 | `post:draft`                                        | `npm run post:draft`                   | Move drafts from `_drafts/` to `_posts/`                       |
 | `list:posts [--tag=x] [--date=YYYY-MM-DD]`          | `npm run list:posts`                   | List the posts in a table (not shown by `help`)                |
 | `lang:add CODE`                                     | `npm run lang:add pt-br`               | Prepare a language: its folders, copied screen texts and pages (see [Languages](15-languages.md)) |
+| `lang:rm CODE`                                      | `npm run lang:rm -- pt-br`             | Delete the folders of a language and turn it off. Asks first (`-y`: do not ask). See [Remove a language](15-languages.md#remove-a-language) |
 | `blog:translate`                                    | `npm run blog:translate -- -a claude`  | Translate the posts with an AI tool installed on this machine (see [Translate with AI](15-languages.md#translate-with-ai)) |
 | `page:translate`                                    | `npm run page:translate -- -a claude`  | Translate the pages in `_pages/` (never the `index.md` at the root) |
 | `config:translate`                                  | `npm run config:translate -- -a claude` | Translate the interface texts in `_data/screen/` (not `head.yml`) |
@@ -117,8 +118,8 @@ command prints an error.
 
 Creates `backup-YYYY-MM-DD_HH-MM-SS.zip` in the `tmp/` folder of the project (change it with `-d`). The zip contains:
 
-- the folders `assets`, `pub`, `.vscode`, `_posts`, `_pages`, `_data`;
-- the files `_config.yml`, `index.md`, `robots.txt`, `CNAME`;
+- the folders `assets`, `pub`, `.vscode`, `_posts`, `_drafts`, `_pages`, `_pixels`, `_data`, `blog`, `pixels`;
+- the files `_config.yml`, `index.md`, `404.html`, `robots.txt`, `CNAME`, `Gemfile`;
 - the root files `*.sh`, `*.py`, `*.rb`, `*.bat`, `*.ps1`, the `google*.html` verification files.
 
 Options:
@@ -128,10 +129,10 @@ Options:
 | `-d PATH`, `--destination PATH` | Save the zip in this folder instead of the project folder |
 | `-a PATH`, `--append PATH`      | Add a file or folder to the zip. Repeat it for more paths |
 
-`_pixels`, `_drafts`, `blog/` and `pixels/` are not included by default. Add them with `-a`:
+Add other files or folders with `-a`:
 
 ```sh
-npm run backup -- -d ~/backups -a _pixels -a _drafts -a blog -a pixels
+npm run backup -- -d ~/backups -a notes -a package.json
 ```
 
 ### `install` and `new`

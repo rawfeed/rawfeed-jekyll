@@ -39,11 +39,29 @@ rawfeed lang:add pt-br
 This creates `_posts/pt-br/`, `_pages/pt-br/`, `_pixels/pt-br/` and `_drafts/pt-br/`. It also copies:
 
 - `_data/screen/*.yml` to `_data/screen/pt-br/`;
-- `index.md` and the files of `_pages/` to `_pages/pt-br/`.
+- `index.md` and the files of `_pages/` to `_pages/pt-br/`;
+- `blog/index.md`, `blog/tags/index.md` and `pixels/index.md` to `_pages/pt-br/blog/index.md`,
+  `_pages/pt-br/blog/tags/index.md` and `_pages/pt-br/pixels/index.md`, when they exist.
 
 Files that already exist are never overwritten. Posts are not copied. The command adds the code to
 `layout.language.available` in `_data/generic.yml` and keeps the comments. If the file has an unexpected shape,
 it prints the line to add. It refuses the default language.
+
+## Remove a language
+
+```bash
+rawfeed lang:rm pt-br
+npm run lang:rm -- pt-br
+```
+
+This deletes the folders of the language: `_posts/pt-br/`, `_pages/pt-br/`, `_pixels/pt-br/`, `_drafts/pt-br/`
+and `_data/screen/pt-br/`. The command lists each folder with its number of files, then asks for confirmation.
+Use `-y` to skip the question. It also removes the code from `layout.language.available` in
+`_data/generic.yml` and keeps the comments. The files at the root and the other languages stay.
+
+Deleted files cannot be recovered. Make a backup first with `npm run backup` (see [Backup](02-cli.md#backup)).
+
+The command refuses the default language.
 
 ## Posts, pages and pixels
 
@@ -80,6 +98,14 @@ blog (for a post) or to the home page of the other language.
 `index.md`, `blog/index.md`, `blog/tags/index.md` and `pixels/index.md` are created for every language. To
 replace one of them in a language, add a page in `_pages/<code>/` with the same permalink. For example,
 `_pages/pt-br/index.md` with `permalink: /` replaces the home page in `pt-br`.
+
+The blog, tags and pixels pages of a language are the files in `_pages/<code>/blog/index.md`,
+`_pages/<code>/blog/tags/index.md` and `_pages/<code>/pixels/index.md`. `lang:add` copies them, and
+`page:translate` translates them into the same paths. They keep their address with the language prefix, for
+example `/pt-br/blog/`. The blog page lists only the posts of its language.
+
+`blog:enable`, `blog:disable`, `pixels:enable` and `pixels:disable` change these copies too. So a section is
+on or off in every language.
 
 ## Texts of the interface
 
@@ -204,6 +230,8 @@ prints a warning.
 ### What is translated
 
 The source is the default language at the root: `_posts/`, `_pixels/`, `_pages/` and `_data/screen/*.yml`.
+The blog, tags and pixels pages (`blog/index.md`, `blog/tags/index.md` and `pixels/index.md`) are translated
+too, into `_pages/<code>/blog/index.md` and so on. They keep their address, and no `ref` is added to them.
 The `index.md` at the root is never translated, so write the home page text for each language yourself.
 `_drafts/` is not translated. `_data/screen/head.yml` is skipped, and so are data files with no text for visitors.
 
