@@ -73,3 +73,23 @@ RSpec.describe Rawfeed::Backup do
     end
   end
 end
+
+RSpec.describe Rawfeed::Backup, ".create_backup" do
+  it "includes posts, drafts, pages, pixels and the section pages of every language" do
+    require "zip"
+    Dir.mktmpdir("rawfeed-backup") do |dir|
+      files = %w[_posts/pt-br/2025-01-01-a.md _drafts/b.md _pixels/2025-01-01-c.md _pages/pt-br/blog/index.md
+                 _data/generic.yml blog/index.md pixels/index.md 404.html Gemfile _site/index.html]
+      files.each do |file|
+        FileUtils.mkdir_p(File.join(dir, File.dirname(file)))
+        File.write(File.join(dir, file), "x")
+      end
+      zip = File.join(dir, "out.zip")
+      allow($stdout).to receive(:puts)
+      described_class.create_backup(dir, zip, [])
+      names = Zip::File.open(zip) { |z| z.entries.map(&:name) }
+      expect(names).to include(*files.reject { |f| f.start_with?("_site") })
+      expect(names.grep(/_site/)).to be_empty
+    end
+  end
+end

@@ -6,8 +6,8 @@ require "colorize"
 
 module Rawfeed
   class Backup
-    DEFAULT_FOLDERS = %w[assets pub .vscode _posts _pages _data].freeze
-    STATIC_FILES = %w[_config.yml index.md robots.txt CNAME].freeze
+    DEFAULT_FOLDERS = %w[assets pub .vscode _posts _drafts _pages _pixels _data blog pixels].freeze
+    STATIC_FILES = %w[_config.yml index.md 404.html robots.txt CNAME Gemfile].freeze
     DYNAMIC_EXTENSIONS = %w[.sh .py .rb .bat .ps1].freeze
     GOOGLE_PATTERN = /^google.*\.html$/.freeze
     # Default destination: a git-ignored folder, so a backup is never published or committed by accident.
