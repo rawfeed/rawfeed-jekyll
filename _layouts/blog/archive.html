@@ -1,0 +1,88 @@
+---
+layout: default
+---
+{%- comment -%}
+  Archive pages. `archive_by: year` lists the posts grouped by year; `archive_by: category` groups them
+  by category. Both are pages in _pages/ (published: false until you turn them on).
+{%- endcomment -%}
+{%- include assigned -%}
+
+{%- assign lang_posts = site.posts -%}
+{%- if multilang -%}
+  {%- assign lang_posts = site.posts | where: 'lang_code', lang_code -%}
+{%- endif -%}
+
+<div class="container archive{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
+  {%- if page.description -%}
+    <div class="row">
+      <div class="archive__description"><span>»&nbsp;</span>{{ page.description | escape }}</div>
+    </div>
+  {%- endif -%}
+
+  <div class="row">
+    {%- if page.archive_by == 'category' -%}
+      <h1 class="archive__title">[&nbsp;{{ blog.archive.categories_title | default: 'categories' }}&nbsp;]</h1>
+      {%- assign category_names = '' | split: '' -%}
+      {%- assign lang_codes = lang_list | map: 'code' | join: ',' | downcase | split: ',' -%}
+      {%- for category in site.categories -%}
+        {%- assign category_name = category[0] -%}
+        {%- unless lang_codes contains category_name -%}
+          {%- assign in_lang = category[1] -%}
+          {%- if multilang -%}
+            {%- assign in_lang = category[1] | where: 'lang_code', lang_code -%}
+          {%- endif -%}
+          {%- if in_lang.size > 0 -%}
+            {%- assign category_names = category_names | push: category_name -%}
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endfor -%}
+      {%- assign category_names = category_names | sort -%}
+
+      {%- if category_names.size == 0 -%}
+        <p>{{ blog.archive.empty | default: 'No posts yet.' }}</p>
+      {%- endif -%}
+      <ul class="archive__index">
+        {%- for name in category_names -%}
+          <li class="archive__index-item"><a href="#category-{{ name | slugify }}">{{ name | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+      {%- for name in category_names -%}
+        {%- assign in_category = site.categories[name] -%}
+        {%- if multilang -%}
+          {%- assign in_category = in_category | where: 'lang_code', lang_code -%}
+        {%- endif -%}
+        <h2 class="archive__group" id="category-{{ name | slugify }}">{{ name | escape }} <small>({{ in_category.size }})</small></h2>
+        <ul class="row blog-list archive__list">
+          {%- for post in in_category -%}
+            <li class="blog-list__item">
+              <span class="blog-list__meta">{% datelang post.date %}</span>&nbsp;»&nbsp;
+              <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endfor -%}
+    {%- else -%}
+      <h1 class="archive__title">[&nbsp;{{ blog.archive.title | default: 'archive' }}&nbsp;]</h1>
+      {%- assign years = lang_posts | group_by_exp: 'post', "post.date | date: '%Y'" -%}
+      {%- if years.size == 0 -%}
+        <p>{{ blog.archive.empty | default: 'No posts yet.' }}</p>
+      {%- endif -%}
+      <ul class="archive__index">
+        {%- for year in years -%}
+          <li class="archive__index-item"><a href="#year-{{ year.name }}">{{ year.name }}</a> <small>({{ year.items.size }})</small></li>
+        {%- endfor -%}
+      </ul>
+      {%- for year in years -%}
+        <h2 class="archive__group" id="year-{{ year.name }}">{{ year.name }} <small>({{ year.items.size }})</small></h2>
+        <ul class="row blog-list archive__list">
+          {%- for post in year.items -%}
+            <li class="blog-list__item">
+              <span class="blog-list__meta">{% datelang post.date %}</span>&nbsp;»&nbsp;
+              <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+</div>

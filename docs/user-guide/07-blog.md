@@ -77,6 +77,33 @@ Tags are also used to find related posts (see below). The **tags** entry in the 
 label is set in `navbar.yml` under `menu.blog.tags`. The label before the tag name on a tag page is set in
 `post.posts_by_tags.title` in `blog.yml`.
 
+### Pagination of a tag page
+
+A tag page lists all its posts. To split a long one, set `blog.tags.per_page` in `blog.yml`:
+
+```yml
+blog:
+  tags:
+    per_page: 20   # 0 (default) = all posts on one page
+```
+
+All posts stay in the HTML (search engines and visitors without JavaScript see them all). The theme script shows
+`per_page` posts at a time and adds "newer posts" and "older posts" buttons, with the texts of `blog.pagination`.
+The page number is kept in the address (`#page-2`).
+
+## Archive by year and by category
+
+Two pages ship **unpublished**. Turn on the ones you want by setting `published: true` in their front matter:
+
+| File | Address | Shows |
+|---|---|---|
+| `_pages/archive.md` | `/archive/` | All posts grouped by year, newest year first, with a count and a list of years at the top |
+| `_pages/categories.md` | `/categories/` | Posts grouped by `categories:` (a list in the front matter of the post) |
+
+Both are normal pages: `in_menu` and `order` put them in the menu. With several languages, `rawfeed lang:add` copies
+them to `_pages/<code>/` and each copy lists only the posts of its language (folders named after a language are not
+shown as categories). Their texts are in `blog.archive` in `blog.yml`.
+
 ## Pagination
 
 The blog list is split into pages of 50 posts. The second and later pages are at `/blog/page/N/`.
@@ -140,8 +167,9 @@ blog:
       title: "related posts"
 ```
 
-When `enable` is `true`, each post shows up to five other posts that share at least one tag with it. Give
-your posts tags to see this block.
+When `enable` is `true`, each post shows up to five other posts that share at least one tag with it. The posts that
+share the most tags come first; posts with the same number of shared tags are listed newest first. Give your posts
+tags to see this block.
 
 ## Comments
 

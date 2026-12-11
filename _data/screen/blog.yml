@@ -3,9 +3,14 @@
 # section: [blog]
 blog:
   subtitle: "posts"
+  archive: # the /archive/ and /categories/ pages (see _pages/archive.md, _pages/categories.md)
+    title: "archive"
+    categories_title: "categories"
+    empty: "No posts yet."
   draft_badge: "this is a draft" # badge next to a draft post in lists
   tags:
     title: "tags" # heading of the tags page
+    per_page: 0 # posts per page on a tag page. 0 = all on one page. Uses the pagination texts below
   search:
     enable: true
     placeholder: "type here to search for a post or Esc to exit"

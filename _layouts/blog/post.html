@@ -100,7 +100,21 @@ layout: default
       {%- endfor -%}
     {%- endfor -%}
 
-    {%- assign related_posts = related_posts_found | uniq | where_exp: "item", "item.url != page.url" -%}
+    {%- comment -%}
+      A post that shares N tags with this one is in the list N times. Group by address, then list the posts
+      with the most tags in common first; posts with the same number are listed newest first.
+    {%- endcomment -%}
+    {%- assign related_candidates = related_posts_found | where_exp: "item", "item.url != page.url" | sort: 'date' | reverse -%}
+    {%- assign related_groups = related_candidates | group_by: 'url' -%}
+    {%- assign related_posts = "" | split: "," -%}
+    {%- assign tag_counts = page.tags.size | default: 1 -%}
+    {%- for i in (1..tag_counts) reversed -%}
+      {%- assign shared = i | plus: 0 -%}
+      {%- assign bucket = related_groups | where_exp: "group", "group.size == shared" -%}
+      {%- for group in bucket -%}
+        {%- assign related_posts = related_posts | push: group.items.first -%}
+      {%- endfor -%}
+    {%- endfor -%}
 
     {%- if related_posts.size > 0 -%}
       <div class="row related-posts">

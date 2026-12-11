@@ -10,7 +10,7 @@ require "jekyll"
 #   ThemeSite.build(posts: { "2025-01-01-a.md" => "---\nlayout: blog/post\n..." }) { |site| site.read("blog/a/index.html") }
 class ThemeSite
   ROOT = File.expand_path("../..", __dir__)
-  LINKED = %w[_layouts _includes _sass _data assets blog pixels _pages].freeze
+  LINKED = %w[_layouts _includes _sass _data assets blog pixels].freeze
 
   attr_reader :source, :dest
 
@@ -33,6 +33,7 @@ class ThemeSite
     FileUtils.cp(File.join(ROOT, "404.html"), @source)
     FileUtils.cp(File.join(ROOT, "robots.txt"), @source)
     FileUtils.mkdir_p(File.join(@source, "_posts"))
+    FileUtils.cp_r(File.join(ROOT, "_pages"), @source) # a copy: specs add their own pages
     FileUtils.mkdir_p(File.join(@source, "_pixels")) # a real folder: specs add their own pixels
     @config = config
     posts.each { |name, body| write(File.join("_posts", name), body) }
@@ -65,6 +66,10 @@ class ThemeSite
   def write(path, content)
     full = File.join(@source, path)
     File.delete(full) if File.symlink?(full)
+    # Never write through a symlink: that would change the repository.
+    parent = File.dirname(full)
+    parent = File.dirname(parent) until File.exist?(parent)
+    raise "refusing to write through a symlink: #{path}" unless File.realpath(parent).start_with?(File.realpath(@source))
     FileUtils.mkdir_p(File.dirname(full))
     File.write(full, content)
   end
