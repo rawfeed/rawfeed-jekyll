@@ -46,7 +46,7 @@
                   <a href="{{ item.url | relative_url }}">
                     <div class="pixels-item{% if default.rounding %} rounding{% endif %}">
                       <div class="pixels-overlay-card">
-                        <img src="{{ item.image.path | relative_url }}" alt="{{ item.title | escape }}">
+                        <img src="{{ item.image.path | relative_url }}" alt="{{ item.title | escape }}" decoding="async"{% if forloop.index > 6 %} loading="lazy"{% endif %}>
                         <div class="overlay">
                           <div class="text-center overlay-content">
                             <small class="date">{% datelang item.date %}</small>

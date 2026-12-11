@@ -10,7 +10,7 @@ require "jekyll"
 #   ThemeSite.build(posts: { "2025-01-01-a.md" => "---\nlayout: blog/post\n..." }) { |site| site.read("blog/a/index.html") }
 class ThemeSite
   ROOT = File.expand_path("../..", __dir__)
-  LINKED = %w[_layouts _includes _sass _data assets blog _pixels pixels _pages].freeze
+  LINKED = %w[_layouts _includes _sass _data assets blog pixels _pages].freeze
 
   attr_reader :source, :dest
 
@@ -33,6 +33,7 @@ class ThemeSite
     FileUtils.cp(File.join(ROOT, "404.html"), @source)
     FileUtils.cp(File.join(ROOT, "robots.txt"), @source)
     FileUtils.mkdir_p(File.join(@source, "_posts"))
+    FileUtils.mkdir_p(File.join(@source, "_pixels")) # a real folder: specs add their own pixels
     @config = config
     posts.each { |name, body| write(File.join("_posts", name), body) }
     pages.each { |name, body| write(File.join("_pages", name), body) }

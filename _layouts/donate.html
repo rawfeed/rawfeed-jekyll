@@ -30,6 +30,8 @@ layout: default
             <div class="col-md-2 col-12 text-center">
               <img
                 src="{{ service.logo | relative_url }}"
+                loading="lazy"
+                decoding="async"
                 class="img-fluid donation__logo"
                 alt="{{ service.name | escape }}">
             </div>
@@ -62,6 +64,8 @@ layout: default
               {%- if service.qrcode -%}
                 <img
                   src="{{ service.qrcode | relative_url }}"
+                  loading="lazy"
+                  decoding="async"
                   class="img-fluid clickable-qr donation__qr"
                   alt="QR {{ service.name }}"
                   data-bs-toggle="modal"

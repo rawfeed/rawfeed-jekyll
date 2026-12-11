@@ -10,6 +10,7 @@ layout: default
         <img
           class="error-image"
           src="{{ page_data.error.image }}"
+          decoding="async"
           alt="error 404">
       {%- endif -%}
       <h1 class="error-title">{{ page_data.error.title | escape }}</h1>

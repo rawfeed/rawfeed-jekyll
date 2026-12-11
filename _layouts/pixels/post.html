@@ -27,7 +27,7 @@ layout: default
         {%- else -%}
         <figure>
         {%- endif -%}
-          <img src="{{ page.image.path | relative_url }}" alt="{{ page.title | escape }}">
+          <img src="{{ page.image.path | relative_url }}" alt="{{ page.title | escape }}" decoding="async" fetchpriority="high">
           {%- if page.image.caption -%}
             <figcaption>{{ page.image.caption | escape }}</figcaption>
           {%- endif -%}

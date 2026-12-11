@@ -87,6 +87,14 @@ do not have.
 | `border-radius` | `0`       | Rounded corners in pixels.                                                  |
 | `border-color`  | `#ddd`    | Colour of the border, for example `#858585`.                                |
 | `align`         | none      | `left` (text wraps on the right), `right` (text wraps on the left) or `center`. |
+| `img_width`, `img_height` | none | Real size of the file in pixels, written as the `width` and `height` attributes. The browser reserves the space before the image loads, so the page does not jump (layout shift). They do not resize the picture: use `width` and `height` for that. |
+| `loading`       | `lazy`    | `lazy` loads the image when it gets near the screen; `eager` loads it at once (use it for an image at the top of the page). |
+| `fetchpriority` | none      | `high` for the main image of the page (it also sets `loading` to `eager` unless you pass `loading`), `low` for unimportant ones, or `auto`. |
+| `decoding`      | `async`   | `async`, `sync` or `auto`. |
+
+The theme images follow the same rules: the pictures of the donate page and the back of the avatar are lazy, the
+avatar, the error image and the pixels use `decoding="async"`, the main picture of a pixel page has
+`fetchpriority="high"`, and the pixels grid is lazy after the first six.
 
 ```liquid
 {% include markdown/image src="/assets/images/hello.gif" title="Hello!" caption="Example" width="300" height="auto" border-radius="2" align="left" border-color="#858585" %}

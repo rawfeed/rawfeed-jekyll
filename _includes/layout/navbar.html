@@ -25,6 +25,7 @@
       <div class="modal-body d-flex justify-content-center">
         <img
           id="modalAvatar"
+          decoding="async"
           class="avatar-img{% if default.rounding %} rounding{% endif %}"
           src=""
           alt="">
@@ -74,6 +75,7 @@
               <div class="avatar-front">
                 <img
                   id="avatarImgLight"
+                  decoding="async"
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_light | relative_url }}"
                   alt="{{ site_title | escape }}">
@@ -82,6 +84,8 @@
                 <img
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_back | relative_url }}"
+                  loading="lazy"
+                  decoding="async"
                   alt="">
               </div>
             </div>
@@ -92,6 +96,7 @@
               <div class="avatar-front">
                 <img
                   id="avatarImgDark"
+                  decoding="async"
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_dark | relative_url }}"
                   alt="{{ site_title | escape }}">
@@ -100,6 +105,8 @@
                 <img
                   class="avatar-img{% if default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_back | relative_url }}"
+                  loading="lazy"
+                  decoding="async"
                   alt="">
               </div>
             </div>

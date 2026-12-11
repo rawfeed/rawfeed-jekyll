@@ -1,5 +1,33 @@
 {%- include assigned -%}
 
+{%- comment -%}
+  Loading attributes of the <img>. Defaults: loading="lazy" decoding="async".
+  Options: loading (lazy | eager), fetchpriority (high | low | auto), decoding (async | sync | auto),
+  img_width and img_height (the real size of the file in pixels, so the browser reserves the space and the
+  page does not jump while the image loads). `width` and `height` still size the picture in CSS.
+{%- endcomment -%}
+{%- assign img_fetch = include.fetchpriority | default: '' -%}
+{%- if img_fetch != 'high' and img_fetch != 'low' and img_fetch != 'auto' -%}
+  {%- assign img_fetch = '' -%}
+{%- endif -%}
+{%- assign img_loading = include.loading | default: 'lazy' -%}
+{%- if img_loading != 'eager' and img_loading != 'lazy' -%}
+  {%- assign img_loading = 'lazy' -%}
+{%- endif -%}
+{%- if img_fetch == 'high' and include.loading == nil -%}
+  {%- assign img_loading = 'eager' -%}
+{%- endif -%}
+{%- assign img_decoding = include.decoding | default: 'async' -%}
+{%- if img_decoding != 'async' and img_decoding != 'sync' and img_decoding != 'auto' -%}
+  {%- assign img_decoding = 'async' -%}
+{%- endif -%}
+{%- capture img_attrs -%}
+  {{ ' ' }}loading="{{ img_loading }}" decoding="{{ img_decoding }}"
+  {%- if include.img_width != nil and include.img_width != '' %} width="{{ include.img_width | escape }}"{% endif -%}
+  {%- if include.img_height != nil and include.img_height != '' %} height="{{ include.img_height | escape }}"{% endif -%}
+  {%- if img_fetch != '' %} fetchpriority="{{ img_fetch }}"{% endif -%}
+{%- endcapture -%}
+
 {%- assign right_style = "float: right; margin-left: 10px;" -%}
 {%- assign left_style  = "float: left; margin-right: 10px;" -%}
 {%- assign bottom_style = "margin-bottom: 15px;" -%}
@@ -20,7 +48,7 @@
 {%- if include.align == "center" -%}
   <figure class="img-include-wrapper img-include-align-center" style="width: {{ wrapper_width }};">
     <img
-      src="{{ include.src }}"
+      src="{{ include.src }}"{{ img_attrs }}
       alt="{{ include.title | default: include.caption | escape }}"
       style="display:block; width:100%; height: {{ include.height | default: 'auto' }}; border-radius: {{ include.border-radius | default: 0 }}px; border: 1px solid {{ include.border-color | default: '#757575' }};"
       class="{% if default.rounding %}rounding-plugins{% endif %}"
@@ -33,7 +61,7 @@
 {%- elsif include.align == "right" -%}
   <figure class="img-include-wrapper img-include-align-right" style="{{ right_style }} width: {{ wrapper_width }};">
     <img
-      src="{{ include.src }}"
+      src="{{ include.src }}"{{ img_attrs }}
       alt="{{ include.title | default: include.caption | escape }}"
       style="display:block; width:100%; height: {{ include.height | default: 'auto' }}; border-radius: {{ include.border-radius | default: 0 }}px; border: 1px solid {{ include.border-color | default: '#ddd' }};"
       class="{% if default.rounding %}rounding-plugins{% endif %}"
@@ -46,7 +74,7 @@
 {%- elsif include.align == "left" -%}
   <figure class="img-include-wrapper img-include-align-left" style="{{ left_style }} width: {{ wrapper_width }};">
     <img
-      src="{{ include.src }}"
+      src="{{ include.src }}"{{ img_attrs }}
       alt="{{ include.title | default: include.caption | escape }}"
       style="display:block; width:100%; height: {{ include.height | default: 'auto' }}; border-radius: {{ include.border-radius | default: 0 }}px; border: 1px solid {{ include.border-color | default: '#ddd' }};"
       class="{% if default.rounding %}rounding-plugins{% endif %}"
@@ -59,7 +87,7 @@
 {%- else -%}
   <figure class="img-include-wrapper" style="width: {{ wrapper_width }};">
     <img
-      src="{{ include.src }}"
+      src="{{ include.src }}"{{ img_attrs }}
       alt="{{ include.title | default: include.caption | escape }}"
       style="display:block; width:100%; height: {{ include.height | default: 'auto' }}; border-radius: {{ include.border-radius | default: 0 }}px; border: 1px solid {{ include.border-color | default: '#ddd' }};" />
     {%- if include.caption -%}
