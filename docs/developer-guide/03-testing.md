@@ -48,7 +48,7 @@ The `.rspec` file sets `--format documentation`, so each example prints a line. 
 | `spec/search_index_spec.rb` | `blog_search.json` fields, optional text, Fuse weights, language filter |
 | `spec/markdown_helpers_spec.rb` | `alert`, `chart`, `details`/`tabs`, `video`, `socials`, `image`, `datelang`, and the `with_class` and `reading_time` filters |
 | `spec/archive_related_spec.rb` | Year archive, category page, related-post order, tag page pagination |
-| `spec/archive_menu_spec.rb` | Archive and categories links sit in the weblog submenu, not the main menu |
+| `spec/archive_menu_spec.rb` | Archive and categories links sit in the weblog submenu, not the main menu; no bullets in their lists; not built when the blog is off |
 | `spec/content_features_spec.rb` | GitHub alerts, heading anchors, print styles (all opt-in) |
 | `spec/feeds_spec.rb` | JSON Feed and per-tag and per-language feeds |
 | `spec/analytics_spec.rb` | Plausible, Umami, GoatCounter, Google Analytics through the loader, CSP hosts, host validation, consent banner |

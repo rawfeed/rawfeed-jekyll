@@ -58,3 +58,13 @@ RSpec.describe "Archive and categories when the blog is off" do
     end
   end
 end
+
+RSpec.describe "Archive lists have no bullets" do
+  it "turns off the markdown disc on the year index, category index and post lists" do
+    ThemeSite.build do |site|
+      css = site.read("assets/css/style.css")
+      expect(css).to match(/\.archive li(,[^{]*)?\{[^}]*list-style:\s*none\s*!important/)
+      expect(css).to match(/\.archive__index-item[^{]*\{[^}]*list-style:\s*none\s*!important/)
+    end
+  end
+end

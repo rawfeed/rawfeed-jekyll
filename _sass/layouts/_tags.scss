@@ -56,8 +56,18 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px 16px;
-    padding-left: 0;
+    padding-left: 0.75rem; // same inset as the .row columns of the lists below
     margin-bottom: 24px;
+  }
+
+  // %markdown draws a disc on every li (`list-style: disc !important`); these lists have no bullets.
+  li,
+  &__index-item {
+    list-style: none !important;
+  }
+
+  &__list {
+    padding-left: 0;
   }
 
   &__group {
