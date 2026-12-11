@@ -102,7 +102,7 @@ module Rawfeed
             data = YAML.safe_load($1, permitted_classes: [Time, Date])
 
             title     = data['title'] || "No Title"
-            published = data['published'] != false ? "YES".green : "NO".red
+            published = data['published'] != false ? "YES".green : "NO ".red
             tags      = data['tags'] || []
             date      = data['date'].to_s.split(' ').first || "No Date"
 
@@ -110,7 +110,8 @@ module Rawfeed
             next if filter_date && date != filter_date
 
             tag_list = tags.empty? ? "none" : tags.join(", ")
-            printf("%-12s | %-3s | %-30s | %s\n", date.cyan, published, title[0..28].ljust(30), tag_list.magenta)
+            # Pad before coloring: the color codes would count as width and break the columns.
+            puts "#{date.ljust(12).cyan} | #{published} | #{title[0..28].ljust(30)} | #{tag_list.magenta}"
           end
         rescue => e
           puts "[x] Error reading #{file}: #{e.message}".red
