@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    rawfeed (1.4.1)
+    rawfeed (1.4.2)
       bigdecimal (>= 3.1, < 5)
       colorize (~> 1.1.0)
       jekyll (>= 4.0, < 5.0)
