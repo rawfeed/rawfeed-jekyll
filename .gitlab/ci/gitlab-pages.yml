@@ -13,7 +13,7 @@
 
 ### --- Dear user, uncomment this block if you want to publish the site on GitLab Pages.
 
-# # Ruby image: the build runs `rawfeed`, which is Ruby. Node is not needed.
+# # Ruby image: the build runs `rawfeed`, which is Ruby.
 # image: ruby:3.4
 
 # cache:
@@ -30,8 +30,8 @@
 #   rules:
 #     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 #   script:
-#     # ImageMagick is needed by `rawfeed minify` (image optimization)
-#     - apt-get update && apt-get install -y --no-install-recommends imagemagick
+#     # `rawfeed minify` needs ImageMagick (images) and Node.js (JavaScript)
+#     - apt-get update && apt-get install -y imagemagick nodejs
 #     - bundle config set --local path '.bundle-cache'
 #     - bundle install
 #     - bundle exec rawfeed clean --all

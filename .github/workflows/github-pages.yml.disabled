@@ -40,6 +40,12 @@
 #         with:
 #           node-version: "20"
 #
+#       # `rawfeed minify` optimizes the images with ImageMagick
+#       - name: Install ImageMagick
+#         run: |
+#           sudo apt-get update
+#           sudo apt-get install -y imagemagick
+#
 #       - name: Install dependencies
 #         run: npm install
 #
