@@ -57,3 +57,54 @@ RSpec.describe "Licenses page title" do
     end
   end
 end
+
+RSpec.describe "Social sharing tags" do
+  def post(extra = "")
+    "---\nlayout: blog/post\ntitle: \"Hello & <b>\"\ndate: 2025-01-02 10:00:00 +0000\n#{extra}\ntags: [one]\n---\nBody\n"
+  end
+
+  def json_ld(html)
+    JSON.parse(html[%r{<script type="application/ld\+json">(.*?)</script>}m, 1])
+  end
+
+  def cfg
+    "timezone: UTC\nurl: \"https://example.com\""
+  end
+
+  it "uses article metadata, the page image and a large card for posts" do
+    ThemeSite.build(config: cfg, posts: { "2025-01-02-a.md" => post("image: /assets/images/a.png\nupdate_date: 2025-02-03 09:00:00 +0000") }) do |site|
+      html = site.read("blog/a/index.html")
+      expect(html).to include('<meta property="og:type" content="article">')
+      expect(html).to include('<meta property="article:published_time" content="2025-01-02T10:00:00+00:00">')
+      expect(html).to include('<meta property="article:modified_time" content="2025-02-03T09:00:00+00:00">')
+      expect(html).to include('<meta property="og:image" content="https://example.com/assets/images/a.png">')
+      expect(html).to include('<meta name="twitter:image" content="https://example.com/assets/images/a.png">')
+      expect(html).to include('<meta name="twitter:card" content="summary_large_image">')
+      expect(html).to include('<meta name="twitter:title" content="Hello &amp; &lt;b&gt;">')
+      ld = json_ld(html)
+      expect(ld["image"]).to eq("https://example.com/assets/images/a.png")
+      expect(ld["mainEntityOfPage"]).to eq("@type" => "WebPage", "@id" => "https://example.com/blog/a/")
+      expect(ld["dateModified"]).to eq("2025-02-03T09:00:00+00:00")
+    end
+  end
+
+  it "has no image tags and a summary card without an image" do
+    ThemeSite.build(config: cfg, posts: { "2025-01-02-a.md" => post }) do |site|
+      html = site.read("blog/a/index.html")
+      expect(html).not_to include("og:image")
+      expect(html).to include('<meta name="twitter:card" content="summary">')
+      expect(html).not_to include("article:modified_time")
+      expect(json_ld(html)).not_to have_key("image")
+    end
+  end
+
+  it "falls back to seo.image from generic.yml, and keeps full URLs" do
+    generic = File.read(File.join(ThemeSite::ROOT, "_data/generic.yml")).sub('image: ""', 'image: "/assets/images/social.png"')
+    ThemeSite.build(config: cfg, posts: { "2025-01-02-a.md" => post("image: https://cdn.test/x.png"), "2025-01-03-b.md" => post },
+                    data: { "generic.yml" => generic }) do |site|
+      expect(site.read("blog/a/index.html")).to include('og:image" content="https://cdn.test/x.png"')
+      expect(site.read("blog/b/index.html")).to include('og:image" content="https://example.com/assets/images/social.png"')
+      expect(site.read("index.html")).to include('og:type" content="website"')
+    end
+  end
+end

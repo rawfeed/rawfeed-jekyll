@@ -16,13 +16,30 @@ The layout `_includes/layout/head.html` writes these tags on every page:
 | `<title>` | `page.title` (first letter in upper case, the rest unchanged, so "using GitHub" becomes "Using GitHub") and `generic.yml` `title`. The home page uses the site title and `url`. |
 | `meta description` | `description` of the page. If it is empty, `navbar.yml` `navbar.description` is used. |
 | `meta author` | `author` of the page, or `author` in `_data/generic.yml`. |
-| `og:title`, `og:description`, `og:url`, `og:site_name`, `og:type` | Same sources as the title and description. |
+| `og:title`, `og:description`, `og:url`, `og:site_name` | Same sources as the title and description. |
+| `og:type` | `article` on posts, `website` elsewhere. Posts also get `article:published_time` and, with `update_date`, `article:modified_time`. |
+| `og:image`, `twitter:image` | `image:` in the front matter of the page, then `seo.image` in `_data/generic.yml`. A path such as `/assets/images/cover.png` becomes a full address from `url`. Not written when both are empty. |
 | `og:locale` | Language of the page, for example `en_US`. It comes from `layout.language.default` in `_data/generic.yml`, or from the language folder of the page. |
 | `link rel="canonical"` and `og:url` | `url` in `_config.yml` plus the page URL. |
-| `twitter:card`, `twitter:title` | Card type `summary` and the site title. |
+| `twitter:card`, `twitter:title` | `summary_large_image` when the page has an image, `summary` otherwise. The title is the page title (the site title on pages without one). |
 | `twitter:site`, `twitter:creator` | Generated from an `x.com` link in `socials.links` (`_data/screen/socials.yml`). |
 | `meta robots` | `index, follow` on every page. |
-| JSON-LD | A `WebSite` block, or a `BlogPosting` block on posts. A post with `update_date` also gets `dateModified`. |
+| JSON-LD | A `WebSite` block, or a `BlogPosting` block on posts, with `mainEntityOfPage` and, when there is an image, `image`. A post with `update_date` also gets `dateModified`. |
+
+### Social image
+
+Set a cover for one post in its front matter, and a default for every page in `_data/generic.yml`:
+
+```yml
+# _data/generic.yml
+seo:
+  image: "/assets/images/social.png"   # 1200x630 px works well; empty = no image
+```
+
+```yml
+# a post
+image: /assets/images/cover.png
+```
 
 Tips for better results:
 
