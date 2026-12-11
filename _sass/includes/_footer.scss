@@ -15,9 +15,6 @@
   pointer-events: auto; /* permite clique apenas nele */
   transition: opacity .3s ease, transform .3s ease;
   opacity: 0;
-  &:hover {
-    color: var(--text-color);
-  }
 }
 
 .top-link.show {

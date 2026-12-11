@@ -116,11 +116,6 @@
           display: block;
           line-height: 1.4;
 
-          &:hover {
-            color: var(--primary-color);
-            padding-left: 4px;
-          }
-
           &.active {
             color: var(--primary-color);
             font-weight: 700;
@@ -131,6 +126,14 @@
             &::before {
                 display: none;
             }
+          }
+
+          &:hover {
+            color: var(--bg-color);
+          }
+
+          &:hover:not(.active) {
+            padding-left: 4px;
           }
         }
       }
