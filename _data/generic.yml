@@ -4,6 +4,11 @@
 title: rawfeed
 author: "William C. Canin"
 
+# Content options (all off by default, so an existing site does not change)
+content:
+  github_alerts: false # true: "> [!NOTE]", "> [!TIP]", "> [!IMPORTANT]", "> [!WARNING]", "> [!CAUTION]" become alert boxes
+  heading_anchors: false # true: a "#" link next to the headings (h2 to h4) of posts and pages
+
 # Social sharing (Open Graph / Twitter card). `image` is the default picture when a page has no
 # `image:` in its front matter, e.g. "/assets/images/social.png" (1200x630 works well). Empty: no image.
 seo:

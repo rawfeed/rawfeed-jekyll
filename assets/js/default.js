@@ -197,6 +197,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
+  /* heading anchors (content.heading_anchors in generic.yml)
+  --------------------------------------------------------------------------------------------------
+  */
+  if (document.body.dataset.headingAnchors) {
+    document.querySelectorAll('.post-content :is(h2, h3, h4)[id], .page-content :is(h2, h3, h4)[id]').forEach((heading) => {
+      const anchor = document.createElement('a');
+      anchor.className = 'heading-anchor';
+      anchor.setAttribute('href', '#' + heading.id);
+      anchor.setAttribute('aria-label', document.body.dataset.headingAnchors);
+      anchor.textContent = '#';
+      heading.appendChild(anchor);
+    });
+  }
+
   /* highlight code
   --------------------------------------------------------------------------------------------------
   */
@@ -210,7 +224,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const button = document.createElement("button");
     button.className = "copy-btn";
     button.type = "button";
-    button.setAttribute("aria-label", "Copy code");
+    button.setAttribute("aria-label", document.body.dataset.copyLabel || "Copy code");
 
     const icon = document.createElement("i");
     icon.className = "fa-solid fa-clipboard";

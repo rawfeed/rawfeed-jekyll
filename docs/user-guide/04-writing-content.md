@@ -64,6 +64,33 @@ Your post content in Markdown starts here.
 > Use the same time format as the CLI (`date: 2026-12-09 10:30:00 -0300`). The `-0300` offset is written by
 > the generators; keep it in your files too.
 
+### Alerts, heading anchors, copy button and printing
+
+These options are in the `content` block of `_data/generic.yml` and are **off by default**:
+
+```yml
+content:
+  github_alerts: false   # true: GitHub-style alerts
+  heading_anchors: false # true: a "#" link on h2 to h4 headings
+```
+
+- **Alerts.** With `github_alerts: true`, a quote that starts with a marker becomes a box. The markers are `NOTE`,
+  `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`:
+
+  ```md
+  > [!WARNING]
+  > Back up your site before you update.
+  ```
+
+  The box titles are in `blog.alerts` in `blog.yml` (translatable). Quotes without a marker stay quotes. The
+  `markdown/alert` helper still works.
+- **Heading anchors.** With `heading_anchors: true`, a `#` link shows next to each `h2`, `h3` and `h4` of posts and pages
+  when you hover or focus the heading, so you can link to a section. Its accessible name is `blog.anchor_label`.
+- **Copy button.** Every code block already has a copy button. Its accessible name is `blog.copy_code`.
+- **Printing.** Printing (or saving as PDF) a post or page prints only the content, in black on white, with the
+  address after each external link. The menu, footer, comments, table of contents and buttons are left out. There
+  is nothing to turn on.
+
 ## Drafts
 
 Drafts are posts you are still writing. They live in `_drafts/` and use the same front matter as posts.

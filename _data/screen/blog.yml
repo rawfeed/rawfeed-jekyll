@@ -7,6 +7,14 @@ blog:
     title: "archive"
     categories_title: "categories"
     empty: "No posts yet."
+  copy_code: "Copy code" # accessible name of the copy button of code blocks
+  anchor_label: "Link to this section" # accessible name of a heading anchor
+  alerts: # titles of the alert boxes (> [!NOTE] and so on)
+    note: "Note"
+    tip: "Tip"
+    important: "Important"
+    warning: "Warning"
+    caution: "Caution"
   draft_badge: "this is a draft" # badge next to a draft post in lists
   tags:
     title: "tags" # heading of the tags page

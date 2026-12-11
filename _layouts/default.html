@@ -26,6 +26,8 @@
     <body
       data-layout="{{ page.layout | default: '' }}"
       data-terminal-enabled="{{ home.terminal.enable | default: false }}"
+      data-copy-label="{{ blog.copy_code | default: 'Copy code' | escape }}"
+      {%- if generic.content.heading_anchors == true %} data-heading-anchors="{{ blog.anchor_label | default: 'Link to this section' | escape }}"{% endif %}
       style="
         font-family: {{ default.font.style }} !important;
         font-size: {{ default.font.size }} !important;

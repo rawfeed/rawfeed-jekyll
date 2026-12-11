@@ -1,0 +1,69 @@
+// Printing a post or a page: only the content, in black on white, with the address of each link.
+@media print {
+  .navigation,
+  .footer,
+  .top-link,
+  .skip-link,
+  .blog-search,
+  .blog-pagination,
+  .comments,
+  #giscus,
+  #disqus_thread,
+  .auto-toc,
+  .copy-btn,
+  .code-block-header,
+  .lang-switch,
+  .related-posts,
+  .modal,
+  .theme-toggle {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .container-fluid,
+  .default,
+  .background_focus,
+  .post,
+  .page {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .post-content a,
+  .page-content a {
+    color: #000 !important;
+    text-decoration: underline;
+  }
+
+  .post-content a[href^="http"]::after,
+  .page-content a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  pre,
+  blockquote,
+  img,
+  table,
+  .markdown-alert {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  .heading-anchor {
+    display: none !important;
+  }
+}

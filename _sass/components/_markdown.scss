@@ -458,3 +458,36 @@
     margin-top: 30px;
   }
 }
+
+// Alerts written as "> [!NOTE]" (content.github_alerts) and heading anchors (content.heading_anchors)
+.markdown-alert {
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  border-left: 4px solid currentColor;
+  border-radius: 0.1rem;
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  &-title {
+    font-weight: bold;
+    margin-bottom: 0.25rem !important;
+    text-transform: uppercase;
+    font-size: 0.85em;
+  }
+}
+
+.heading-anchor {
+  margin-left: 0.4em;
+  opacity: 0;
+  text-decoration: none !important;
+  color: var(--text-muted-color);
+  font-weight: normal;
+  transition: opacity 0.2s ease;
+}
+
+:is(h2, h3, h4):hover > .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
