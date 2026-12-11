@@ -130,6 +130,7 @@ security. Set them as HTTP response headers on your server or CDN. The anti-ifra
 a fallback for old browsers.
 
 - `Strict-Transport-Security` tells browsers to use HTTPS only for your domain.
+- `rawfeed headers` writes these headers for Netlify, Cloudflare Pages, nginx and Caddy (see [CLI](02-cli.md#headers)).
 - `Cross-Origin-Embedder-Policy: require-corp` can block third-party resources that do not send the matching
   headers, so test every page after you change it.
 

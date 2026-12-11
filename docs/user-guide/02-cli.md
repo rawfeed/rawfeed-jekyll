@@ -38,6 +38,8 @@ cancel.
 | `serve [options]`                                   | `npm run serve`                        | Run the local development server                               |
 | `minify`                                            | `npm run minify`                       | Minify `_site/` (HTML, JS, images). Run after `build`          |
 | `backup [-d PATH] [-a PATH]`                        | `npm run backup`                       | Create a `.zip` backup of the site                             |
+| `doctor [PATH]`                                     | none                                   | Check the settings that break a deployed site (see below)      |
+| `headers [options]`                                 | none                                   | Write security headers for Netlify, Cloudflare Pages, nginx, Caddy |
 | `clean --cache` / `clean --all`                     | `npm run clean:cache` / `npm run clean:all` | Remove the Jekyll cache, or the cache and `_site/`        |
 | `create:draft`                                      | `npm run create:draft`                 | Create a draft post in `_drafts/`                              |
 | `create:page`                                       | `npm run create:page`                  | Create a page in `_pages/`                                     |
@@ -117,6 +119,48 @@ Run it after `build`. `npm run build` already does this.
 
 Both forms currently remove the same folders. Neither command touches your content. Without a flag, the
 command prints an error.
+
+### `doctor`
+
+Checks the site in the current folder (or in `PATH`) and prints one line per check: `[ok]`, `[!]` (warning) or `[x]`
+(error). It exits with status 1 when there is an error, so you can use it in CI. It changes nothing.
+
+| Area | What it checks |
+|---|---|
+| `url`, `baseurl` | `url` is `https://host` with no path or trailing slash; `baseurl` is empty or `/path` with no trailing slash |
+| `robots` | `robots.txt` exists, has no placeholder, does not `Disallow: /`, does not block `/assets/css` or `/assets/js`, has a `Sitemap:` line |
+| `sitemap` | `jekyll-sitemap` is in `plugins`; `_site/sitemap.xml` exists after a build |
+| `links` | After `rawfeed build`: every internal `href` and `src` in `_site/` points to a file that exists (links in code and comments are ignored) |
+| `contact` | With a captcha provider set: the site key and the Apps Script URL are filled in |
+| `comments` | With giscus or disqus chosen: the repository ids or the shortname are filled in |
+| `analytics` | Google Analytics is not enabled without an id |
+
+Run `rawfeed build` first to check the links. External links are not checked.
+
+### `headers`
+
+`HSTS`, `COOP`, `COEP` and `frame-ancestors` only work as HTTP response headers (see
+[SEO, security and analytics](11-seo-security-analytics.md#security-headers-hsts-coop-coep-and-frame-ancestors)).
+This command writes them in the format of your host, into `headers/<host>/`:
+
+| Host | File | What to do with it |
+|---|---|---|
+| Netlify | `headers/netlify/_headers` | Copy it to the root of the published folder (for example `_site/`) |
+| Cloudflare Pages | `headers/cloudflare/_headers` | Same as Netlify |
+| nginx | `headers/nginx/rawfeed-headers.conf` | `include` it in the `server` block |
+| Caddy | `headers/caddy/rawfeed-headers.caddy` | `import` it in the site block |
+
+| Option | Effect |
+|---|---|
+| `-t`, `--target LIST` | Hosts to write, separated by commas: `netlify,cloudflare,nginx,caddy` or `all` (default) |
+| `-o`, `--output DIR` | Folder for the files (default `headers`) |
+| `--preload` | Add `preload` to HSTS. Only when you will submit the domain to the HSTS preload list: it is hard to undo |
+| `--coep require-corp\|credentialless` | Also send `Cross-Origin-Embedder-Policy`. Off by default because it can block embeds; test every page |
+| `--frame-ancestors VALUE` | Default `'self'`. Use `'none'` to forbid all framing, or a list of hosts |
+| `-f`, `--force` | Replace files that already exist |
+
+The files also set `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. The folder `headers/` is
+not part of the site build: do not put it inside `_site/`. GitHub Pages cannot set response headers.
 
 ### `backup`
 

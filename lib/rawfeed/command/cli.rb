@@ -51,7 +51,7 @@ module Rawfeed
       end
 
       # Internal tools
-      if %w[minify clean help new install build serve backup].include?(first_arg)
+      if %w[minify clean help new install build serve backup doctor headers].include?(first_arg)
         case first_arg
         when "minify"
           Rawfeed::Tools.minify
@@ -71,6 +71,10 @@ module Rawfeed
           Rawfeed::Tools.serve(*args)
         when "backup"
           Rawfeed::Backup.site(*args)
+        when "doctor"
+          Rawfeed::Doctor.run(args)
+        when "headers"
+          Rawfeed::Headers.run(args)
         end
         return
       end

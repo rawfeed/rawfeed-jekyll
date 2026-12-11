@@ -48,6 +48,12 @@ module Rawfeed
         puts "                    Options:"
         puts "                      -d, --destination PATH  Save backup to a specific directory"
         puts "                      -a, --append PATH       Add extra files/folders to backup"
+        puts "  doctor [PATH]     Check url, baseurl, robots.txt, sitemap, broken links (needs _site/),"
+        puts "                    contact form, comments and analytics settings"
+        puts "  headers           Write HSTS, COOP, frame-ancestors... headers for Netlify, Cloudflare Pages,"
+        puts "                    nginx and Caddy into headers/"
+        puts "                    Options: -t TARGETS (netlify,cloudflare,nginx,caddy|all)  -o DIR  --preload"
+        puts "                             --coep require-corp|credentialless  --frame-ancestors VALUE  -f"
         puts "  clean --cache     Clean Jekyll cache"
         puts "  clean --all       Clean entire project"
         puts "\nContent Generators:".bold

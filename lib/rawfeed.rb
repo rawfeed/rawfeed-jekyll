@@ -13,6 +13,8 @@ require_relative "rawfeed/command/installer"
 require_relative "rawfeed/command/cli"
 require_relative "rawfeed/command/backup"
 require_relative "rawfeed/command/tools"
+require_relative "rawfeed/command/doctor"
+require_relative "rawfeed/command/headers"
 
 # Content Generators
 require_relative "rawfeed/content/author"
