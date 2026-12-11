@@ -1,0 +1,73 @@
+{%- comment -%}
+  Privacy-friendly analytics (Plausible, Umami, GoatCounter) and Google Analytics, from head.yml.
+  Runs only in production builds. Outputs, for head.html:
+    analytics_items      list of scripts to load: { src, attrs } (as a JSON string in analytics_json)
+    analytics_json       the same list, as JSON
+    csp_an_script        script origins for the CSP
+    csp_an_connect       connect origins for the CSP
+  A host is used only when it is https://host, with no spaces, quotes, ";" or ",": a bad value is ignored,
+  so a typo cannot add anything to the Content Security Policy.
+{%- endcomment -%}
+{%- assign analytics_json = '' -%}
+{%- assign csp_an_script = '' -%}
+{%- assign csp_an_connect = '' -%}
+{%- assign analytics_count = 0 -%}
+
+{%- if jekyll.environment == 'production' -%}
+  {%- assign an_items = '' | split: '' -%}
+
+  {%- comment -%} Google Analytics (existing option) {%- endcomment -%}
+  {%- if head.google.analytics.enable == true and head.google.analytics.id != '' -%}
+    {%- assign ga_domain = site.url | replace: 'https://', '' | replace: 'http://', '' | split: '/' | first -%}
+    {%- capture an_item -%}{ "src": {{ '/assets/js/analytics.js' | relative_url | jsonify }}, "attrs": { "data-id": {{ head.google.analytics.id | jsonify }}, "data-domain": {{ ga_domain | jsonify }} } }{%- endcapture -%}
+    {%- assign an_items = an_items | push: an_item -%}
+  {%- endif -%}
+
+  {%- comment -%} Plausible {%- endcomment -%}
+  {%- if head.plausible.enable == true and head.plausible.domain != blank -%}
+    {%- assign an_host = head.plausible.host | default: 'https://plausible.io' | strip -%}
+    {%- if an_host contains ' ' or an_host contains ';' or an_host contains ',' or an_host contains '"' or an_host contains "'" or an_host contains '<' -%}{%- assign an_host = '' -%}{%- endif -%}
+    {%- assign an_host = an_host | split: '/' | slice: 0, 3 | join: '/' -%}
+    {%- if an_host != '' and an_host contains 'https://' -%}
+      {%- capture an_item -%}{ "src": {{ an_host | append: '/js/script.js' | jsonify }}, "attrs": { "data-domain": {{ head.plausible.domain | jsonify }}, "defer": "" } }{%- endcapture -%}
+      {%- assign an_items = an_items | push: an_item -%}
+      {%- assign csp_an_script = csp_an_script | append: ' ' | append: an_host -%}
+      {%- assign csp_an_connect = csp_an_connect | append: ' ' | append: an_host -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- comment -%} Umami {%- endcomment -%}
+  {%- if head.umami.enable == true and head.umami.website_id != blank -%}
+    {%- assign an_host = head.umami.host | default: 'https://cloud.umami.is' | strip -%}
+    {%- if an_host contains ' ' or an_host contains ';' or an_host contains ',' or an_host contains '"' or an_host contains "'" or an_host contains '<' -%}{%- assign an_host = '' -%}{%- endif -%}
+    {%- assign an_host = an_host | split: '/' | slice: 0, 3 | join: '/' -%}
+    {%- if an_host != '' and an_host contains 'https://' -%}
+      {%- capture an_item -%}{ "src": {{ an_host | append: '/script.js' | jsonify }}, "attrs": { "data-website-id": {{ head.umami.website_id | jsonify }}, "defer": "" } }{%- endcapture -%}
+      {%- assign an_items = an_items | push: an_item -%}
+      {%- assign csp_an_script = csp_an_script | append: ' ' | append: an_host -%}
+      {%- assign csp_an_connect = csp_an_connect | append: ' ' | append: an_host -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- comment -%} GoatCounter: the count endpoint is https://CODE.goatcounter.com/count, or `host` when self-hosted {%- endcomment -%}
+  {%- if head.goatcounter.enable == true and head.goatcounter.code != blank -%}
+    {%- assign an_host = head.goatcounter.host | default: '' | strip -%}
+    {%- if an_host == '' -%}
+      {%- assign gc_code = head.goatcounter.code | strip | slugify -%}
+      {%- assign an_host = 'https://' | append: gc_code | append: '.goatcounter.com' -%}
+    {%- endif -%}
+    {%- if an_host contains ' ' or an_host contains ';' or an_host contains ',' or an_host contains '"' or an_host contains "'" or an_host contains '<' -%}{%- assign an_host = '' -%}{%- endif -%}
+    {%- assign an_host = an_host | split: '/' | slice: 0, 3 | join: '/' -%}
+    {%- if an_host != '' and an_host contains 'https://' -%}
+      {%- capture an_item -%}{ "src": "https://gc.zgo.at/count.js", "attrs": { "data-goatcounter": {{ an_host | append: '/count' | jsonify }}, "async": "" } }{%- endcapture -%}
+      {%- assign an_items = an_items | push: an_item -%}
+      {%- assign csp_an_script = csp_an_script | append: ' https://gc.zgo.at' -%}
+      {%- assign csp_an_connect = csp_an_connect | append: ' ' | append: an_host -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- assign analytics_count = an_items.size -%}
+  {%- if analytics_count > 0 -%}
+    {%- capture analytics_json -%}[{{ an_items | join: ',' }}]{%- endcapture -%}
+  {%- endif -%}
+{%- endif -%}

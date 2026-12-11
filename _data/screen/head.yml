@@ -47,6 +47,20 @@ head:
     # "head.captcha.provider" is empty (old reCAPTCHA v2 checkbox).
     recaptcha:
       pubkey:
+  # Privacy-friendly analytics, production builds only. The script host is added to the CSP by itself.
+  # Each one needs `enable: true` and its id. Set `host` only if you self-host it (https://host, no path).
+  plausible:
+    enable: false
+    domain: "" # the site as registered in Plausible, e.g. example.com
+    host: "" # default https://plausible.io
+  umami:
+    enable: false
+    website_id: "" # Website ID from Umami
+    host: "" # default https://cloud.umami.is
+  goatcounter:
+    enable: false
+    code: "" # your site code: https://CODE.goatcounter.com
+    host: "" # only for a self-hosted GoatCounter, e.g. https://stats.example.com
   # Anti-robot verification of the contact form (/contact/).
   # The tutorial is shown on /contact/ while this is not configured.
   captcha:

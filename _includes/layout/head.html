@@ -146,6 +146,7 @@
       {%- endif -%}
     {%- endif -%}
 
+    {%- include layout/analytics -%}
     {%- comment -%} Google Analytics and Disqus: only the hosts of the services that are enabled {%- endcomment -%}
     {%- assign csp_ga_script = '' -%}
     {%- assign csp_ga_connect = '' -%}
@@ -173,10 +174,10 @@
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self';
         img-src 'self' data: {{ head.csp["img-src"] | join: ' ' }} {{ csp_ga_img }} {{ csp_disqus_img }};
-        script-src 'self' {{ head.csp["script-src"] | join: ' ' }} {{ csp_captcha_script }} {{ csp_ga_script }} {{ csp_disqus_script }};
+        script-src 'self' {{ head.csp["script-src"] | join: ' ' }} {{ csp_captcha_script }} {{ csp_ga_script }} {{ csp_an_script }} {{ csp_disqus_script }};
         style-src 'self' 'unsafe-inline' {{ head.csp["style-src"] | join: ' ' }} {{ csp_disqus_style }};
         font-src 'self' {{ head.csp["font-src"] | join: ' ' }} data:;
-        connect-src 'self' {{ head.csp["connect-src"] | join: ' ' }} {{ csp_captcha_connect }} {{ csp_ga_connect }} {{ csp_disqus_connect }};
+        connect-src 'self' {{ head.csp["connect-src"] | join: ' ' }} {{ csp_captcha_connect }} {{ csp_ga_connect }} {{ csp_an_connect }} {{ csp_disqus_connect }};
         frame-src {{ head.csp["frame-src"] | join: ' ' }} {{ csp_captcha_frame }};
         object-src 'none';
         base-uri 'self';
@@ -248,8 +249,23 @@
     {%- endif -%}
   {%- endif -%}
 
-  <!-- Google Analytics -->
-  {%- if jekyll.environment == 'production' and head.google.analytics.enable == true and head.google.analytics.id != '' %}
-    <script src="{{ '/assets/js/analytics.js' | relative_url }}" data-id="{{ head.google.analytics.id | escape }}" data-domain="{{ site.url | replace: 'https://', '' | replace: 'http://', '' | split: '/' | first | escape }}"></script>
-  {%- endif %}
+  <!-- Analytics (layout/analytics is included in the production block above) -->
+  {%- if analytics_count > 0 -%}
+    {%- if footer.consent.enable == true -%}
+      {%- comment -%}
+        With the consent banner, nothing loads until the visitor accepts: consent.js reads this list.
+        A JSON block is data, not a script, so it does not need 'unsafe-inline'.
+      {%- endcomment -%}
+      <script type="application/json" id="analytics-items">{{ analytics_json | replace: '<', '\u003c' }}</script>
+      <script
+        src="{{ '/assets/js/consent.js' | relative_url }}"
+        data-title="{{ footer.consent.message | default: 'This site uses analytics to count visits.' | escape }}"
+        data-accept="{{ footer.consent.accept | default: 'Accept' | escape }}"
+        data-decline="{{ footer.consent.decline | default: 'Decline' | escape }}"
+        data-label="{{ footer.consent.label | default: 'Cookie consent' | escape }}"
+        defer></script>
+    {%- else -%}
+      <script src="{{ '/assets/js/analytics_loader.js' | relative_url }}" data-items="{{ analytics_json | escape }}"></script>
+    {%- endif -%}
+  {%- endif -%}
 </head>

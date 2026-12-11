@@ -20,7 +20,7 @@ bundle exec rake          # default task, runs the specs
 bundle exec rake spec     # same as above
 ```
 
-The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 276 examples.
+The `.rspec` file sets `--format documentation`, so each example prints a line. The suite has 284 examples.
 
 ## Spec files
 
@@ -50,6 +50,7 @@ The `.rspec` file sets `--format documentation`, so each example prints a line. 
 | `spec/archive_related_spec.rb` | Year archive, category page, related-post order, tag page pagination |
 | `spec/content_features_spec.rb` | GitHub alerts, heading anchors, print styles (all opt-in) |
 | `spec/feeds_spec.rb` | JSON Feed and per-tag and per-language feeds |
+| `spec/analytics_spec.rb` | Plausible, Umami, GoatCounter, Google Analytics through the loader, CSP hosts, host validation, consent banner |
 | `spec/command/doctor_headers_spec.rb` | `rawfeed doctor` checks and `rawfeed headers` output |
 | `spec/fonts_icons_spec.rb` | No external font/icon hosts, only the chosen font family is linked, font files and licenses exist, `fa-*` icon classes exist |
 

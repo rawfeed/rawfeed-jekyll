@@ -64,3 +64,43 @@
     }
   }
 }
+
+// Consent banner (footer.yml: consent.enable)
+.consent-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1060;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-color);
+  color: var(--text-color);
+  border-top: 1px solid var(--text-color);
+
+  &__text {
+    margin: 0;
+  }
+
+  &__btn {
+    background: none;
+    color: var(--text-color);
+    border: 1px solid var(--text-color);
+    padding: 0.2rem 0.9rem;
+    cursor: pointer;
+
+    &--granted {
+      font-weight: bold;
+    }
+  }
+}
+
+@media print {
+  .consent-banner {
+    display: none !important;
+  }
+}

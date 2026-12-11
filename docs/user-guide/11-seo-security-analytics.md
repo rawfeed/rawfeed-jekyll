@@ -74,6 +74,8 @@ These features are written only when `JEKYLL_ENV=production` is set during the b
 | Security headers | Not written by the theme. Set them on your server (see below) |
 | Comments (Giscus or Disqus) | `_data/screen/blog.yml` |
 | Google Analytics | `head.google.analytics` in `_data/screen/head.yml` |
+| Plausible, Umami, GoatCounter | `head.plausible`, `head.umami`, `head.goatcounter` in `_data/screen/head.yml` |
+| Consent banner | `footer.consent` in `_data/screen/footer.yml` |
 | Contact form captcha domains | Added automatically from `head.captcha` |
 
 In development (`npm run serve`), none of these tags are written. Test them with
@@ -158,6 +160,51 @@ head:
 ```
 
 Analytics runs only in production builds, and only when `enable` is `true` and `id` is not empty.
+
+## Plausible, Umami and GoatCounter
+
+Three analytics services that do not use cookies are supported. Turn on the one you use in
+`_data/screen/head.yml`. They run only in production builds, like Google Analytics:
+
+```yml
+head:
+  plausible:
+    enable: true
+    domain: "example.com"      # the site as registered in Plausible
+    host: ""                   # only if self-hosted, e.g. https://plausible.example.org
+  umami:
+    enable: true
+    website_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    host: ""                   # default https://cloud.umami.is
+  goatcounter:
+    enable: true
+    code: "mysite"             # https://mysite.goatcounter.com
+    host: ""                   # only if self-hosted
+```
+
+The script and connection hosts of each enabled service are added to the Content Security Policy by the theme, so you
+do not edit `head.csp`. A `host` must be `https://host` (no path, spaces, quotes, `;` or `,`); an invalid one is
+ignored, so a typo cannot widen the policy, and the service is not loaded.
+
+### Consent banner (optional)
+
+By default analytics start as soon as they are enabled. To ask first, turn on the banner in
+`_data/screen/footer.yml`:
+
+```yml
+footer:
+  consent:
+    enable: true
+    message: "This site uses analytics to count visits."
+    accept: "Accept"
+    decline: "Decline"
+    label: "Cookie consent"
+```
+
+With `enable: true`, **no analytics script is loaded** until the visitor clicks Accept. The choice is saved in the
+browser (`localStorage`, key `rawfeed-consent`) and the banner does not return. It covers Google Analytics, Plausible,
+Umami and GoatCounter. It does not cover Giscus, Disqus or the captcha, and it is not legal advice: whether you need
+a banner depends on your service and country.
 
 ## Site verification
 
