@@ -64,7 +64,7 @@ layout: default
     <div class="row post-tags">
       <ul class="tag-list">
         {%- assign tags = page.tags | sort -%}
-        <strong>[{{ "tags" | with_class: "spacer" }}]:</strong>
+        <strong>[{{ blog.post.tags_label | default: "tags" | with_class: "spacer" }}]:</strong>
         {%- for tag in tags -%}
           {%- assign tag_slug = tag | slugify -%}
           <li class="tag-list__item">
@@ -79,7 +79,7 @@ layout: default
 
   </div>
 
-  <div class="m-5 text-center">////&nbsp;end of post&nbsp;////
+  <div class="m-5 text-center">////&nbsp;{{ blog.post.end_of_post | default: "end of post" }}&nbsp;////
 </div>
 
   <!-- Comments -->
@@ -112,7 +112,7 @@ layout: default
               <span class="related-posts-list__meta">{% datelang post.date %}</span>&nbsp;»&nbsp;
               <a class="related-posts-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
               {%- if post.draft -%}
-                <span class="draft-badge">[&nbsp;this is a draft&nbsp;]</span>
+                <span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: "this is a draft" }}&nbsp;]</span>
               {%- endif -%}
             </li>
           {%- endfor -%}

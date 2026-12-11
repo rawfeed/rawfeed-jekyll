@@ -15,7 +15,7 @@ layout: default
   {%- endif -%}
 
   <div class="row">
-    <h1 class="tags__title">[&nbsp;tags&nbsp;]</h1>
+    <h1 class="tags__title">[&nbsp;{{ blog.tags.title | default: "tags" }}&nbsp;]</h1>
     <ul class="tags__list">
       {%- if multilang -%}
         {%- assign tags = i18n.tags[lang_code] -%}

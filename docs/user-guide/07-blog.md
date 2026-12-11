@@ -91,6 +91,10 @@ The `post` block of `blog.yml` sets the small texts that appear around each post
 | `post.related_posts.title`| `related posts`            | Heading of the related posts block                      |
 | `post.comments.title`     | `comments`                 | Heading of the comments block                           |
 | `post.posts_by_tags.title`| `posts by tag`             | Label before the tag name on a tag page                 |
+| `post.tags_label`         | `tags`                     | Label before the tag list of a post                     |
+| `post.end_of_post`        | `end of post`              | Line after the post content                             |
+| `draft_badge`             | `this is a draft`          | Badge next to a draft in the blog list, tag pages and related posts (key at the `blog` level) |
+| `tags.title`              | `tags`                     | Heading of the `/blog/tags/` page (key at the `blog` level) |
 
 With `update_date` in the front matter, the post shows the "updated on" line and marks the modified time
 (`dt-modified` and `dateModified` use the `update_date`, not the publication date).

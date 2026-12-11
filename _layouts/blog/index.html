@@ -44,7 +44,7 @@ layout: default
             <span class="blog-list__meta">{% datelang post.date %}</span>&nbsp;»&nbsp;
             <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
             {%- if post.draft -%}
-              <span class="draft-badge">[&nbsp;this is a draft&nbsp;]</span>
+              <span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: "this is a draft" }}&nbsp;]</span>
             {%- endif -%}
           </li>
         {%- endfor -%}

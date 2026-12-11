@@ -3,6 +3,9 @@
 # section: [blog]
 blog:
   subtitle: "posts"
+  draft_badge: "this is a draft" # badge next to a draft post in lists
+  tags:
+    title: "tags" # heading of the tags page
   search:
     enable: true
     placeholder: "type here to search for a post or Esc to exit"
@@ -26,6 +29,8 @@ blog:
       enable: true
       title: "related posts"
     updated_on: "Post updated on"
+    tags_label: "tags" # label before the tag list of a post
+    end_of_post: "end of post"
     comments:
       title: "comments"
       provider: "giscus" # choose between. options: giscus | disqus.
