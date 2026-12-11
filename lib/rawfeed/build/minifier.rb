@@ -2,6 +2,7 @@
 
 require "colorize"
 require_relative "image_minifier"
+require_relative "picture_rewriter"
 
 module Rawfeed
   module Build
@@ -96,8 +97,10 @@ module Rawfeed
         puts "Starting minify process...".cyan
         begin
           minify_javascript
-          minify_html
           minify_images
+          # After the images (their .webp/.avif copies must exist) and before the HTML is minified.
+          rewrite_pictures
+          minify_html
           puts "\n Minify completed successfully!\n".bold.green
         rescue => e
           puts "\n An error occurred during minify.\n".bold.red
@@ -108,6 +111,23 @@ module Rawfeed
 
       def self.minify_images
         ImageMinifier.minify_images
+      end
+
+      # Turns <img> tags that have a .avif/.webp copy into <picture> elements.
+      def self.rewrite_pictures
+        count = PictureRewriter.rewrite_site(build_dir: BUILD_DIR, baseurl: site_baseurl)
+        puts "Pictures: #{count} image(s) now offer AVIF/WebP.".green if count.positive?
+      end
+
+      def self.site_baseurl
+        return "" unless File.exist?("_config.yml")
+
+        require "date"
+        require "yaml"
+        config = YAML.safe_load_file("_config.yml", permitted_classes: [Date, Time], aliases: true)
+        config.is_a?(Hash) ? config["baseurl"].to_s : ""
+      rescue StandardError
+        ""
       end
     end
   end

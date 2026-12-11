@@ -100,7 +100,11 @@ Minifies the files already in `_site/`. It does not touch your source files.
 - JavaScript in `_site/assets/js/**/*.js` and HTML files are minified.
 - JPEG, PNG images in `_site/assets/images/**` are re-encoded as JPEG (quality 75). `.webp` and `.avif` copies
   are created next to them.
-- Needs ImageMagick. If it is missing, the command exits with an install hint.
+- Every `<img>` in the HTML that has a `.avif` or `.webp` copy next to its JPEG or PNG is wrapped in a `<picture>`
+  with `<source>` entries for AVIF and WebP (AVIF first). The `<img>` keeps all its attributes, so classes, styles,
+  `alt` and `loading` still apply. Images with no copy, images with a `srcset`, external images and images inside
+  code blocks are not changed.
+- Needs ImageMagick. If it is missing, the command exits with an install hint and the HTML is not changed.
 
 Run it after `build`. `npm run build` already does this.
 
