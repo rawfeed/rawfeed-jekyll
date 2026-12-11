@@ -73,6 +73,9 @@
         {%- if page.layout == 'blog/post' %}
         "@type": "BlogPosting",
         "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+        {%- if page.update_date %}
+        "dateModified": {{ page.update_date | date_to_xmlschema | jsonify }},
+        {%- endif %}
         "author": {
           "@type": "Person",
           "name": {{ page.author | default: author | jsonify | replace: '<', '\u003c' }}

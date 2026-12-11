@@ -92,6 +92,9 @@ The `post` block of `blog.yml` sets the small texts that appear around each post
 | `post.comments.title`     | `comments`                 | Heading of the comments block                           |
 | `post.posts_by_tags.title`| `posts by tag`             | Label before the tag name on a tag page                 |
 
+With `update_date` in the front matter, the post shows the "updated on" line and marks the modified time
+(`dt-modified` and `dateModified` use the `update_date`, not the publication date).
+
 ### Reading time
 
 ```yml

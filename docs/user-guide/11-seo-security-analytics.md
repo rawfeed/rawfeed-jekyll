@@ -22,7 +22,7 @@ The layout `_includes/layout/head.html` writes these tags on every page:
 | `twitter:card`, `twitter:title` | Card type `summary` and the site title. |
 | `twitter:site`, `twitter:creator` | Generated from an `x.com` link in `socials.links` (`_data/screen/socials.yml`). |
 | `meta robots` | `index, follow` on every page. |
-| JSON-LD | A `WebSite` block, or a `BlogPosting` block on `/blog/`. |
+| JSON-LD | A `WebSite` block, or a `BlogPosting` block on posts. A post with `update_date` also gets `dateModified`. |
 
 Tips for better results:
 

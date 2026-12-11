@@ -53,7 +53,7 @@ layout: default
       <div class="row post-modified">
         <time
           class="dt-modified"
-          datetime="{{ page.date | date_to_xmlschema }}"
+          datetime="{{ page.update_date | date_to_xmlschema }}"
           itemprop="dateModified">
           <strong>{{ blog.post.updated_on | default: "Post updated on" }}:</strong>&nbsp;
           {%- datelang page.update_date %}
