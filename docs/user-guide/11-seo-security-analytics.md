@@ -28,8 +28,8 @@ Tips for better results:
 
 - Set `url` in `_config.yml` to your real address (for example `https://example.com`). The canonical link and
   the social previews are built from it. The `baseurl` must match your deployment path.
-- Give every page a short `description`. The meta description is cut to 50 characters, and the JSON-LD
-  description to 160.
+- Give every page a short `description`. The meta description and the JSON-LD
+  description are both cut to 160 characters.
 - Set `author` in `_data/generic.yml`. The build also writes it into the index files.
 
 ## Sitemap, robots.txt and feed
