@@ -5,8 +5,8 @@ navbar:
   width: 920 # default: 920
   skip_link: "Skip to content" # keyboard "skip to content" link
   theme_toggle: "Toggle light/dark theme" # accessible name of the theme button
-  theme_dark: "dark"
-  theme_light: "light"
+  theme_dark: "blackout"
+  theme_light: "flashbang"
   # label of the language selector (shown only with two or more languages)
   language:
     label: Language
