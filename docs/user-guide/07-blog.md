@@ -91,6 +91,9 @@ All posts stay in the HTML (search engines and visitors without JavaScript see t
 `per_page` posts at a time and adds "newer posts" and "older posts" buttons, with the texts of `blog.pagination`.
 The page number is kept in the address (`#page-2`).
 
+The weblog submenu switches the content below its links while keeping the weblog navigation visible.
+Each section has a regular page URL that can be opened directly or shared.
+
 ## Archive by year and by category
 
 Two pages ship **unpublished**. Turn on the ones you want by setting `published: true` in their front matter:
@@ -248,7 +251,7 @@ settings are in [SEO, security and analytics](11-seo-security-analytics.md).
 ## RSS feed
 
 The feed is generated at `/feed.xml` and lists your posts. The feed is advertised in the page head, and the
-**feed** entry in the menu links to it. Change the feed entry's text in `navbar.yml` under `menu.blog.feed`.
+**feed** entry opens it in a separate tab. Change the feed entry's text in `navbar.yml` under `menu.blog.feed`.
 
 ### More feeds
 

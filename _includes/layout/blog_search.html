@@ -1,3 +1,4 @@
+{%- unless include.panel -%}
 {%- assign posts_url = blog_url -%}
 {%- if index.layout == 'blog/index' or index.layout == 'blog' -%}
   {%- assign posts_url = home_url -%}
@@ -15,10 +16,11 @@
       <a{% if page.url == item.url %} class="menu-active"{% endif %} href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | downcase | escape }}</a>
     {%- endif -%}
   {%- endfor -%}
-  <a href="{{ feed_url }}">{{ navbar.menu.blog.feed.title | default: 'feed' | escape }}</a>
+  <a href="{{ feed_url }}" target="_blank" rel="noopener">{{ navbar.menu.blog.feed.title | default: 'feed' | escape }}</a>
 </nav>
 
-{%- if blog.search.enable and page.layout == 'blog/index' -%}
+{%- else -%}
+{%- if blog.search.enable -%}
   <div id="blog-search" class="blog-search" hidden>
     <div class="blog-search__wrap">
       <input id="blog-search__input" type="search" class="blog-search__input"
@@ -35,3 +37,4 @@
     </div>
   </div>
 {%- endif -%}
+{%- endunless -%}

@@ -127,6 +127,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+    document.addEventListener('rawfeed:weblog-leave', () => {
+      window.removeEventListener('scroll', onScroll);
+      tocContainer.remove();
+    }, { once: true });
   }
 
   initAutoTOC();

@@ -1,13 +1,14 @@
 // Pagination of a tag page. The page lists every post in the HTML (search engines and visitors without
 // JavaScript see them all); this script shows `data-per-page` posts at a time and adds the buttons.
-document.addEventListener('DOMContentLoaded', () => {
+function initializeTagPage() {
   const list = document.querySelector('ul[data-per-page]');
-  if (!list) return;
+  if (!list || list.dataset.paginationReady) return;
 
   const perPage = parseInt(list.dataset.perPage, 10);
   const items = Array.from(list.children);
   if (!perPage || perPage < 1 || items.length <= perPage) return;
 
+  list.dataset.paginationReady = "true";
   const total = Math.ceil(items.length / perPage);
   const nav = document.createElement('nav');
   const ul = document.createElement('ul');
@@ -52,4 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const start = /^#page-(\d+)$/.exec(location.hash);
   show(start ? parseInt(start[1], 10) : 1);
-});
+}
+
+document.addEventListener('DOMContentLoaded', initializeTagPage);
+document.addEventListener('rawfeed:weblog-content', initializeTagPage);

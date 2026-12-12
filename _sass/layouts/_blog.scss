@@ -19,6 +19,43 @@
   }
 }
 
+.weblog-navigation {
+  .list-header,
+  .subnav {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      border-left: 1px solid var(--border-color);
+      pointer-events: none;
+    }
+  }
+
+  .list-header {
+    margin-bottom: 0;
+
+    &::before {
+      top: 16px;
+      bottom: -1px;
+      width: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+  }
+
+  .subnav {
+    padding: 20px 0 0 35px;
+
+    &::before {
+      top: 0;
+      width: 40px;
+      height: 31px;
+      border-bottom: 1px solid var(--border-color);
+    }
+  }
+}
+
 .subnav {
   display: flex;
   gap: 16px;
