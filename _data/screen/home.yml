@@ -32,3 +32,15 @@ home:
         clear ------------- Clear the terminal screen (or press Esc)
         date -------------- Print the system date and time
         help -------------- Print this menu
+      extra:
+        theme: "Show or change the theme"
+        lang: "List or switch languages"
+        ls: "List pages in the site menu"
+        cd: "Open a path listed by ls"
+        pwd: "Print the current path"
+        whoami: "Print the terminal user"
+        hostname: "Print the terminal hostname"
+        history: "List commands in this session"
+    messages:
+      unknown_language: "Unknown language. Available languages:"
+      unknown_destination: "Unknown destination. Available paths:"

@@ -59,21 +59,31 @@ home:
 
 ### Built-in commands
 
-The commands are part of the theme. You cannot add new commands from the configuration. You can change the
-text that describes them in `help.menu`.
+The theme defines the commands. The configuration controls the help text.
 
 | Command    | What it does                                                    |
 | ---------- | --------------------------------------------------------------- |
-| `help`     | Prints the list from `help.menu`                                |
+| `help`     | Prints the available commands and their descriptions                                |
 | `about`    | Prints the content of `index.md`                                |
 | `socials`  | Prints the links from [`socials.yml`](#social-links)            |
 | `date`     | Prints the current date and time                                |
 | `clear`    | Clears the screen. `Esc` does the same                          |
+| `theme [light\|dark\|toggle\|auto]` | Show the current theme, save a choice, or return to the system preference with `auto`. |
+| `lang [code]` | List configured languages or follow the language selector's link. Codes such as `pt-BR` and `pt_BR` are equivalent. |
+| `ls` | List links to the home page and the destinations in the main menu. |
+| `cd [path]` | Open a path shown by `ls`. Use `cd` or `cd ~` to return to the current language's home. |
+| `pwd` | Show the current URL path, including the base URL prefix. |
+| `whoami` | Show the configured terminal user. |
+| `hostname` | Show the configured terminal hostname. |
+| `history` | Show the numbered command history for the current page, including the current call. Reloading or navigating resets it. |
+
+Configure the new help descriptions in `home.terminal.help.extra` and the language and path errors in
+`home.terminal.messages`. Put translated values in the corresponding language's `home.yml`.
+Clearing the screen leaves the session history available with the arrow keys.
 
 Activate the terminal title to maximize or restore it. The terminal works on small screens, and the text view is available when the terminal or JavaScript is disabled. Use ↑ and ↓ to recall commands.
 
-> Keep the `help.menu` text in line with the commands above. If you remove a command from the text, visitors will
-> not see it in `help`, but the command still works.
+The terminal appends the new commands to older `help.menu` definitions. An existing entry for one of those commands keeps its description.
 
 ## Avatar
 

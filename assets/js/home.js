@@ -39,6 +39,25 @@ document.addEventListener("DOMContentLoaded", () => {
     focusInput();
   }
 
+  const commandHelp = {
+    theme: {{ home.terminal.help.extra.theme | default: 'Show or change the theme' | jsonify }},
+    lang: {{ home.terminal.help.extra.lang | default: 'List or switch languages' | jsonify }},
+    ls: {{ home.terminal.help.extra.ls | default: 'List pages in the site menu' | jsonify }},
+    cd: {{ home.terminal.help.extra.cd | default: 'Open a path listed by ls' | jsonify }},
+    pwd: {{ home.terminal.help.extra.pwd | default: 'Print the current path' | jsonify }},
+    whoami: {{ home.terminal.help.extra.whoami | default: 'Print the terminal user' | jsonify }},
+    hostname: {{ home.terminal.help.extra.hostname | default: 'Print the terminal hostname' | jsonify }},
+    history: {{ home.terminal.help.extra.history | default: 'List commands in this session' | jsonify }}
+  };
+
+  function printHelpEntry(block, name, description) {
+    const line = appendLine(block, "");
+    const command = document.createElement("span");
+    command.className = "terminal-dim";
+    command.textContent = name.padEnd(10, "·");
+    line.append(command, " " + description);
+  }
+
   function printHelp(block) {
     const description = document.createElement("div");
     description.className = "help-description";
@@ -54,20 +73,76 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const menu = {{ home.terminal.help.menu | default: '' | jsonify }};
-    menu.trimEnd().split("\n").forEach((entry) => {
+    const documented = new Set();
+    menu.trimEnd().split("\n").filter(Boolean).forEach((entry) => {
       const parts = /^([\w-]+)\s+-{2,}\s+([^<>]+)$/.exec(entry);
-      const line = document.createElement("p");
       if (parts) {
-        const command = document.createElement("span");
-        command.className = "terminal-dim";
-        command.textContent = parts[1].padEnd(10, "·");
-        line.append(command, " " + parts[2]);
+        documented.add(parts[1].toLowerCase());
+        printHelpEntry(block, parts[1], parts[2]);
       } else {
-        // Custom help entries have historically accepted HTML from the site configuration.
-        line.innerHTML = entry;
+        // Custom help entries may contain HTML from the site configuration.
+        appendLine(block, "").innerHTML = entry;
       }
-      block.appendChild(line);
     });
+    Object.keys(commandHelp).forEach((name) => {
+      if (!documented.has(name)) printHelpEntry(block, name, commandHelp[name]);
+    });
+  }
+
+  function themeCommand(block, argument) {
+    const root = document.documentElement;
+    const mode = argument.toLowerCase();
+    if (["light", "dark", "toggle", "auto"].includes(mode)) {
+      const target = mode === "toggle" ? (root.dataset.theme === "dark" ? "light" : "dark") : mode;
+      document.dispatchEvent(new CustomEvent("rawfeed:theme", { detail: target }));
+    } else {
+      appendLine(block, "theme [light|dark|toggle|auto]", "terminal-dim");
+    }
+    appendLine(block, root.dataset.theme);
+  }
+
+  function languageCommand(block, argument) {
+    const normalize = (code) => code.toLowerCase().replace(/_/g, "-");
+    const current = document.documentElement.lang;
+    const requested = normalize(argument);
+    const links = Array.from(document.querySelectorAll(".lang-switch a[hreflang]"));
+    const target = links.find((link) => normalize(link.hreflang) === requested);
+    if (target) {
+      window.location.assign(target.href);
+      return;
+    }
+    if (requested && requested !== normalize(current)) {
+      appendLine(block, {{ home.terminal.messages.unknown_language | default: 'Unknown language. Available languages:' | jsonify }});
+    }
+    appendLine(block, current);
+    if (requested !== normalize(current)) {
+      links.forEach((link) => appendLine(block, link.hreflang + " — " + link.textContent.trim()));
+    }
+  }
+
+  const homeLink = document.querySelector(".navigation .topline a");
+  const pages = [homeLink].concat(Array.from(document.querySelectorAll(".navigation .menu a[href]")))
+    .filter((link) => link && link.origin === window.location.origin);
+
+  function listPages(block) {
+    pages.forEach((page) => {
+      const link = document.createElement("a");
+      link.href = page.href;
+      link.textContent = page.pathname;
+      appendLine(block, "").append(link, " — " + page.textContent.trim());
+    });
+  }
+
+  function changePage(block, argument) {
+    const path = (value) => value.replace(/\/+$/, "") || "/";
+    const target = !argument || argument === "~" ? homeLink
+      : pages.find((link) => path(link.pathname) === path(argument));
+    if (target) {
+      if (target.href !== window.location.href) window.location.assign(target.href);
+      return;
+    }
+    appendLine(block, {{ home.terminal.messages.unknown_destination | default: 'Unknown destination. Available paths:' | jsonify }});
+    listPages(block);
   }
 
   function dateShow() {
@@ -85,8 +160,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function run(raw) {
-    const cmd = raw.trim().toLowerCase();
-    if (cmd === "clear") {
+    const [name = "", ...args] = raw.trim().split(/\s+/);
+    const cmd = name.toLowerCase();
+    const argument = args.join(" ");
+    const command = argument && cmd !== "theme" && cmd !== "lang" && cmd !== "cd"
+      ? raw.trim().toLowerCase() : cmd;
+    if (command === "clear") {
       clear();
       return;
     }
@@ -103,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
     historyIndex = history.length;
     draft = "";
 
-    switch (cmd) {
+    switch (command) {
       case "help":
         printHelp(block);
         break;
@@ -115,13 +194,37 @@ document.addEventListener("DOMContentLoaded", () => {
         if (socials) block.appendChild(socials.content.cloneNode(true));
         else appendLine(block, {{ home.terminal.no_socials | jsonify }});
         break;
+      case "theme":
+        themeCommand(block, argument);
+        break;
+      case "lang":
+        languageCommand(block, argument);
+        break;
+      case "ls":
+        listPages(block);
+        break;
+      case "cd":
+        changePage(block, argument);
+        break;
+      case "pwd":
+        appendLine(block, window.location.pathname);
+        break;
+      case "whoami":
+        appendLine(block, {{ home.terminal.user | jsonify }});
+        break;
+      case "hostname":
+        appendLine(block, {{ home.terminal.hostname | jsonify }});
+        break;
+      case "history":
+        history.forEach((entry, index) => appendLine(block, (index + 1) + "  " + entry));
+        break;
       case "date":
         appendLine(block, dateShow());
         break;
       case "":
         break;
       default:
-        appendLine(block, cmd + {{ home.terminal.error | jsonify }});
+        appendLine(block, command + {{ home.terminal.error | jsonify }});
     }
     output.appendChild(block);
     input.value = "";

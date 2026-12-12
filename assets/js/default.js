@@ -169,22 +169,31 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const systemTheme = () => (darkQuery && darkQuery.matches ? 'dark' : 'light');
 
-    setTheme(savedTheme() || systemTheme());
+    let preference = savedTheme();
+    setTheme(preference || systemTheme());
 
-    // change theme on click
-    toggleButton.addEventListener('click', () => {
-      const current = root.getAttribute('data-theme');
-      const next = current === 'light' ? 'dark' : 'light';
-      setTheme(next);
-      try { localStorage.setItem('theme', next); } catch (error) {
-        // The toggle still works if storage is unavailable.
+    function chooseTheme(value) {
+      preference = value === 'auto' ? null : value;
+      setTheme(preference || systemTheme());
+      try {
+        if (preference) localStorage.setItem('theme', preference);
+        else localStorage.removeItem('theme');
+      } catch (error) {
+        // The choice still applies to this page when storage is unavailable.
       }
+    }
+
+    toggleButton.addEventListener('click', () => {
+      chooseTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
     });
 
-    // follow the system while the visitor has not chosen
+    document.addEventListener('rawfeed:theme', (event) => {
+      if (['light', 'dark', 'auto'].includes(event.detail)) chooseTheme(event.detail);
+    });
+
     if (darkQuery && darkQuery.addEventListener) {
       darkQuery.addEventListener('change', () => {
-        if (!savedTheme()) setTheme(systemTheme());
+        if (!preference) setTheme(systemTheme());
       });
     }
   }
