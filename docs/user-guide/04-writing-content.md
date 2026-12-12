@@ -38,6 +38,7 @@ title: "My first post"
 description: "A short summary, used in the list of posts and in SEO tags."
 date: 2026-12-09 10:30:00 -0300
 update_date: 2026-12-10 08:15:00 -0300
+categories: [jekyll]
 tags: [notes, jekyll]
 comments: false
 toc:

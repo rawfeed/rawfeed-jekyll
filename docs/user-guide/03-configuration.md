@@ -57,14 +57,14 @@ This file holds the global settings. Changes apply to the whole site after the n
 | `author`                    | your name          | Author for SEO meta tags. The theme also copies it into the index files (see below). |
 | `layout.language.default`   | `"en-US"`          | Language of the files at the root (`_posts`, `_pages`, `_data/screen` and so on). Its pages have no prefix in the address. |
 | `layout.language.available` | commented out     | Other languages, for example `["pt-br", "es-es"]`. Each one is served under `/<code>/`. See [Languages](15-languages.md). |
-| `default.separator`         | `⨟`                | Character placed between menu items and social links.                            |
-| `default.width`             | `860`              | Content width in pixels.                                                         |
-| `default.background_focus`  | `true`             | Puts the content of pages, posts and donate on a bordered background box (screens 600 px and wider). |
+| `default.separator`         | `⨟`                | Character used between social links and other content lists.                            |
+| `default.width`             | `920`              | Content width in pixels.                                                         |
+| `default.background_focus`  | `false`             | Puts the content of pages, posts and donate on a bordered background box (screens 600 px and wider). |
 | `default.rounding`          | `false`            | Set to `true` for rounded corners on boxes and images.                           |
-| `default.user_select`       | `none`             | `none` blocks text selection on the page. `text` allows it.                      |
-| `default.font.style`        | `monospace`        | Font family. Other options are listed in the file comments.                      |
-| `default.font.size`         | `16.34px`          | Base font size.                                                                  |
-| `default.font.spacing`      | `-0.05em`          | Letter spacing.                                                                  |
+| `default.user_select`       | `text`             | `none` blocks text selection on the page. `text` allows it.                      |
+| `default.font.style`        | IBM Plex Mono, DejaVu Sans Mono, Consolas, monospace        | Font family. Other options are listed in the file comments.                      |
+| `default.font.size`         | `16px`          | Base font size.                                                                  |
+| `default.font.spacing`      | `normal`          | Letter spacing.                                                                  |
 | `content.github_alerts`     | `false`            | `true` turns `> [!NOTE]` style blockquotes into alert boxes. See [Writing content](04-writing-content.md). |
 | `content.heading_anchors`   | `false`            | `true` adds a `#` link next to the h2 to h4 headings.                            |
 | `feeds.json`, `feeds.tags`, `feeds.languages` | `false` | Extra feeds: JSON Feed, one feed per tag, one per language. See [Blog](07-blog.md#more-feeds). |
@@ -82,8 +82,7 @@ Other available values are `'Ubuntu', sans-serif`, `'Inconsolata', monospace`, `
 
 These fonts are part of the theme (`assets/fonts/`, latin and latin-ext characters) and are served from your own site:
 there is no request to Google Fonts. Only the family you choose is loaded, and a font file is downloaded only when the
-page uses it. With the default `monospace`, no font file is loaded. Dates and descriptions use `SUSE Mono`, and the home
-terminal uses `Inconsolata`; both are small. The fonts are under the SIL Open Font License (Ubuntu: Ubuntu Font Licence);
+page uses it. The default stack uses fonts installed on the visitor’s device and falls back to the browser’s monospace font. The fonts are under the SIL Open Font License (Ubuntu: Ubuntu Font Licence);
 each folder has a copy of its licence. Ubuntu comes in the weights 300, 400, 500 and 700, with italic at 400 and 700.
 To use another font, add its `@font-face` rules in `assets/css/custom.css` and its host to `head.csp` if it is external.
 

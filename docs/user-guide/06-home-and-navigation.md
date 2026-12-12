@@ -27,15 +27,16 @@ home:
     user: "rawfeed"        # text of the prompt
     hostname: "linux"       # text of the prompt
     signal: "#"            # prompt symbol
-    welcome: " type 'help'"
+    welcome: "type 'help'"
+    show_about_on_start: false
     error: ": command not found."
     no_socials: "No socials found"
     help:
       description: |
         Use the commands below:
       commands:
-        title: "Commands:"
-        description: "Description:"
+        title: ""
+        description: ""
       menu: |
         about ------------- A brief summary about 'rawfeed'
         socials ----------- Links to my active social networks
