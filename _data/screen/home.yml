@@ -8,7 +8,7 @@ home:
     hostname: "linux"
     signal: "#"
     welcome: "type 'help'"
-    show_about_on_start: false # true shows the about content above the first prompt
+    show_about_on_start: false # true prints the about content after a startup prompt
     label: "/dev/tty — terminal"
     input_label: "Terminal command"
     clear: "clear"

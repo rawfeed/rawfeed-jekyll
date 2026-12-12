@@ -159,6 +159,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function createPrompt() {
+    const echo = document.createElement("span");
+    echo.className = "prompt";
+    echo.textContent = prompt.textContent;
+    return echo;
+  }
+
+  function aboutContent() {
+    return document.getElementById("home-content").content.cloneNode(true);
+  }
+
+  function showStartupAbout() {
+    const block = document.createElement("div");
+    block.appendChild(aboutContent());
+    const echo = createPrompt();
+    const first = block.firstElementChild;
+    if (first && first.tagName === "P") {
+      first.prepend(echo, " ");
+    } else {
+      const line = document.createElement("p");
+      line.appendChild(echo);
+      block.prepend(line);
+    }
+    output.appendChild(block);
+  }
+
   function run(raw) {
     const [name = "", ...args] = raw.trim().split(/\s+/);
     const cmd = name.toLowerCase();
@@ -173,10 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const block = document.createElement("div");
     block.className = "terminal-block";
     const line = appendLine(block, "");
-    const pastPrompt = document.createElement("span");
-    pastPrompt.className = "prompt";
-    pastPrompt.textContent = prompt.textContent;
-    line.append(pastPrompt, cmd ? " " + raw.trim() : "");
+    line.append(createPrompt(), cmd ? " " + raw.trim() : "");
 
     if (cmd) history.push(raw);
     historyIndex = history.length;
@@ -187,7 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
         printHelp(block);
         break;
       case "about":
-        block.appendChild(document.getElementById("home-content").content.cloneNode(true));
+        block.appendChild(aboutContent());
         break;
       case "socials":
         appendLine(block, {{ socials.description.terminal.command.description | default: '' | jsonify }}, "terminal-dim");
@@ -265,6 +288,8 @@ document.addEventListener("DOMContentLoaded", () => {
     button.addEventListener("click", () => run(button.dataset.cmd));
   });
   terminal.querySelector(".terminal-clear").addEventListener("click", clear);
+
+  if ({{ home.terminal.show_about_on_start | jsonify }} === true) showStartupAbout();
 
   home.hidden = false;
   home.nextElementSibling.hidden = true;

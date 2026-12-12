@@ -24,11 +24,7 @@ layout: default
       </div>
 
       <div id="screen" class="terminal-screen" role="region" aria-labelledby="terminal-label" tabindex="0">
-        <div class="terminal-history" role="log">
-          {%- if home.terminal.show_about_on_start == true -%}
-            <div class="terminal-block">{{ terminal_about }}</div>
-          {%- endif -%}
-        </div>
+        <div class="terminal-history" role="log"></div>
         <form class="inputline">
           <label class="prompt" for="terminal-command">[{{ terminal_host | escape }} ~]{{ home.terminal.signal | escape }}</label>
           <input id="terminal-command" class="input" type="text" autocomplete="off" autocorrect="off"

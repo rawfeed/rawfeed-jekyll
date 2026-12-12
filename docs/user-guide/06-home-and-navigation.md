@@ -50,7 +50,7 @@ home:
 | `enable`                    | `true` shows the terminal on the home page.                                 |
 | `user`, `hostname`, `signal`| Parts of the terminal prompt.                                               |
 | `welcome`                   | Placeholder shown in the command input.                      |
-| `show_about_on_start` | Set to `true` to show the same content as the `about` command above the first prompt. Defaults to `false`. |
+| `show_about_on_start` | Set to `true` to print the `about` content after a startup prompt, followed by an editable prompt. Defaults to `false`. |
 | `error`                     | Text printed after an unknown command name.                                 |
 | `no_socials`                | Text printed by `socials` when no links are set.                            |
 | `help.description`          | Introduction line shown above the help list.                                |
