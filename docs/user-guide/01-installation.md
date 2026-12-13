@@ -40,11 +40,18 @@ It then:
 
 - checks the prerequisites for the chosen mode (local: Ruby >= 3.0, `gem`, `node`, `npm`, ImageMagick,
   installing Bundler if it is missing; Docker: `docker` and `docker compose`);
-- clones the starter project with `--depth=1` and removes its `.git` folder;
+- clones the starter project with `--depth=1` and removes its `.git` folder, so your site starts without the starter's Git history;
 - runs `npm install` (local mode) or `docker compose build` (Docker mode).
 
 When it finishes, it prints the next step: `npm run serve` for local mode, or `docker compose up` for
 Docker mode. The script stops if the target folder already exists.
+
+To skip the questions, pass the mode and destination after `--`:
+
+```sh
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --local my-site
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --docker my-site
+```
 
 ## Option 2: Manual installation (local)
 

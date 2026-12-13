@@ -37,19 +37,19 @@
 
 ## Quick start
 
-### Use the starter project
+### Install a site (recommended)
 
-Install Git, Ruby 3.0 or newer, Bundler 2 or newer, Node.js/npm, and ImageMagick (used by production image optimization). Then run:
+Install curl, Git, Ruby 3.0 or newer, Bundler 2 or newer, Node.js/npm, and ImageMagick (used by production image optimization). Run this in the directory where you want the site created:
 
 ```sh
-git clone --depth=1 https://github.com/rawfeed/rawfeed-jekyll-starter.git my-site
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)"
 cd my-site
-rm -rf .git
-npm install
 npm run serve
 ```
 
-Open [http://localhost:4000](http://localhost:4000). `npm run serve` starts Jekyll with drafts and LiveReload. To build for production, run `npm run build`; generated files are placed in `_site/`.
+The installer asks whether to use local Ruby or Docker, then asks for a destination (default: `my-site`). It creates a ready-to-use site without the starter repository's Git history and prepares its dependencies. Open [http://localhost:4000](http://localhost:4000). `npm run serve` starts Jekyll with drafts and LiveReload. To build for production, run `npm run build`; generated files are placed in `_site/`.
+
+To skip the prompts, pass the mode and destination after `--`, for example `sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --docker my-site`.
 
 Set `url` and `baseurl` in `_config.yml` before publishing. Configure appearance, navigation, integrations, and interface labels in `_data/`. Write posts in `_posts/`, drafts in `_drafts/`, pages in `_pages/`, and gallery entries in `_pixels/`.
 
