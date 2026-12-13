@@ -1,79 +1,106 @@
 <!-- markdownlint-disable MD033 -->
 <!-- markdownlint-disable MD041 -->
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/rawfeed/assets/refs/heads/main/logo/logo.png" alt="Rawfeed" width="150">
+<div align="center">
+  <img src="https://raw.githubusercontent.com/rawfeed/rawfeed-brand/refs/heads/main/SVG/rawfeed-mark.svg" alt="RAWFeed" width="120">
   <br>
-  <small>rawfeed-jekyll — A raw Jekyll theme for minimalists.</small>
+  <strong>Jekyll</strong>
+  <br><br>
+  <sub>A minimalist Jekyll theme, site framework, and CLI for blogs and personal sites.</sub>
   <br><br>
   <a href="https://badge.fury.io/rb/rawfeed"><img src="https://badge.fury.io/rb/rawfeed.svg?icon=si%3Arubygems" alt="Gem Version" height="18"></a>
-  <a href="https://github.com/rawfeed/rawfeed-jekyll/actions/workflows/ci.yml" target="_blank"><img src="https://github.com/rawfeed/rawfeed-jekyll/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://rubygems.org/gems/rawfeed" target="_blank"><img src="https://img.shields.io/gem/dt/rawfeed?label=downloads" alt="RubyGems Downloads"></a>
-  <a href="https://rubygems.org/gems/rawfeed" target="_blank"><img src="https://img.shields.io/badge/ruby-%3E%3D%203.0-ruby" alt="Ruby >= 3.0"></a>
-  <a href="LICENSE" target="_blank"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
+  <a href="https://github.com/rawfeed/rawfeed-jekyll/actions/workflows/ci.yml"><img src="https://github.com/rawfeed/rawfeed-jekyll/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://rubygems.org/gems/rawfeed"><img src="https://img.shields.io/gem/dt/rawfeed?label=downloads" alt="RubyGems downloads"></a>
+  <a href="https://www.ruby-lang.org/"><img src="https://img.shields.io/badge/Ruby-%3E%3D%203.0-ruby" alt="Ruby 3.0 or newer"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license"></a>
   <br>
-  <a href="https://github.com/rawfeed/rawfeed-jekyll/issues" target="_blank"><img src="https://img.shields.io/github/issues/rawfeed/rawfeed-jekyll" alt="GitHub Issues"></a>
-  <a href="https://github.com/rawfeed/rawfeed-jekyll/pulls" target="_blank"><img src="https://img.shields.io/github/issues-pr/rawfeed/rawfeed-jekyll" alt="GitHub Pull Requests"></a>
-  <a href="https://www.rubydoc.info/gems/rawfeed" target="_blank"><img src="https://img.shields.io/badge/docs-rubydoc-blue" alt="RubyDoc"></a>
+  <a href="https://github.com/rawfeed/rawfeed-jekyll/issues"><img src="https://img.shields.io/github/issues/rawfeed/rawfeed-jekyll" alt="GitHub issues"></a>
+  <a href="https://github.com/rawfeed/rawfeed-jekyll/pulls"><img src="https://img.shields.io/github/issues-pr/rawfeed/rawfeed-jekyll" alt="GitHub pull requests"></a>
+  <a href="https://www.rubydoc.info/gems/rawfeed"><img src="https://img.shields.io/badge/docs-rubydoc-blue" alt="RubyDoc"></a>
   <br><br>
-  <a href="https://rawfeed.github.io/rawfeed-jekyll" target="_blank">Documentation</a>
-</p>
+  <a href="https://rawfeed.github.io/rawfeed-jekyll/docs/">Documentation</a>
+</div>
 
 # rawfeed-jekyll
 
-**rawfeed-jekyll** is a batteries-included Jekyll framework and CLI for Ruby 3.x. It provides a modern workflow for site creation, theme distribution, content management, and gem-based package delivery.
+**rawfeed-jekyll** is a Jekyll theme and Ruby gem that includes a site framework and the `rawfeed` command line. Start with the [starter project](https://github.com/rawfeed/rawfeed-jekyll-starter) to get a ready-to-run site, or add the gem to an existing Jekyll project.
+
+## Features
+
+- Terminal-style home page with navigation and light/dark themes.
+- Blog with search, tags, categories, archive, pagination, reading time, related posts, and feeds.
+- Pixels photo gallery, resume, contact form, donate, and license pages.
+- Multiple languages, translated interface text, and commands for content translation.
+- Markdown helpers for alerts, details, tabs, images, video, charts, and social links.
+- `rawfeed` commands to create content, enable or disable sections, build, serve, back up, and check a site.
+- SEO metadata, sitemap, robots support, security headers, and optimized image formats.
+
+## Quick start
+
+### Use the starter project
+
+Install Git, Ruby 3.0 or newer, Bundler 2 or newer, Node.js/npm, and ImageMagick (used by production image optimization). Then run:
+
+```sh
+git clone --depth=1 https://github.com/rawfeed/rawfeed-jekyll-starter.git my-site
+cd my-site
+rm -rf .git
+npm install
+npm run serve
+```
+
+Open [http://localhost:4000](http://localhost:4000). `npm run serve` starts Jekyll with drafts and LiveReload. To build for production, run `npm run build`; generated files are placed in `_site/`.
+
+Set `url` and `baseurl` in `_config.yml` before publishing. Configure appearance, navigation, integrations, and interface labels in `_data/`. Write posts in `_posts/`, drafts in `_drafts/`, pages in `_pages/`, and gallery entries in `_pixels/`.
+
+### Use the gem in an existing site
+
+Install the gem and generate the starter files in a new directory:
+
+```sh
+gem install rawfeed
+rawfeed new my-site
+cd my-site
+bundle install
+bundle exec rawfeed serve
+```
+
+See [Installation](docs/user-guide/01-installation.md) for Docker setup, the interactive installer, and available options.
+
+## Commands
+
+The starter provides npm shortcuts for the Ruby CLI. Use `npm run rawfeed -- <command>` for the full command set, or `bundle exec rawfeed <command>` in any site with the gem installed.
+
+```sh
+npm run create:draft
+npm run create:page
+npm run rawfeed -- help
+npm run build
+npm run rawfeed -- doctor
+```
+
+Run `npm run rawfeed -- help` or `bundle exec rawfeed help` to see available commands. The [CLI guide](docs/user-guide/02-cli.md) explains arguments and behavior.
 
 ## Documentation
 
-- [User guide](docs/user-guide/README.md): installation, CLI, configuration, content, deployment
-- [Developer guide](docs/developer-guide/README.md): environment, running and testing the theme, releasing
+- [User guide](docs/user-guide/README.md): installation, commands, configuration, content, and deployment
+- [Developer guide](docs/developer-guide/README.md): environment, theme development, tests, and releases
+- [Developer setup](DEVELOPMENT.md): concise local setup and project map
 
-The documentation is also published at [https://rawfeed.github.io/rawfeed-jekyll/docs/](https://rawfeed.github.io/rawfeed-jekyll/docs/).
+The docs are also published at [rawfeed.github.io/rawfeed-jekyll/docs](https://rawfeed.github.io/rawfeed-jekyll/docs/).
 
 ## Project resources
 
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- [CHANGELOG.md](CHANGELOG.md)
-- [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)
-- `.github/ISSUE_TEMPLATE/`
-- `.github/pull_request_template.md`
-- `.github/release_template.md`
-
-## Requirements
-
-| Required | Version | How to verify | How to install                    |
-| -------- | ------- | ------------- | --------------------------------- |
-| Ruby     | >= 3.0  | `ruby -v`     | [Ruby](https://www.ruby-lang.org) |
-| Gem      | >= 3.0  | `gem -v`      | Bundled with Ruby                 |
-| Bundler  | >= 2.0  | `bundler -v`  | `gem install bundler`             |
-
-## Install
-
-See [Installation](docs/user-guide/01-installation.md).
+- [Contributing](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md)
+- [Release checklist](RELEASE_CHECKLIST.md)
+- [Starter repository](https://github.com/rawfeed/rawfeed-jekyll-starter)
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete guide covering:
-
-- Contribution workflow and pull request rules
-- Release process and versioning
-- CI, changelog generation, and build instructions
-
-## Changelog
-
-The project changelog is maintained in [CHANGELOG.md](CHANGELOG.md).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow, test expectations, and release process.
 
 ## License
 
-This project is released under the terms of [this license](https://rawfeed.github.io/rawfeed-jekyll/license/).
-
-## Donate
-
-If you appreciate this project, consider supporting development.
-
-<div class="donate">
-  <a href="https://williamcanin.github.io/donate/" target="_blank">
-    <img width="160" height="100" src="https://williamcanin.github.io/assets/images/icons/donate.svg" alt="Donate"/>
-  </a>
-</div>
+rawfeed-jekyll is released under the [MIT License](LICENSE).
