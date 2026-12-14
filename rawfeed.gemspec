@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "open3"
 require_relative "lib/rawfeed/core/version"
 
 Gem::Specification.new do |spec|
@@ -24,52 +25,29 @@ Gem::Specification.new do |spec|
     assets/vendors/fuse.min.js
   ].freeze
 
-  # Include new source files when building the gem from a working checkout.
-  spec.files = `git ls-files --cached --others --exclude-standard -z`.split("\x0").select do |f|
-    next false if f.start_with?("assets/vendors/") && !vendor_files.include?(f)
+  include_dirs = %w[lib exe assets blog pixels _includes _layouts _sass _data _pixels _pages _posts]
+  include_files = %w[
+    Gemfile package.json .github/workflows/github-pages.yml.disabled
+    .gitlab/ci/gitlab-pages.yml .editorconfig .hidden .gitignore
+    404.html index.md _config.yml LICENSE README robots.txt
+  ]
 
-    # Directories we want to include (everything inside)
-    include_dirs = %w[
-      lib
-      exe
-      assets
-      blog
-      pixels
-      _includes
-      _layouts
-      _sass
-      _data
-      _pixels
-      _pages
-      _posts
-    ]
+  # Archive installations still load the gemspec through Bundler.
+  files = if File.exist?(File.join(__dir__, ".git"))
+            output, status = Open3.capture2("git", "-C", __dir__, "ls-files", "--cached",
+                                            "--others", "--exclude-standard", "-z")
+            raise "Cannot list files for rawfeed.gemspec" unless status.success?
 
-    # Specific files we want to include
-    include_files = %w[
-      Gemfile
-      package.json
-      .github/workflows/github-pages.yml.disabled
-      .gitlab/ci/gitlab-pages.yml
-      .editorconfig
-      .hidden
-      .gitignore
-      404.html
-      index.md
-      _config.yml
-      LICENSE
-      README
-      robots.txt
-    ]
+            output.split("\x00")
+          else
+            Dir.glob(["{#{include_dirs.join(',')}}/**/*", "{#{include_files.join(',')}}{,.txt,.md,.markdown}"],
+                     base: __dir__).select { |file| File.file?(File.join(__dir__, file)) }
+          end
+  spec.files = files.select do |file|
+    next false if file.start_with?("assets/vendors/") && !vendor_files.include?(file)
 
-    # Checks if it starts with any directory
-    matches_dir = include_dirs.any? { |d| f.start_with?("#{d}/") }
-
-    # Checks if it is a specific file (we can accept optional extension)
-    matches_file = include_files.any? do |file|
-      f == file || f =~ /^#{Regexp.escape(file)}\.(txt|md|markdown)$/i
-    end
-
-    matches_dir || matches_file
+    include_dirs.any? { |dir| file.start_with?("#{dir}/") } ||
+      include_files.any? { |name| file == name || file.match?(/^#{Regexp.escape(name)}\.(txt|md|markdown)$/i) }
   end
   spec.require_paths = ["lib"]
 

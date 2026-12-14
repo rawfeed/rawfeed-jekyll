@@ -34,6 +34,7 @@
     "pixels:enable": "bundle exec rawfeed pixels:enable",
     "pixels:disable": "bundle exec rawfeed pixels:disable",
     "minify": "bundle exec rawfeed minify",
+    "update": "ruby -e \"updater = 'lib/rawfeed/command/update.rb'; command = File.file?('rawfeed.gemspec') ? [RbConfig.ruby, updater] : ['bundle', 'exec', 'rawfeed', 'update']; exec(*command, *ARGV)\" --",
     "backup": "bundle exec rawfeed backup",
     "clean": "bundle exec rawfeed clean",
     "clean:cache": "bundle exec rawfeed clean:cache",

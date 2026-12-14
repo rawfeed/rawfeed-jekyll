@@ -39,6 +39,11 @@ module Rawfeed
         return
       end
 
+      if first_arg == "update"
+        require_relative "update"
+        return Rawfeed::Update.run(args)
+      end
+
       # rawfeed -a <agent> -lm: the models of an AI agent
       if %w[-a --agent].include?(first_arg)
         rest = [first_arg, *args]

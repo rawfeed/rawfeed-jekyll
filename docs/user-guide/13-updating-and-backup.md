@@ -5,27 +5,17 @@ defaults, how to restore the default pages, and how to create a backup of your s
 
 ## Update the theme
 
-The theme is a Ruby gem. Your site's `Gemfile` pins the version range:
+Run `npm run update` from the site root to install the latest stable GitHub release. It also works as `bundle exec rawfeed update`. The updater handles a Jekyll checkout and a site that uses the `rawfeed` gem. For a gem-based site, it updates the literal `rawfeed` version in `Gemfile` and resolves the bundle.
 
-```ruby
-gem "rawfeed", "~> X.Y.Z"
+Preview the planned changes with `npm run update -- --dry-run`. Configuration updates add newly introduced keys while retaining local values and keys removed by the site owner. Code edits are merged where possible. Conflicts stop the update before source files are applied. A successful update keeps a backup under `tmp/rawfeed-update-backup-*`, including a `changes.json` manifest of changed paths.
+
+A Jekyll checkout can run `npm run update` directly. To use `bundle exec rawfeed update`, configure the development bundle with `RAWFEED_DEV_PATH` pointing to the checkout. A gem-based site uses the npm command or `bundle exec rawfeed update` with its installed bundle. If a site does not yet have the update command, extract the latest release to a separate directory and run its updater against the site. Pass `--base` only when the installed-version archive is unavailable, using a pristine copy of that version:
+
+```sh
+ruby lib/rawfeed/command/update.rb --project /path/to/site --base /path/to/clean-installed-version
 ```
 
-1. Read the release notes first (see below).
-2. Change the version in the `Gemfile` to the new release, for example `"~> 1.0.4"`.
-3. Update the locked version and install it:
-
-   ```sh
-   bundle update rawfeed
-   ```
-
-4. Rebuild and check the site: `npm run serve` for a preview, then a production build.
-
-In a starter-based site, `npm install` runs `bundle install`, which installs the version range in the `Gemfile`.
-If the locked version does not change, run `bundle update rawfeed` as shown above.
-
-> **Note:** the gem version and the `Gemfile` line must match the release you read about. A version that does not
-> exist on RubyGems is reported by Bundler, see [Troubleshooting](14-troubleshooting.md#bundler-cannot-find-the-rawfeed-gem-version).
+`--base` must point to a pristine copy of the installed version. For gem-based sites, the updater stops if the `Gemfile` does not contain exactly one literal `rawfeed` version declaration.
 
 ## Check the release notes
 
@@ -39,8 +29,7 @@ your site may need an edit.
 
 ## Compare your data files with the new defaults
 
-Updates can add keys to the `_data/` files, and a few defaults change between versions. Your files are not
-overwritten, so the new keys are missing until you add them. Compare your files with the starter's files:
+The automatic updater adds newly introduced keys in `_data/` files and preserves your configured values. Use this manual comparison when you want to review or apply data changes yourself, or when a version change cannot be handled automatically:
 
 1. Clone the starter repository to a temporary folder:
 
