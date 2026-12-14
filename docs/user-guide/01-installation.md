@@ -23,83 +23,24 @@ container.
 > ImageMagick is used by `rawfeed minify` to optimize the images in `_site/` during a production build.
 > Local development works without it, but the minify step exits with an install hint when it is missing.
 
-## Option 1: One-line interactive installer (recommended)
+## Install a site
 
-Run this command in the folder where you want the site to be created:
+Run the installer from the directory where you want the site created:
 
 ```sh
-sh -c "$(curl -fsSL https://rawfeed.github.io/rawfeed-jekyll/setup.sh)"
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)"
 ```
 
-The script asks two questions:
+The installer asks whether to run the site locally or with Docker, then asks for the destination directory. The default is `my-site`. It checks the selected mode's requirements, creates the site without the starter repository's Git history, and installs dependencies. The destination must not already exist.
 
-1. **Mode**: `[1] Local` or `[2] Docker`.
-2. **Site name**: the folder name for your site. The default is `my-site`. Spaces are replaced with `-`.
-
-It then:
-
-- checks the prerequisites for the chosen mode (local: Ruby >= 3.0, `gem`, `node`, `npm`, ImageMagick,
-  installing Bundler if it is missing; Docker: `docker` and `docker compose`);
-- clones the starter project with `--depth=1` and removes its `.git` folder, so your site starts without the starter's Git history;
-- runs `npm install` (local mode) or `docker compose build` (Docker mode).
-
-When it finishes, it prints the next step: `npm run serve` for local mode, or `docker compose up` for
-Docker mode. The script stops if the target folder already exists.
-
-To skip the questions, pass the mode and destination after `--`:
+When the installer finishes, enter the project directory and run the command for the selected mode:
 
 ```sh
-sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --local my-site
-sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --docker my-site
-```
-
-## Option 2: Manual installation (local)
-
-Clone the starter, remove its Git history, and install the dependencies:
-
-```sh
-git clone --depth=1 https://github.com/rawfeed/rawfeed-jekyll-starter.git "my-site"
 cd my-site
-rm -rf .git
-npm install        # runs `bundle install`
-npm run serve      # http://localhost:4000
+npm run serve
 ```
 
-`npm install` runs `bundle install` for you through the `install` script of the starter's `package.json`.
-The starter's npm scripts are thin wrappers around the Ruby CLI. See [CLI](02-cli.md) for the commands.
-
-## Option 3: Manual installation (Docker)
-
-Clone the starter the same way, then build and start the container:
-
-```sh
-git clone --depth=1 https://github.com/rawfeed/rawfeed-jekyll-starter.git "my-site"
-cd my-site
-rm -rf .git
-docker compose up --build
-```
-
-The Compose service is named `jekyll`. Dependencies (Bundler gems and npm packages) are installed during the
-Docker build. If you add gems or packages later, rebuild the image.
-
-### Useful Docker commands
-
-```sh
-# Run a one-off command (for example, create a draft post)
-docker compose run --rm jekyll npm run create:draft
-
-# Build the site without serving it
-docker compose run --rm jekyll npm run build
-
-# Rebuild the image after adding gems or packages
-docker compose build
-
-# Stop the containers
-docker compose down
-
-# Full reset: remove volumes and rebuild from scratch
-docker compose down -v && docker compose up --build
-```
+For Docker mode, run `docker compose up` instead of `npm run serve`. The site is available at `http://localhost:4000`.
 
 ## Option 4: Alternative with the `rawfeed` gem
 
