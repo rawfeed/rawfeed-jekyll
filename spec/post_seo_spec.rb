@@ -27,7 +27,7 @@ RSpec.describe "Post and head templates" do
   it "uses update_date for dt-modified and dateModified" do
     ThemeSite.build(config: "timezone: UTC", posts: { "2025-01-02-a.md" => post("update_date: 2025-03-04 11:00:00 +0000") }) do |site|
       html = site.read("blog/a/index.html")
-      expect(html).to match(/class="dt-modified"\s+datetime="2025-03-04T11:00:00\+00:00"/)
+      expect(html).to match(/class="post-meta__value dt-modified"\s+datetime="2025-03-04T11:00:00\+00:00"/)
       expect(json_ld(html)["dateModified"]).to eq("2025-03-04T11:00:00+00:00")
       expect(json_ld(html)["datePublished"]).to eq("2025-01-02T10:00:00+00:00")
     end
@@ -45,6 +45,35 @@ RSpec.describe "Post and head templates" do
     ThemeSite.build(config: "timezone: UTC", posts: { "2025-01-02-a.md" => post }) do |site|
       html = site.read("blog/a/index.html")
       expect(html).to match(%r{<title>\s*Using GitHub with Jekyll\s*\|})
+    end
+  end
+end
+
+RSpec.describe "Page metadata" do
+  it "uses the same styles as posts and keeps the two timestamps distinct" do
+    page = <<~MD
+      ---
+      layout: page
+      title: Example
+      permalink: /example/
+      date: 2025-01-02 10:00:00 +0000
+      update_date: 2025-03-04 11:00:00 +0000
+      ---
+      Example body
+    MD
+    undated = page.gsub(/^.*date:.*\n/, "").sub("/example/", "/undated/")
+    data = {
+      "screen/pt-br/blog.yml" => "blog:\n  post:\n    date_label: Publicado em\n",
+      "screen/pt-br/page.yml" => "page:\n  updated_on: Atualizado em\n"
+    }
+    pages = { "example.md" => page, "undated.md" => undated, "pt-br/example.md" => page }
+    ThemeSite.build(config: "timezone: UTC", pages: pages, data: data) do |site|
+      html = site.read("example/index.html")
+      expect(html).to include('class="page-content markdown-content"', 'class="post-meta page-meta"')
+      expect(html).to include('class="post-meta__value dt-published" datetime="2025-01-02T10:00:00+00:00"')
+      expect(html).to include('class="post-meta__value dt-modified" datetime="2025-03-04T11:00:00+00:00"')
+      expect(site.read("undated/index.html")).not_to include("dt-published", "dt-modified")
+      expect(site.read("pt-br/example/index.html")).to include("Publicado em", "Atualizado em")
     end
   end
 end
@@ -115,8 +144,8 @@ RSpec.describe "Post accessibility structure" do
     two = one.sub("title: A", "title: B").sub("2025-01-01", "2025-01-02")
     ThemeSite.build(config: "timezone: UTC", posts: { "2025-01-01-a.md" => one, "2025-01-02-b.md" => two }) do |site|
       html = site.read("blog/a/index.html")
-      list = html[%r{<ul class="tag-list">.*?</ul>}m]
-      expect(list.gsub(%r{<li\b.*?</li>}m, "").gsub(/\s+/, "")).to eq('<ulclass="tag-list"></ul>')
+      list = html[%r{<ul class="post-tags">.*?</ul>}m]
+      expect(list.gsub(%r{<li\b.*?</li>}m, "").gsub(/\s+/, "")).to eq('<ulclass="post-tags"></ul>')
       expect(html).to include('<h2 class="related-posts-title">')
       expect(html).not_to include("<h3")
     end

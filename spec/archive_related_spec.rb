@@ -59,9 +59,11 @@ RSpec.describe "Archive, categories and related posts" do
     end
   end
 
-  it "ships both pages unpublished" do
+  it "ships published archive and category indexes under the blog" do
     %w[archive categories].each do |name|
-      expect(File.read(File.join(ThemeSite::ROOT, "_pages/#{name}.md"))).to match(/^published: false/)
+      source = File.read(File.join(ThemeSite::ROOT, "_pages/#{name}.md"))
+      expect(source).to match(/^published: true/)
+      expect(source).to include("permalink: /blog/#{name}/")
     end
   end
 
@@ -69,7 +71,7 @@ RSpec.describe "Archive, categories and related posts" do
     generic = File.read(File.join(ThemeSite::ROOT, "_data/generic.yml"))
                   .sub(%(    default: "en-US"), %(    default: "en-US"\n    available: ["en-US", "pt-BR"]))
     pt = "---\nlayout: blog/post\ntitle: \"Em português\"\ndate: 2025-06-01 10:00:00 +0000\ntags: [x]\n---\nTexto\n"
-    archive = File.read(File.join(ThemeSite::ROOT, "_pages/archive.md")).sub("published: false", "published: true")
+    archive = pages.fetch("archive.md")
     ThemeSite.build(config: "timezone: UTC", data: { "generic.yml" => generic },
                     posts: { "2025-01-01-a.md" => post("Only in default", "2025-01-01", "[x]"), "pt-br/2025-06-01-p.md" => pt },
                     pages: { "archive.md" => archive, "pt-br/archive.md" => archive }) do |site|

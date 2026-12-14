@@ -3,7 +3,7 @@
   Requires the "assigned" and "contact/captcha" includes before it.
 {%- endcomment -%}
 
-<div class="contact-disabled{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
+<div class="contact-disabled markdown-content{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
 
   <h1 class="contact-disabled__title">Warning: Email form disabled</h1>
 

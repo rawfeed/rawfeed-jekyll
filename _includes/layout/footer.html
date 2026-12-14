@@ -18,7 +18,8 @@
 
 <footer class="footer">
   <div class="wrap">
-    <div class="footer-wrapper">{% include layout/social_icons.html position="footer" %}
+    {% include layout/social_icons.html position="footer" %}
+    <div class="footer-wrapper">
       {%- if footer.copyright -%}
         {%- assign year = site.time | date: '%Y' -%}
         {%- assign since = footer.copyright.since -%}

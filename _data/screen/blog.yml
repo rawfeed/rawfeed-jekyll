@@ -57,6 +57,7 @@ blog:
     related_posts:
       enable: true
       title: "related posts"
+    date_label: "Published on"
     updated_on: "Post updated on"
     tags_label: "tags" # label before the tag list of a post
     end_of_post: "end of post"

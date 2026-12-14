@@ -27,9 +27,11 @@ layout: default
         <div class="terminal-history" role="log"></div>
         <form class="inputline">
           <label class="prompt" for="terminal-command">[{{ terminal_host | escape }} ~]{{ home.terminal.signal | escape }}</label>
-          <input id="terminal-command" class="input" type="text" autocomplete="off" autocorrect="off"
-            autocapitalize="off" spellcheck="false" placeholder="{{ home.terminal.welcome | escape }}"
-            aria-label="{{ home.terminal.input_label | default: 'Terminal command' | escape }}">
+          <span class="terminal-input-wrap">
+            <input id="terminal-command" class="input" type="text" autocomplete="off" autocorrect="off"
+              autocapitalize="off" spellcheck="false" placeholder="{{ home.terminal.welcome | escape }}"
+              aria-label="{{ home.terminal.input_label | default: 'Terminal command' | escape }}">
+          </span>
         </form>
       </div>
       <div class="terminal-foot">

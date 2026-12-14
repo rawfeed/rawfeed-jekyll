@@ -4,7 +4,7 @@ layout: default
 
 {%- include assigned -%}
 
-{%- assign menu_separator = default.separator -%}
+{%- assign tags = page.tags | sort -%}
 
   <article
   id="post"
@@ -14,28 +14,19 @@ layout: default
   <div class="row">
 
     <header class="post-header">
-      <h1 class="post-title p-name" itemprop="name headline">»&nbsp;{{ page.title | escape }}</h1>
+      <h1 class="post-title p-name" itemprop="name headline"><span class="post-title__mark" aria-hidden="true">»</span><span>{{ page.title | escape }}</span></h1>
 
-      <div class="row post-meta">
-        <div class="col-sm d-flex justify-content-start">
-          <time
-            class="dt-published"
-            datetime="{{ page.date | date_to_xmlschema }}"
-            itemprop="datePublished">
-              {% datelang page.date %}
-          </time>
+      <div class="post-meta">
+        <div class="post-meta__item">
+          <span class="post-meta__label">{{ blog.post.date_label | default: 'Published on' | escape }}</span>
+          <time class="post-meta__value dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{% datelang page.date %}</time>
         </div>
-        <div class="col-sm d-flex justify-content-end">
-          {%- if page.author -%}
-            <span
-              itemprop="author"
-              itemscope
-              itemtype="http://schema.org/Person">
-              <span class="p-author h-card" itemprop="name">
-                {{ blog.post.author | default: "author" }}:&nbsp;{{ page.author | escape }}</span>
-            </span>
-          {%- endif -%}
-        </div>
+        {%- if page.author -%}
+          <div class="post-meta__item" itemprop="author" itemscope itemtype="http://schema.org/Person">
+            <span class="post-meta__label">{{ blog.post.author | default: 'author' | escape }}</span>
+            <span class="post-meta__value p-author h-card" itemprop="name">{{ page.author | escape }}</span>
+          </div>
+        {%- endif -%}
         {%- if blog.post.reading_time.enable -%}
           <div class="post-reading_time">
             [&nbsp;{{ page.content | reading_time }}&nbsp;]
@@ -45,42 +36,38 @@ layout: default
 
     </header>
 
-    <div class="post-content e-content" itemprop="articleBody">
+    <div class="post-content e-content markdown-content" itemprop="articleBody">
       {{ content }}
     </div>
 
-    {%- if page.update_date -%}
-      <div class="row post-modified">
-        <time
-          class="dt-modified"
-          datetime="{{ page.update_date | date_to_xmlschema }}"
-          itemprop="dateModified">
-          <strong>{{ blog.post.updated_on | default: "Post updated on" }}:</strong>&nbsp;
-          {%- datelang page.update_date %}
-        </time>
-      </div>
+    {%- if page.update_date or tags.size > 0 -%}
+      <footer class="post-footer">
+        <div class="post-meta">
+          {%- if page.update_date -%}
+            <div class="post-meta__item">
+              <span class="post-meta__label">{{ blog.post.updated_on | default: 'Post updated on' | escape }}</span>
+              <time class="post-meta__value dt-modified" datetime="{{ page.update_date | date_to_xmlschema }}" itemprop="dateModified">{% datelang page.update_date %}</time>
+            </div>
+          {%- endif -%}
+          {%- if tags.size > 0 -%}
+            <div class="post-meta__item post-footer__tags">
+              <span class="post-meta__label">{{ blog.post.tags_label | default: 'tags' | escape }}</span>
+              <ul class="post-tags">
+                {%- for tag in tags -%}
+                  {%- assign tag_slug = tag | slugify -%}
+                  <li class="post-tags__item">
+                    <a class="post-tags__link p-category" href="{{ tags_path | append: tag_slug | append: '/' | relative_url }}"><span class="post-tags__hash" aria-hidden="true">#</span>{{ tag | escape }}</a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </div>
+      </footer>
     {%- endif -%}
-
-    <div class="row post-tags">
-      <ul class="tag-list">
-        {%- assign tags = page.tags | sort -%}
-        <li class="tag-list__item"><strong>[{{ blog.post.tags_label | default: "tags" | with_class: "spacer" }}]:</strong></li>
-        {%- for tag in tags -%}
-          {%- assign tag_slug = tag | slugify -%}
-          <li class="tag-list__item">
-            <a class="tag-list__link" href="{{ tags_path | append: tag_slug | relative_url }}">
-              {{ tag | escape }}
-            </a>
-          </li>
-          <li class="tag-list__item" aria-hidden="true"><strong class="separator">{{ menu_separator }}</strong></li>
-        {%- endfor -%}
-      </ul>
-    </div>
-
   </div>
 
-  <div class="m-5 text-center">////&nbsp;{{ blog.post.end_of_post | default: "end of post" }}&nbsp;////
-</div>
+  <div class="post-end"><span>////&nbsp;{{ blog.post.end_of_post | default: 'end of post' }}&nbsp;////</span></div>
 
   <!-- Comments -->
   {%- include layout/disqus.html -%}
@@ -117,17 +104,19 @@ layout: default
     {%- endfor -%}
 
     {%- if related_posts.size > 0 -%}
-      <div class="row related-posts">
+      <div class="related-posts">
         <h2 class="related-posts-title">[&nbsp;{{ blog.post.related_posts.title | default: "related posts" }}&nbsp;]</h2>
 
         <ul class="related-posts-list">
           {%- for post in related_posts limit: 5 -%}
             <li class="related-posts-list__item">
-              <span class="related-posts-list__meta">{% datelang post.date %}</span>&nbsp;»&nbsp;
+              <time class="related-posts-list__meta" datetime="{{ post.date | date_to_xmlschema }}">{% datelang post.date %}</time>
+              <span class="related-posts-list__entry">
               <a class="related-posts-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
               {%- if post.draft -%}
                 <span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: "this is a draft" }}&nbsp;]</span>
               {%- endif -%}
+              </span>
             </li>
           {%- endfor -%}
         </ul>

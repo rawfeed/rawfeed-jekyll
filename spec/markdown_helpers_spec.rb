@@ -7,7 +7,7 @@ RSpec.describe "Markdown helpers" do
   def article(body, front: "")
     post = "---\nlayout: blog/post\ntitle: T\ndate: 2025-01-02 10:00:00 +0000\n#{front}tags: [x]\n---\n#{body}\n"
     ThemeSite.build(config: "timezone: UTC", posts: { "2025-01-02-a.md" => post }) do |site|
-      yield site.read("blog/a/index.html")[%r{<div class="post-content.*?</div>\s*(?=<div class="row post-tags"|<div class="row post-modified")}m]
+      yield site.read("blog/a/index.html")[%r{<div class="post-content.*?</div>\s*(?=<footer class="post-footer")}m]
     end
   end
 

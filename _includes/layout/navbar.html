@@ -42,7 +42,7 @@
       {%- else %} ~/{{ directory | remove_first: '/' | escape }}
       {%- endif -%}
     </span>
-    <div class="preferences">{% include layout/social_icons.html position="navbar" %}
+    <div class="preferences">
       {%- if multilang -%}
         {%- include layout/lang_switch.html -%}
         <span aria-hidden="true">·</span>
@@ -123,6 +123,7 @@
       {%- endif -%}
       <p class="description">{{ navbar.description | default: 'A batteries-included Jekyll framework and CLI' | escape }}</p>
     </div>
+    {%- include layout/social_icons.html position="navbar" -%}
   </div>
 
   <nav class="menu" role="navigation" aria-label="{{ navbar.menu.label | default: 'Main menu' | escape }}">

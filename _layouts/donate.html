@@ -17,7 +17,7 @@ layout: default
     {%- endif -%}
 
     <div class="row mt-5">
-      <div class="col donation__content">
+      <div class="col donation__content markdown-content">
         {{ content }}
       </div>
     </div>
@@ -38,7 +38,7 @@ layout: default
 
             <!-- INFO -->
             <div class="col-md-7 col-12">
-              <h1 class="mb-2 text-capitalize donation__service__name">{{ service.name }}</h1>
+              <h2 class="mb-2 text-capitalize donation__service__name">{{ service.name }}</h2>
               <p class="mb-4 donation__service__description">
                 {{ service.description | markdownify }}
               </p>

@@ -9,55 +9,31 @@
     <!-- head -->
     {%- include layout/head.html -%}
     <!-- head -->
-    <body>
+    <body class="resume-page">
       <div class="container-fluid">
         <!-- header -->
         {%- include layout/navbar.html -%}
         <!-- header -->
 
         {%- if resume.full_name == 'John A. Doe' -%}
-          <div class="row">
-            <p style="
-                text-align: center;
-                background-color: yellow;
-                color: black;
-                padding: 10px;
-                max-width: 860px;
-                margin: 0 auto;
-                margin-bottom: 20px
-              ">
-              WARNING: This is sample data. Edit the
-              <strong>_data/resume.yml</strong>
-              file with your information.
-            </p>
-          </div>
+          <p class="resume-notice">Sample résumé. Edit <strong>_data/screen/resume.yml</strong> with your information.</p>
         {%- endif -%}
 
-        <main class="resume{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}" style="max-width: {{ default.width | default: '860' }}px !important;">
-          <!-- button print -->
-          {%- if resume.buttons.print.enable -%}
-            <div class="resume-header">
-              <div class="row d-flex justify-content-end">
-                <button id="btn-print" class="resume-header__btn-print">{{ resume.buttons.print.text }}</button>
-              </div>
-            </div>
-          {%- endif -%}
-          <!-- button print -->
-
-          <!-- resume content -->
+        <main class="resume{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}" style="--resume-width: {{ default.width | default: '860' | escape }}px;">
           <div id="print-this" class="resume-content">
-            <div class="row resume-content__name-wrap">
-              <div class="col-sm">
-                <h1 class="resume-content__name">{{ resume.full_name }}</h1>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-sm-4 resume-content__sidebar">
+            <header class="resume-header">
+              <h1 class="resume-content__name">{{ resume.full_name }}</h1>
+              {%- if resume.buttons.print.enable -%}
+                <button type="button" id="btn-print" class="resume-header__btn-print">{{ resume.buttons.print.text }}</button>
+              {%- endif -%}
+            </header>
+            <div class="resume-columns">
+              <div class="resume-content__sidebar">
                 {%- if resume.photo.space -%}
                   <div class="photo"></div>
                 {%- endif -%}
                 {%- if resume.sidebar.contact.enable -%}
-                  <section class="section contact">
+                  <section class="section resume-contact">
                     <h2 class="section-title">{{ resume.sidebar.contact.caption }}</h2>
                     {%- for item in resume.sidebar.contact.items -%}
                       <div class="section-item">
@@ -90,7 +66,7 @@
                   <section class="section languages">
                     <h2 class="section-title">{{ resume.sidebar.languages.caption }}</h2>
                     {%- for lang in resume.sidebar.languages.names -%}
-                      <div class="section-item">-&nbsp;{{ lang.value }}</div>
+                      <div class="section-item">{{ lang.value }}</div>
                     {%- endfor -%}
                   </section>
                 {%- endif -%}
@@ -100,11 +76,10 @@
                     {%- for education in resume.sidebar.education.section -%}
                       <div class="section-item">
                         <div class="item degree">
-                          <span class="marker">•&nbsp;</span>
                           {{ education.degree }}</div>
                         {%- if education.link -%}
                           <div class="item link">
-                            -&nbsp;<a href="{{ education.link }}" target="_blank" rel="noopener noreferrer">{{ education.university }}</a>
+                            <a href="{{ education.link }}" target="_blank" rel="noopener noreferrer">{{ education.university }}</a>
                           </div>
                         {%- else -%}
                           <div class="item university">-&nbsp;{{ education.university }}</div>
@@ -120,7 +95,6 @@
                     {%- for item in resume.sidebar.skills.section -%}
                       <div class="section-item">
                         <div class="group">
-                          <span class="marker">•&nbsp;</span>
                           {{ item.group }}:</div>
                         <div class="tools">
                           {%- for tool in item.tools -%}
@@ -135,177 +109,148 @@
                   </section>
                 {%- endif -%}
               </div>
-              <div class="col-sm-8 resume-content__body">
+              <div class="resume-content__body">
                 {%- if resume.body.summary.enable -%}
-                  <section class="row section summary">
+                  <section class="section summary">
                     <h2 class="section-title">{{ resume.body.summary.caption }}</h2>
                     <div class="section-content">{{ resume.body.summary.content | markdownify }}</div>
                   </section>
                 {%- endif -%}
                 {%- if resume.body.experience.enable -%}
-                  <section class="row section experience">
+                  <section class="section experience">
                     <h2 class="section-title">{{ resume.body.experience.caption }}</h2>
                     {%- for exp in resume.body.experience.section -%}
                       <div class="section-item">
-                        <div class="row">
-                          <div class="role-company">
-                            <span class="marker">•&nbsp;</span>
-                            <span class="role">{{ exp.role }}</span>&nbsp;—&nbsp;
-                            {%- if exp.link -%}
-                              <a
-                                class="company"
-                                href="{{ exp.link }}"
-                                target="_blank" rel="noopener noreferrer">{{ exp.company }}</a>&nbsp;
-                            {%- else -%}
-                              <span class="company">{{ exp.company }}</span>&nbsp;
-                            {%- endif -%}
-                            |&nbsp;<span class="time">{{ exp.time }}</span>
-                            {%- if exp.description -%}
-                              <div class="description">{{ exp.description }}</div>
-                            {%- endif -%}
-                          </div>
+                        <div class="role-company">
+                          <span class="role">{{ exp.role }}</span>&nbsp;—&nbsp;
+                          {%- if exp.link -%}
+                            <a
+                              class="company"
+                              href="{{ exp.link }}"
+                              target="_blank" rel="noopener noreferrer">{{ exp.company }}</a>&nbsp;
+                          {%- else -%}
+                            <span class="company">{{ exp.company }}</span>&nbsp;
+                          {%- endif -%}
+                          <span class="time">{{ exp.time }}</span>
+                          {%- if exp.description -%}
+                            <div class="description">{{ exp.description }}</div>
+                          {%- endif -%}
                         </div>
-                        <div class="row">
-                          <div class="details">{{ exp.details | markdownify }}</div>
-                        </div>
+                        <div class="details">{{ exp.details | markdownify }}</div>
                       </div>
                     {%- endfor -%}
                   </section>
                 {%- endif -%}
                 {%- if resume.body.certificates.enable -%}
-                  <section class="row section certificate">
+                  <section class="section certificate">
                     <h2 class="section-title">{{ resume.body.certificates.caption }}</h2>
                     {%- for cert in resume.body.certificates.section -%}
                       <div class="section-item">
-                        <div class="row">
-                          <div class="title">
-                            <span class="marker">•&nbsp;</span>
-                            {%- if cert.certificate -%}
-                              <a href="{{ cert.certificate }}" target="_blank" rel="noopener noreferrer">
-                                {{- cert.course }}
-                                <small>{{ cert.certificate }}</small>
-                              </a>
-                            {%- else -%}
-                              <strong>{{ cert.course }}</strong>
-                            {%- endif -%}
-                          </div>
+                        <div class="title">
+                          {%- if cert.certificate -%}
+                            <a href="{{ cert.certificate }}" target="_blank" rel="noopener noreferrer">
+                              {{- cert.course }}
+                              <small>{{ cert.certificate }}</small>
+                            </a>
+                          {%- else -%}
+                            <strong>{{ cert.course }}</strong>
+                          {%- endif -%}
                         </div>
-                        <div class="row">
-                          <div class="period">
-                            -&nbsp;
-                            {%- if cert.period.year -%}
-                              &nbsp;<span class="time">{{ cert.period.year }}</span>
-                            {%- endif -%}
-                            {%- if cert.period.hours -%}
-                              &nbsp;—&nbsp;<span class="hours">{{ cert.period.hours }}</span>
-                            {%- endif -%}
-                          </div>
+                        <div class="period">
+
+                          {%- if cert.period.year -%}
+                            &nbsp;<span class="time">{{ cert.period.year }}</span>
+                          {%- endif -%}
+                          {%- if cert.period.hours -%}
+                            &nbsp;—&nbsp;<span class="hours">{{ cert.period.hours }}</span>
+                          {%- endif -%}
                         </div>
-                        <div class="row">
-                          <div class="company">
-                            {%- if cert.company.site -%}
-                              -&nbsp;&nbsp;<a href="{{ cert.company.site }}" target="_blank" rel="noopener noreferrer">
-                                {{- cert.company.name }}
-                              </a>
-                            {%- else -%}
-                              -&nbsp;<span>{{ cert.company.name }}</span>
-                            {%- endif -%}
-                          </div>
+                        <div class="company">
+                          {%- if cert.company.site -%}
+                            &nbsp;<a href="{{ cert.company.site }}" target="_blank" rel="noopener noreferrer">
+                              {{- cert.company.name }}
+                            </a>
+                          {%- else -%}
+                            <span>{{ cert.company.name }}</span>
+                          {%- endif -%}
                         </div>
                       </div>
                     {%- endfor -%}
                   </section>
                 {%- endif -%}
                 {%- if resume.body.publications.enable -%}
-                  <section class="row section publications">
+                  <section class="section publications">
                     <h2 class="section-title">{{ resume.body.publications.caption }}</h2>
                     {%- for pub in resume.body.publications.section -%}
                       <div class="section-item">
-                        <div class="row">
-                          <div class="title">
-                            <p>
-                              <span class="marker">•&nbsp;</span>
-                              {%- if pub.link -%}
-                                <a href="{{ pub.link }}" target="_blank" rel="noopener noreferrer">
-                                  {{- pub.title }}
-                                  <small>{{ pub.link }}</small>
-                                </a>
-                              {%- else -%}
-                                <span>{{ pub.title }}</span>
-                              {%- endif -%}
-                            </p>
-                          </div>
+                        <div class="title">
+                          <p>
+                            {%- if pub.link -%}
+                              <a href="{{ pub.link }}" target="_blank" rel="noopener noreferrer">
+                                {{- pub.title }}
+                                <small>{{ pub.link }}</small>
+                              </a>
+                            {%- else -%}
+                              <span>{{ pub.title }}</span>
+                            {%- endif -%}
+                          </p>
                         </div>
-                        <div class="row">
-                          <div class="authors">
-                            <p>-&nbsp;{{ pub.authors }}</p>
-                          </div>
+                        <div class="authors">
+                          <p>{{ pub.authors }}</p>
                         </div>
-                        <div class="row">
-                          <div class="conference">
-                            <p>-&nbsp;{{ pub.conference }}</p>
-                          </div>
+                        <div class="conference">
+                          <p>{{ pub.conference }}</p>
                         </div>
                       </div>
                     {%- endfor -%}
                   </section>
                 {%- endif -%}
                 {%- if resume.body.projects.enable -%}
-                  <section class="row section projects">
+                  <section class="section projects">
                     <h2 class="section-title">{{ resume.body.projects.caption }}</h2>
                     {%- for proj in resume.body.projects.section -%}
                       <div class="section-item">
-                        <div class="row">
-                          <div class="title">
-                            <p>
-                              <span class="marker">•&nbsp;</span>
-                              {%- if proj.link -%}
-                                <a href="{{ proj.link }}" target="_blank" rel="noopener noreferrer">
-                                  {{- proj.title }}
-                                  <small>{{ proj.link }}</small>
-                                </a>
-                              {%- else -%}
-                                <span>{{ proj.title }}</span>
-                              {%- endif -%}
-                            </p>
-                          </div>
+                        <div class="title">
+                          <p>
+                            {%- if proj.link -%}
+                              <a href="{{ proj.link }}" target="_blank" rel="noopener noreferrer">
+                                {{- proj.title }}
+                                <small>{{ proj.link }}</small>
+                              </a>
+                            {%- else -%}
+                              <span>{{ proj.title }}</span>
+                            {%- endif -%}
+                          </p>
                         </div>
-                        <div class="row">
-                          <div class="details">{{ proj.details | markdownify }}</div>
-                        </div>
+                        <div class="details">{{ proj.details | markdownify }}</div>
                       </div>
                     {%- endfor -%}
                   </section>
                 {%- endif -%}
                 {%- if resume.body.volunteering.enable -%}
-                  <section class="row section volunteering">
+                  <section class="section volunteering">
                     <h2 class="section-title">{{ resume.body.volunteering.caption }}</h2>
                     {%- for vol in resume.body.volunteering.section -%}
                       <div class="section-item">
-                        <div class="row">
-                          <div class="role-company">
-                            <span class="marker">•&nbsp;</span>
-                            <span class="role">{{ vol.role }}</span>&nbsp;—&nbsp;
-                            {%- if vol.link -%}
-                              <a
-                                class="company"
-                                href="{{ vol.link }}"
-                                target="_blank" rel="noopener noreferrer">{{ vol.company }}</a>&nbsp;
-                            {%- else -%}
-                              <span class="company">{{ vol.company }}</span>&nbsp;
-                            {%- endif -%}
-                            |&nbsp;<span class="time">{{ vol.time }}</span>
-                          </div>
+                        <div class="role-company">
+                          <span class="role">{{ vol.role }}</span>&nbsp;—&nbsp;
+                          {%- if vol.link -%}
+                            <a
+                              class="company"
+                              href="{{ vol.link }}"
+                              target="_blank" rel="noopener noreferrer">{{ vol.company }}</a>&nbsp;
+                          {%- else -%}
+                            <span class="company">{{ vol.company }}</span>&nbsp;
+                          {%- endif -%}
+                          <span class="time">{{ vol.time }}</span>
                         </div>
-                        <div class="row">
-                          <div class="details">{{ vol.details | markdownify }}</div>
-                        </div>
+                        <div class="details">{{ vol.details | markdownify }}</div>
                       </div>
                     {%- endfor -%}
                   </section>
                 {%- endif -%}
                 {%- if resume.body.markdown.enable -%}
-                  <section class="row section markdown">
+                  <section class="section markdown">
                     <h2 class="section-title">{{ resume.body.markdown.caption }}</h2>
                     <div class="section-content">{{ resume.body.markdown.content | markdownify }}</div>
                   </section>
