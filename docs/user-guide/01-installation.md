@@ -9,7 +9,8 @@ Check the tools you need for the mode you choose.
 
 | Required      | Version     | How to verify          | How to install                                                        |
 | ------------- | ----------- | ---------------------- | --------------------------------------------------------------------- |
-| Git           | >= 2        | `git --version`        | [git-scm.com](http://git-scm.com/)                                     |
+| `curl` and `tar` | Current | `command -v curl` / `command -v tar` | Included with most Linux and macOS systems |
+| `jq` | Current | `jq --version` | Optional when pinning a version with `-v` |
 | Ruby          | >= 3.0.0    | `ruby -v`              | [ruby-lang.org](https://www.ruby-lang.org)                             |
 | RubyGems      | >= 3.0      | `gem -v`               | Included with Ruby                                                    |
 | Bundler       | >= 2.0      | `bundler -v`           | `gem install bundler`                                                 |
@@ -17,8 +18,7 @@ Check the tools you need for the mode you choose.
 | ImageMagick   | Current     | `identify -version`    | [imagemagick.org](https://imagemagick.org) (needed for image minification) |
 | Docker        | Current     | `docker --version`     | [docker.com](https://www.docker.com) (with Compose; Docker mode only)  |
 
-Docker mode needs only Git and Docker with Compose. Ruby, Bundler, Node.js and ImageMagick run inside the
-container.
+Docker mode needs Docker with Compose, `curl` and `tar`. It also needs `jq` to detect the latest tag unless you pin a version with `-v`. Ruby, Bundler, Node.js and ImageMagick run inside the container.
 
 > ImageMagick is used by `rawfeed minify` to optimize the images in `_site/` during a production build.
 > Local development works without it, but the minify step exits with an install hint when it is missing.
@@ -32,6 +32,12 @@ sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)"
 ```
 
 The installer asks whether to run the site locally or with Docker, then asks for the destination directory. The default is `my-site`. It checks the selected mode's requirements, creates the site without the starter repository's Git history, and installs dependencies. The destination must not already exist.
+
+The installer downloads a tag archive from `rawfeed-jekyll-starter` with `curl` and extracts it with `tar`. That repository currently has no version tags, so installation will work after a tag is created. Once tags are available, the installer uses `jq` by default to select the highest numeric stable `x.y.z` tag. To pin a version and skip that lookup, pass `-v 1.0.1` or `-v v1.0.1`. The installer downloads the canonical `v1.0.1` tag. To choose the mode without a prompt, pass `--local` or `--docker`. You can also pass a destination without a mode and choose the mode interactively:
+
+```sh
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --local -v 1.0.1 my-site
+```
 
 When the installer finishes, enter the project directory and run the command for the selected mode:
 
