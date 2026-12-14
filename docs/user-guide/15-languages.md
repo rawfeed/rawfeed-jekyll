@@ -242,9 +242,11 @@ Each file is checked first:
 - **Outdated** (the source changed after the translation was made): translated only with `--update`.
 - **Translated by hand** (no rawfeed marker): never overwritten.
 
+The translation command reads `lib/rawfeed/ai/skills/rawfeed-translate/SKILL.md` from the theme. In a gem-based site, this file is inside the installed `rawfeed` gem.
+
 rawfeed sends one file per call. The AI gets the instructions of the bundled `SKILL.md` and no tools. It returns
 the text, and rawfeed writes the file. The AI keeps front matter keys, code, Liquid tags and links. It changes
-only the text a visitor reads, the titles, tags and permalinks of pages. Translations carry a `rawfeed_source`
+the text a visitor reads, titles, page permalinks, and front matter tags and categories of pages and posts. Translated tags and categories containing spaces use YAML double quotes. Translations carry a `rawfeed_source`
 line (in front matter, or as a first line in YAML). rawfeed uses it to find outdated files.
 
 ### Addresses and file names

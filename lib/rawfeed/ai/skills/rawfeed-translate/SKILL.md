@@ -13,9 +13,11 @@ formatting of the source.
 ## What to translate
 
 - The body text: paragraphs, headings, list items, table cells, image alt text, link text and quotes.
-- These front matter values: `title`, `description`, `subtitle`, `caption` (also inside `image:`) and `tags`.
-- `tags`: translate each tag into a short lowercase word or phrase. When a list of tags already used in the
-  target language is given, reuse those tags whenever the meaning matches.
+- These front matter values: `title`, `description`, `subtitle`, `caption` (also inside `image:`) and `tags` and `categories`.
+- Translate each tag and category in page and post front matter into a short lowercase word or phrase.
+  Reuse existing target-language tags and categories when their meaning matches. Preserve the list structure
+  and number of entries. Enclose each translated value containing spaces in YAML double quotes, for example
+  `tags: ["design de interface"]`. Escape double quotes and backslashes inside quoted values.
 - `permalink` of a page: translate the words of the address into the target language
   (`/contact/` becomes `/contato/` in Portuguese). Use only lowercase ASCII letters, digits and hyphens: no
   accents, no spaces. Keep `/` as is.
