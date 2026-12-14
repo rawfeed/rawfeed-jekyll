@@ -24,8 +24,8 @@ Gem::Specification.new do |spec|
     assets/vendors/fuse.min.js
   ].freeze
 
-  # Note: The files will only be inside the gem after "git commit"
-  spec.files = `git ls-files -z`.split("\x0").select do |f|
+  # Include new source files when building the gem from a working checkout.
+  spec.files = `git ls-files --cached --others --exclude-standard -z`.split("\x0").select do |f|
     next false if f.start_with?("assets/vendors/") && !vendor_files.include?(f)
 
     # Directories we want to include (everything inside)
@@ -47,6 +47,7 @@ Gem::Specification.new do |spec|
     # Specific files we want to include
     include_files = %w[
       Gemfile
+      package.json
       .github/workflows/github-pages.yml.disabled
       .gitlab/ci/gitlab-pages.yml
       .editorconfig

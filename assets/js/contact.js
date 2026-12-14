@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const submitButton = document.getElementById("submitButton");
   const endpoint = {{ captcha_apps_script_url | jsonify }}; // URL Google Apps Script
 
-  // anti-robot settings (_data/screen/head.yml -> head.captcha)
+  // anti-robot settings (_config/integrations.ts -> services.captcha)
   const CAPTCHA = {
     provider: {{ captcha_provider | jsonify }}, // "fraud_defense" | "turnstile"
     type: {{ captcha_type | jsonify }},         // "score" | "checkbox" | "legacy" | "widget"

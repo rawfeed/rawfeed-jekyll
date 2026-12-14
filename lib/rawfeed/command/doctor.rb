@@ -21,7 +21,7 @@ module Rawfeed
     end
 
     # Returns the findings (level :ok, :warn or :error) for the site in `root`.
-    def self.check(root = ".")
+    def self.check(root = ".", checks: [])
       findings = []
       config = load_yaml(File.join(root, "_config.yml"))
       return [Finding.new(:error, "site", "_config.yml not found: run this command in the folder of your site")] if config.empty?
@@ -33,6 +33,7 @@ module Rawfeed
       check_links(root, config, findings)
       check_head(root, findings)
       check_comments(root, findings)
+      check_output(root, config, findings, checks) unless checks.empty?
       findings
     end
 
@@ -88,14 +89,14 @@ module Rawfeed
       end
       return unless File.directory?(File.join(root, "_site"))
 
-      unless File.exist?(File.join(root, "_site", "sitemap.xml"))
+      unless File.exist?(File.join(output_dir(root, config), "sitemap.xml"))
         findings << Finding.new(:warn, "sitemap", "_site/sitemap.xml not found: build the site first")
       end
     end
 
     # Internal links and images of the built site that point to a file that does not exist.
     def self.check_links(root, config, findings)
-      site = File.join(root, "_site")
+      site = output_dir(root, config)
       unless File.directory?(site)
         findings << Finding.new(:warn, "links", "_site/ not found: run `rawfeed build` to check for broken links")
         return
@@ -176,9 +177,64 @@ module Rawfeed
       end
     end
 
+    def self.output_dir(root, config)
+      File.expand_path(config.fetch("destination", "_site"), root)
+    end
+
+    def self.check_output(root, config, findings, checks)
+      output = output_dir(root, config)
+      return unless File.directory?(output)
+
+      if checks.include?("--html") || checks.include?("--seo")
+        Dir.glob(File.join(output, "**", "*.html")).sort.each do |file|
+          html = File.read(file).gsub(/<!--.*?-->|<(script|style|pre|code)\b.*?<\/\1>/mi, "")
+          name = file.delete_prefix("#{output}/")
+          if checks.include?("--html")
+            tags = html.scan(/<[a-z][^>]*>/i)
+            ids = tags.filter_map { |tag| tag[/\s+id\s*=\s*["']([^"']+)["']/i, 1] }
+            ids.tally.each do |id, count|
+              findings << Finding.new(:error, "html", "#{name}: duplicate ID #{id}") if count > 1
+            end
+            if tags.any? { |tag| tag.match?(/\A<img\b/i) && !tag.match?(/\s+alt\s*=/i) }
+              findings << Finding.new(:error, "html", "#{name}: image missing alt")
+            end
+          end
+          if checks.include?("--seo") && html.match?(/<meta\b[^>]*name=["']robots["']/i) && !html.match?(/<meta\b[^>]*noindex/i)
+            links = html.scan(/<link\b[^>]*rel=["']canonical["'][^>]*>/i)
+            href = links.one? && links.first[/\bhref=["']([^"']+)["']/i, 1]
+            if !href || (!config["url"].to_s.empty? && !href.match?(%r{\Ahttps?://}i))
+              findings << Finding.new(:warn, "seo", "#{name}: expected one valid canonical URL")
+            end
+          end
+        end
+      end
+
+      return unless checks.include?("--assets")
+      Dir.glob(File.join(output, "**", "*.{css,js}")).sort.each do |file|
+        map = File.read(file).scan(%r{sourceMappingURL=([^\s*]+)}).flatten.last
+        next if !map || map.match?(%r{\A(?:[a-z][a-z0-9+.-]*:|//)}i)
+
+        path = if map.start_with?("/")
+                 File.join(output, map.delete_prefix(config["baseurl"].to_s))
+               else
+                 File.expand_path(map, File.dirname(file))
+               end
+        unless File.file?(path)
+          findings << Finding.new(:warn, "assets", "#{file.delete_prefix("#{output}/")}: missing source map #{map}")
+        end
+      end
+    end
+
     def self.run(args = [])
-      root = args.first && !args.first.start_with?("-") ? args.first : "."
-      findings = check(root)
+      args = args.dup
+      root = args.first && !args.first.start_with?("-") ? args.shift : "."
+      flags = %w[--html --assets --seo --all]
+      if args.any? { |arg| !flags.include?(arg) }
+        warn "Usage: rawfeed doctor [PATH] [--html] [--assets] [--seo] [--all]"
+        exit 1
+      end
+      checks = args.include?("--all") ? flags.first(3) : args
+      findings = checks.empty? ? check(root) : check(root, checks: checks)
       marks = { ok: "[ok]".green, warn: "[!] ".yellow, error: "[x] ".red }
       findings.each { |f| puts "#{marks[f.level]} #{f.area}: #{f.message}" }
       errors = findings.count { |f| f.level == :error }

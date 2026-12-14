@@ -78,7 +78,7 @@ RSpec.describe "Rawfeed::I18n generator" do
     write("_pages/pt-br/about.md", "---\nlayout: default\ntitle: Sobre\npermalink: /about/\n---\nsobre\n")
     write("_pages/date.md", "---\nlayout: default\npermalink: /date/\n---\n{% datelang date:\"2024-03-05\" %}\n")
     write("_pages/pt-br/date.md", "---\nlayout: default\npermalink: /date/\n---\n{% datelang date:\"2024-03-05\" %}\n")
-    write("assets/js/blog.js", "---\n---\nvar lang = \"{{ page.lang_code }}\";\n")
+    write("assets/js/search.js", "---\n---\nvar lang = \"{{ page.lang_code }}\";\n")
   end
 
   context "with English at the root, Portuguese and Spanish" do
@@ -147,8 +147,8 @@ RSpec.describe "Rawfeed::I18n generator" do
     end
 
     it "copies the Liquid-rendered scripts only for the other languages" do
-      expect(out("assets/js/blog.js")).to include('var lang = "en-us";')
-      expect(out("assets/js/pt-br/blog.js")).to include('var lang = "pt-br";')
+      expect(out("assets/js/search.js")).to include('var lang = "en-us";')
+      expect(out("assets/js/pt-br/search.js")).to include('var lang = "pt-br";')
     end
 
     it "exposes the language data to the templates" do

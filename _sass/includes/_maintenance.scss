@@ -1,6 +1,10 @@
 @use "../components/index";
 
 .maintenance {
+  font-family: var(--maintenance-font, inherit);
+  font-size: var(--maintenance-size, inherit);
+  letter-spacing: var(--maintenance-spacing, inherit);
+
   &-gif {
     @extend %gif_border;
   }

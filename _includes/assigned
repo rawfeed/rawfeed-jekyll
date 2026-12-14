@@ -45,7 +45,7 @@
 {%- assign pixels_url = pixels_path | relative_url -%}
 {%- assign search_url = blog_path | append: '?search=open' | relative_url -%}
 {%- assign tags_url = tags_path | relative_url -%}
-{%- assign feed_url = '/feed.xml' | relative_url -%}
+{%- assign feed_url = site.feed.path | default: '/feed.xml' | relative_url -%}
 {%- assign pub_url = '/pub/' -%}
 
 {%- comment -%} Liquid-rendered scripts and the search index have one copy per language {%- endcomment -%}

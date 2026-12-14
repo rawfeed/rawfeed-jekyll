@@ -12,7 +12,8 @@ navbar:
     label: Language
   # your website image or logo
   avatar:
-    mark: "{~}" # leave empty to display the configured front images
+    mark: ""
+    shape: hexagon # square or hexagon
     open: true
     flip: true
     label: "Open the avatar picture" # accessible name of the avatar when it opens the modal

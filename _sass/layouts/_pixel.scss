@@ -1,18 +1,13 @@
 @use "../components/index";
 
 .pixel {
-  @extend %markdown;
   margin-bottom: var(--margin-bottom);
 
-  li {
-    list-style: disc;
-  }
-
   &-title {
-    margin-top: 0px !important;
-    font-size: 1.3rem !important;
-    font-weight: bold !important;
-    margin-bottom: 40px !important;
+    margin-top: 0px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 40px;
   }
 
   &-image {
@@ -20,6 +15,7 @@
     margin: 50px 0px;
 
     figure {
+      width: var(--pixel-image-width, auto);
       display: block;
       max-width: 100%;
       line-height: 1;
@@ -31,7 +27,7 @@
         width: 100%;
         height: auto;
         object-fit: cover;
-        border-radius: 12px !important;
+        border-radius: 12px;
         border-top: 4px solid var(--text-color);
         border-bottom: 4px solid var(--text-color);
       }
@@ -47,7 +43,7 @@
 
   .comments {
     &-title {
-      font-size: 1rem !important;
+      font-size: 1rem;
     }
   }
 

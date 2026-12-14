@@ -22,7 +22,7 @@ npm run clean -- --cache        # same as: bundle exec rawfeed clean --cache
 npm run list:posts -- --tag=ruby --date=2025-09-25
 ```
 
-Without arguments, `rawfeed` prints `Use: rawfeed help`.
+Without arguments, `rawfeed` lists its commands. The repository and sites created with `rawfeed new` also support `npm run rawfeed -- <command>`.
 
 Generator commands (`create:*`, `post:draft`, `restore:*`) ask questions in the terminal. Press `Ctrl+C` to
 cancel.
@@ -87,10 +87,9 @@ bundle exec rawfeed build --help        # Jekyll options, with "rawfeed" in the 
 ```
 
 `npm run serve` first runs `clean --all`, then starts the server on `127.0.0.1:4000` with drafts
-(`--drafts`) and LiveReload. `npm run build` runs `clean --all`, then `build`, then `minify`.
+(`--drafts`) and LiveReload. `npm run build` runs the production build and optimizes its output.
 
-Both commands also rewrite the `author:` line of `index.md`, `blog/index.md`, `blog/tags/index.md` and
-`pixels/index.md` with the `author` value from `_data/generic.yml`. Set the author there, not in these files.
+Set the site-wide author in `_data/generic.yml`.
 
 > Production features (comments, analytics, CSP) are enabled only when `JEKYLL_ENV=production` is set. The
 > npm build script does not set it. See [Deployment](12-deployment.md).
@@ -320,3 +319,13 @@ generated `date:` values always end with the `-0300` offset.
 - [Installation](01-installation.md)
 - [Configuration](03-configuration.md)
 - [Writing content](04-writing-content.md)
+
+### Preview and output checks
+
+`rawfeed preview` serves the existing build. `rawfeed jekyll stop` stops the Rawfeed servers
+for the current project on Linux. `rawfeed test` builds, runs the checks below and runs RSpec
+when a local suite is present.
+
+Run `rawfeed doctor --all` to check duplicate IDs, missing image alternative text, local
+source maps and canonical links. The checks are also available individually as `--html`,
+`--assets` and `--seo`. HTML findings fail the command. Asset and SEO findings are warnings.

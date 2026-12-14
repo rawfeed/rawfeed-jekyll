@@ -4,19 +4,21 @@
   margin-top: -.1rem !important;
   margin-bottom: var(--margin-bottom);
 
+  // "[ name (count) ]", like the headings of the index pages.
   &__title {
     font-size: 1.05rem !important;
     font-weight: bold;
-    font-style: italic;
-    margin: 0px 0px 10px 0px !important;
+    margin: 0 0 14px !important;
+    overflow-wrap: anywhere;
 
-    span {
-      font-style: normal !important;
+    small {
+      font-weight: normal;
+      color: var(--text-muted-color);
     }
   }
 
   &__list {
-    list-style: none !important;
+    list-style: none;
     padding: 0 !important;
     margin: 0 !important;
 

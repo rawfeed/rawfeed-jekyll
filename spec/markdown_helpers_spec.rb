@@ -30,9 +30,9 @@ RSpec.describe "Markdown helpers" do
 
   it "details and tabs: write the marker elements the theme JavaScript looks for" do
     article(%({% include markdown/details summary="More" %}\nHidden\n{% include markdown/enddetails %}\n\n{% include markdown/tabs %}\nT\n{% include markdown/endtabs %})) do |html|
-      expect(html).to include('<div id="details-start" class="details-start" data-summary="More"></div>')
+      expect(html).to include('<div class="details-start" data-summary="More"></div>')
       expect(html).to include('<div class="details-end"></div>')
-      expect(html).to include('<div id="tabs-start" class="tabs-start" aria-hidden="true"></div>')
+      expect(html).to include('<div class="tabs-start" aria-hidden="true"></div>')
       expect(html).to include('<div class="tabs-end" aria-hidden="true"></div>')
     end
   end
@@ -45,7 +45,7 @@ RSpec.describe "Markdown helpers" do
 
   it "video: titled iframe and a no-script link" do
     article(%({% include markdown/video title="Demo & more" url="https://www.youtube.com/embed/abc" %})) do |html|
-      expect(html).to include('<iframe src="https://www.youtube.com/embed/abc" title="Demo &amp; more"')
+      expect(html).to include('<iframe src="https://www.youtube-nocookie.com/embed/abc" title="Demo &amp; more"')
       expect(html).to include("<noscript>")
       expect(html).to include('referrerpolicy="strict-origin-when-cross-origin"')
     end

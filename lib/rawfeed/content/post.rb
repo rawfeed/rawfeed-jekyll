@@ -11,6 +11,12 @@ module Rawfeed
     def self.post
       drafts = Dir.glob(File.join(Rawfeed::CONFIG['DRAFTS_DIR'], "**", "*.#{Rawfeed::CONFIG['markdown_extension']}")).sort
 
+      options, = Rawfeed::Utils.cli_options(ARGV, %w[lang])
+      if options[:lang]
+        folder = Rawfeed::Utils.lang_dir(Rawfeed::CONFIG['DRAFTS_DIR'], Rawfeed::Utils.resolve_lang(options[:lang]))
+        drafts.select! { |file| File.expand_path(File.dirname(file)) == File.expand_path(folder) }
+      end
+
       if drafts.empty?
         puts "No files found in #{Rawfeed::CONFIG['DRAFTS_DIR']}".yellow
         return
@@ -79,17 +85,9 @@ module Rawfeed
       end
       posts = Dir.glob(File.join(directory_base, pattern))
 
-      # Capture arguments in format --key=value
-      args = {}
-      parsed_args = ARGV.dup
-      parsed_args.each do |arg|
-        if arg =~ /--([^=]+)=(.*)/
-          args[$1] = $2
-        end
-      end
-
-      filter_tag  = args['tag'] ? args['tag'].downcase : nil
-      filter_date = args['date']
+      filters, = Rawfeed::Utils.cli_options(ARGV, %w[tag date lang])
+      filter_tag = filters[:tag]&.downcase
+      filter_date = filters[:date]
 
       puts "\n" + "Blog Posts List".bold.blue
       puts "Filters: Tag: #{filter_tag || 'None'} | Date: #{filter_date || 'None'}".cyan
@@ -107,7 +105,7 @@ module Rawfeed
             date      = data['date'].to_s.split(' ').first || "No Date"
 
             next if filter_tag && !tags.map(&:downcase).include?(filter_tag)
-            next if filter_date && date != filter_date
+            next if filter_date && !date.start_with?(filter_date)
 
             tag_list = tags.empty? ? "none" : tags.join(", ")
             # Pad before coloring: the color codes would count as width and break the columns.

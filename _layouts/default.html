@@ -17,7 +17,8 @@
   <html
     id="top"
     lang="{{ html_lang }}"
-    data-theme="light">
+    data-theme="{% if generic.theme.default == 'dark' %}dark{% else %}light{% endif %}"
+    data-theme-default="{{ generic.theme.default | default: 'auto' | escape }}">
     <!-- head -->
     {%- include layout/head.html -%}
     <!-- head -->
@@ -26,6 +27,7 @@
     <body
       data-layout="{{ page.layout | default: '' }}"
       data-terminal-enabled="{{ home.terminal.enable | default: false }}"
+      {% if page.toc.enable %}data-toc-title="{{ page_data.toc.title | escape }}"{% endif %}
       data-copy-label="{{ blog.copy_code | default: 'Copy code' | escape }}"
       {%- if generic.content.heading_anchors == true %} data-heading-anchors="{{ blog.anchor_label | default: 'Link to this section' | escape }}"{% endif %}
       style="
@@ -44,7 +46,7 @@
               <div class="list-header">
                 {%- assign weblog_title = navbar.menu.blog.title | default: 'weblog' | remove_first: '/' | remove_first: 'ls ' -%}
                 {%- assign weblog = site.pages | where: 'url', blog_path | first -%}
-                <h2>/{{ weblog_title | escape }}</h2>
+                {% if page.layout == 'blog/index' %}<h1>/{{ weblog_title | escape }}</h1>{% else %}<div>/{{ weblog_title | escape }}</div>{% endif %}
                 {%- if weblog.description -%}{{ weblog.description | markdownify }}{%- endif -%}
               </div>
               {%- include layout/blog_search.html -%}
@@ -56,6 +58,7 @@
           {%- else -%}
             {{ content }}
           {%- endif -%}
+          {% if page.url == home_path %}{% include layout/social_icons.html position='home' %}{% endif %}
         </main>
       </div>
 
@@ -64,20 +67,21 @@
       <!-- scripts -->
       <script src="{{ '/assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js' | relative_url }}"></script>
       <script src="{{ '/assets/js/default.js' | relative_url }}"></script>
-      {%- if is_weblog and blog.search.enable -%}
-        <script src="{{ '/assets/vendors/fuse.min.js' | relative_url }}" defer></script>
-      {%- endif -%}
-      <script src="{{ js_path | append: 'blog.js' | relative_url }}"></script>
-      <script src="{{ js_path | append: 'home.js' | relative_url }}"></script>
-      <script src="{{ '/assets/js/page.js' | relative_url }}"></script>
-      <script src="{{ js_path | append: 'contact.js' | relative_url }}"></script>
-      <script src="{{ js_path | append: 'donate.js' | relative_url }}"></script>
-      {%- if is_weblog and blog.tags.per_page > 0 -%}
-        <script src="{{ '/assets/js/tag_pages.js' | relative_url }}"></script>
-      {%- endif -%}
-      {%- if page.toc.enable -%}
-        <script src="{{ js_path | append: 'toc.js' | relative_url }}"></script>
-      {%- endif -%}
+      {% if is_weblog %}
+        {% if blog.search.enable %}
+          <script src="{{ '/assets/vendors/fuse.min.js' | relative_url }}" defer></script>
+          <script src="{{ js_path | append: 'search.js' | relative_url }}" defer></script>
+        {% endif %}
+        {% if blog.tags.per_page > 0 %}<script src="{{ '/assets/js/tag_pages.js' | relative_url }}" defer></script>{% endif %}
+        <script src="{{ '/assets/js/blog.js' | relative_url }}" defer></script>
+      {% endif %}
+      {% if content contains 'id="terminal"' %}<script src="{{ js_path | append: 'home.js' | relative_url }}" defer></script>{% endif %}
+      {% if content contains 'id="contactForm"' %}<script src="{{ js_path | append: 'contact.js' | relative_url }}" defer></script>{% endif %}
+      {% if content contains 'id="donation"' %}<script src="{{ js_path | append: 'donate.js' | relative_url }}" defer></script>{% endif %}
+      {% if content contains 'details-start' %}<script src="{{ '/assets/js/details.js' | relative_url }}" defer></script>{% endif %}
+      {% if content contains 'tabs-start' %}<script src="{{ '/assets/js/tabs.js' | relative_url }}" defer></script>{% endif %}
+      {% if content contains 'id="chart-' %}<script src="{{ '/assets/js/charts.js' | relative_url }}" defer></script>{% endif %}
+      {% if page.toc.enable %}<script src="{{ '/assets/js/toc.js' | relative_url }}" defer></script>{% endif %}
     <!-- scripts -->
     </body>
   <!-- body -->

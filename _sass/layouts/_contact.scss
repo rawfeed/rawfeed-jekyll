@@ -22,7 +22,6 @@
 
 .contact,
 .contact-disabled {
-  @extend %markdown;
   margin-bottom: var(--margin-bottom);
 }
 
@@ -77,13 +76,9 @@
     padding: 10px;
   }
 
-  &__status {
-    width: auto !important;
-  }
-
   // numbered steps (the markdown style forces "disc" on every <li>)
   ol > li {
-    list-style: decimal !important;
+    list-style: decimal;
   }
 
   ol ul {
@@ -92,6 +87,7 @@
 }
 
 .contact-disabled table {
+  width: 100%;
   table-layout: fixed;
   overflow-wrap: anywhere;
 }

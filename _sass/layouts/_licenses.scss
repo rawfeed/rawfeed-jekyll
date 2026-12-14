@@ -1,7 +1,6 @@
 @use "../components/index";
 
 .licenses {
-  @extend %markdown;
   padding: 15px;
   margin-bottom: var(--margin-bottom);
 }

@@ -89,3 +89,8 @@ This ensures the starter runs the local gem code rather than the published RubyG
 - [Testing](docs/developer-guide/03-testing.md)
 - [Project structure and gem packaging](docs/developer-guide/04-project-structure.md)
 - [Contributing](CONTRIBUTING.md)
+
+The repository and sites created with `rawfeed new` provide npm shortcuts for the Ruby CLI.
+After setting `RAWFEED_DEV_PATH` for local development, use `npm run build`, `npm run preview`,
+or `npm run rawfeed -- doctor --all`. Production builds require ImageMagick and optimize the
+configured destination. Use `bundle exec jekyll build` for direct access to the Jekyll compiler.

@@ -1,45 +1,79 @@
 @use "../components/index";
 
-.post {
-  @extend %markdown;
-  margin-bottom: var(--margin-bottom);
+// Date and author as "label over value"; the reading time goes to the right.
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 32px;
+  margin-bottom: 32px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
 
-  li {
-    list-style: disc;
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    & + & {
+      padding-left: 32px;
+      border-left: 1px solid var(--border-color);
+    }
   }
+
+  &__label {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted-color);
+  }
+
+  &__value {
+    font-weight: bold;
+    color: var(--text-color);
+  }
+}
+
+.post-footer {
+  margin-top: 40px;
+
+  .post-meta {
+    align-items: flex-start;
+    margin-bottom: 0;
+  }
+
+  &__tags {
+    flex: 1;
+    min-width: 12rem;
+  }
+}
+
+.post {
+  margin-bottom: var(--margin-bottom);
 
   .comments {
     &-title {
-      font-size: 1rem !important;
+      font-size: 1rem;
+    }
+  }
+
+  &-title {
+    display: flex;
+    gap: 0.5em;
+    margin: 0 0 18px;
+    font-size: 1.75rem;
+    font-weight: bold;
+    line-height: 1.3;
+
+    &__mark {
+      color: #6a6767;
     }
   }
 
   &-reading_time {
-    color: var(--text-muted-color);
-    margin: 12px 0px;
-  }
-
-  &-title {
-    margin-top: 0px !important;
-    font-size: 1.3rem !important;
-    font-weight: bold;
-    margin-bottom: 40px !important;
-  }
-
-  &-meta,
-  &-modified {
-    margin-bottom: 12px;
-    color: var(--text-muted-color);
-  }
-
-  &-modified {
-    margin-top: 30px;
-  }
-
-  .dt-published,
-  .dt-modified {
-    font-weight: normal !important;
-    // font-family: "SUSE Mono", sans-serif;
+    margin-left: auto;
+    font-size: 0.85rem;
     color: var(--text-muted-color);
   }
 
@@ -52,21 +86,32 @@
   .related-posts {
     margin-bottom: 80px;
 
-    li {
-      list-style: none !important;
-    }
-
     &-title {
+      margin: 35px 0 12px;
+      padding: 0 8px 8px;
+      border-bottom: 1px solid var(--border-color);
       font-size: 1.05rem;
       font-weight: bold;
-      margin: 35px 0px 10px 0px;
     }
 
+    // One column of dates and one of titles, aligned across the rows.
     &-list {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 24px;
+      margin: 0;
+      padding: 0;
+
       &__item {
-        list-style: none;
-        padding: 0;
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: baseline;
+        position: relative; // the link covers the whole row
         margin: 0;
+        padding: 10px 8px;
+        border-bottom: 1px dashed var(--border-color);
+        list-style: none;
 
         .draft-badge {
           @extend %draft-badge;
@@ -74,38 +119,93 @@
       }
 
       &__meta {
-        display: inline-block;
-        // min-width: 115px !important;
-        // font-family: "SUSE Mono", sans-serif;
-        font-optical-sizing: auto;
-        font-style: normal;
-        line-height: 1rem;
+        font-size: 0.85rem;
         color: var(--text-muted-color);
+        white-space: nowrap;
       }
 
       &__link {
+        text-decoration: none;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+        }
+      }
+
+      &__item:hover &__link,
+      &__link:focus-visible {
         text-decoration: underline;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      &-list {
+        grid-template-columns: 1fr;
+
+        &__item {
+          row-gap: 2px;
+        }
       }
     }
   }
 
-  &-end {
-    margin: 40px 0px;
-    font-size: 1.2rem;
+  // The same square tags as the tags page, without the count.
+  &-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 0 0;
+    padding: 0;
+
+    // Tags have no bullets.
+    .post-tags__item {
+      margin: 0;
+      list-style: none;
+    }
+
+    &__link {
+      display: inline-block;
+      padding: 0 9px;
+      border: 1px solid var(--border-color);
+      line-height: 1.9;
+      color: var(--text-color);
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        border-color: var(--primary-color);
+        background: var(--primary-color);
+        color: var(--bg-color);
+
+        .post-tags__hash {
+          color: var(--bg-color);
+        }
+      }
+    }
+
+    &__hash {
+      padding-right: 2px;
+      color: var(--primary-color);
+    }
   }
 
-  &-tags {
-    .tag-list {
-      list-style: none;
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
+  &-end {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted-color);
 
-      &__item {
-        list-style: none;
-        display: inline;
-      }
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px dashed var(--border-color);
     }
   }
 }

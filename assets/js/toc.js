@@ -1,8 +1,3 @@
----
----
-
-{%- include assigned -%}
-
 document.addEventListener("DOMContentLoaded", () => {
 
   /* Automatic TOC
@@ -40,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
     contentWrapper.className = 'auto-toc-content';
 
     const title = document.createElement('h2');
-    title.textContent = {{ page_data.toc.title | jsonify }};
+    title.textContent = document.body.dataset.tocTitle || '';
     contentWrapper.appendChild(title);
 
     const tocList = document.createElement('ul');

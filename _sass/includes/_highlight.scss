@@ -45,8 +45,7 @@
 }
 
 .highlight {
-  padding: 5px;
-  padding-bottom: 0.25rem;
+  padding: 10px 8px 4px;
 
   pre {
     border-radius: 3px;
@@ -76,19 +75,69 @@
     }
   }
 
-  td.code,
-  .code {
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    // padding-bottom: 1rem;
-    box-sizing: content-box;
-    scrollbar-gutter: stable;
+  // Lines picked with mark_lines: a full-width tint that keeps the syntax colors readable.
+  mark,
+  .hll {
+    display: inline-block;
+    min-width: 100%;
+    margin: 0;
+    padding: 0; // a marked line is as tall as the others, or the numbers drift
+    border: 0;
+    line-height: inherit;
+    vertical-align: top;
+    background: color-mix(in srgb, var(--primary-color) 18%, transparent);
+    color: inherit;
+  }
+
+  // Numbered blocks are a table: line numbers beside the code. The table styles of the
+  // text (borders, padding, full-width columns) must not reach it.
+  table.rouge-table {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+
+    tbody,
+    tr,
+    td {
+      border: 0;
+      background: transparent;
+    }
+
+    td {
+      padding: 0;
+      vertical-align: top;
+    }
+
+    pre {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      line-height: 1.6;
+    }
+
+    td.rouge-gutter,
+    td.gutter {
+      width: 1%; // only as wide as the largest number
+      padding: 0 1.5ch 0 .5ch;
+      text-align: right;
+      user-select: none;
+
+      pre {
+        overflow: hidden;
+        color: var(--text-muted-color);
+      }
+    }
+
+    // max-width lets the long lines scroll inside the cell instead of widening the table
+    td.code {
+      width: 99%;
+      max-width: 0;
+    }
   }
 }
 
 /* Fallback: reserva extra invisível para navegadores que não obedecem padding + gutter */
-.highlight td.code::after,
 .highlight pre::after {
   content: "";
   display: block;

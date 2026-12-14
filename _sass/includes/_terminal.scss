@@ -91,8 +91,15 @@
     }
   }
 
-  .input {
+  .terminal-input-wrap {
+    position: relative;
     flex: 1 1 5ch;
+    min-width: 0;
+  }
+
+  .input {
+    display: block;
+    width: 100%;
     min-width: 0;
     border: 0;
     outline: none;
@@ -100,14 +107,47 @@
     color: #f1f1e9;
     background: transparent;
     caret-color: var(--terminal-cursor-color);
-
+    caret-shape: block;
+    padding-left: 10px;
     &:focus-visible {
       outline: none !important;
     }
 
     &::placeholder {
       color: #777e71;
+      // Keep the hint readable beside the block caret at the empty prompt.
+      text-indent: 1ch;
     }
+  }
+}
+
+// Browsers without a block caret can still show a block at the empty prompt.
+@supports not (caret-shape: block) {
+  .terminal-input-wrap:has(.input:focus:placeholder-shown)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    width: 1ch;
+    height: 1em;
+    background: var(--terminal-cursor-color);
+    pointer-events: none;
+    animation: terminal-caret-blink 1s step-end infinite;
+  }
+
+  .terminal .input:focus:placeholder-shown {
+    caret-color: transparent;
+  }
+}
+
+@keyframes terminal-caret-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-input-wrap::after {
+    animation: none !important;
   }
 }
 

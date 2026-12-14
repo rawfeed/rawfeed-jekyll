@@ -5,6 +5,13 @@
 {%- assign weblog_title = navbar.menu.blog.title | default: 'weblog' | remove_first: '/' | remove_first: 'ls ' -%}
 {%- assign directory = page.url | remove_first: home_path | remove: 'index.html' -%}
 
+{% if navbar.avatar.shape == 'hexagon' %}<svg width="0" height="0" aria-hidden="true" class="position-absolute">
+    <defs>
+      <clipPath id="avatar-hexagon-clip" clipPathUnits="objectBoundingBox">
+        <path d="M .43 .017 Q .5 -.017 .57 .017 L .936 .21 Q 1 .245 1 .307 V .693 Q 1 .755 .936 .79 L .57 .983 Q .5 1.017 .43 .983 L .064 .79 Q 0 .755 0 .693 V .307 Q 0 .245 .064 .21 Z" />
+      </clipPath>
+    </defs>
+  </svg>{% endif %}
 <!-- modal avatar -->
 <div
   class="modal fade"
@@ -18,7 +25,7 @@
         <img
           id="modalAvatar"
           decoding="async"
-          class="avatar-img{% if default.rounding %} rounding{% endif %}"
+          class="avatar-img{% if navbar.avatar.shape == 'hexagon' %} avatar-hexagon{% elsif default.rounding %} rounding{% endif %}"
           src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
           alt="">
       </div>
@@ -35,7 +42,7 @@
       {%- else %} ~/{{ directory | remove_first: '/' | escape }}
       {%- endif -%}
     </span>
-    <div class="preferences">
+    <div class="preferences">{% include layout/social_icons.html position="navbar" %}
       {%- if multilang -%}
         {%- include layout/lang_switch.html -%}
         <span aria-hidden="true">·</span>
@@ -56,7 +63,7 @@
 
       {%- if images_ contains avatar_path_light and images_ contains avatar_path_dark and images_ contains avatar_path_back
       -%}
-        <div class="avatar-wrapper site-mark{% if navbar.avatar.mark and navbar.avatar.mark != '' %} site-mark--text{% endif %}">
+        <div class="avatar-wrapper site-mark{% if navbar.avatar.shape == 'hexagon' %} site-mark--hexagon{% endif %}{% if navbar.avatar.mark and navbar.avatar.mark != '' %} site-mark--text{% endif %}">
           <div class="avatar-flipper light-theme {% if navbar.avatar.open %}avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}"{% if navbar.avatar.open %} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ navbar.avatar.label | default: 'Open the avatar picture' | escape }}"{% endif %}>
             <div class="avatar-card">
               <div class="avatar-front">
@@ -66,13 +73,13 @@
                 <img
                   id="avatarImgLight"
                   decoding="async"
-                  class="avatar-img{% if default.rounding %} rounding{% endif %}"
+                  class="avatar-img{% if navbar.avatar.shape == 'hexagon' %} avatar-hexagon{% elsif default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_light | relative_url }}"
                   alt="{{ site_title | escape }}">
               </div>
               <div class="avatar-back">
                 <img
-                  class="avatar-img{% if default.rounding %} rounding{% endif %}"
+                  class="avatar-img{% if navbar.avatar.shape == 'hexagon' %} avatar-hexagon{% elsif default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_back | relative_url }}"
                   loading="lazy"
                   decoding="async"
@@ -90,13 +97,13 @@
                 <img
                   id="avatarImgDark"
                   decoding="async"
-                  class="avatar-img{% if default.rounding %} rounding{% endif %}"
+                  class="avatar-img{% if navbar.avatar.shape == 'hexagon' %} avatar-hexagon{% elsif default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_dark | relative_url }}"
                   alt="{{ site_title | escape }}">
               </div>
               <div class="avatar-back">
                 <img
-                  class="avatar-img{% if default.rounding %} rounding{% endif %}"
+                  class="avatar-img{% if navbar.avatar.shape == 'hexagon' %} avatar-hexagon{% elsif default.rounding %} rounding{% endif %}"
                   src="{{ avatar_path_back | relative_url }}"
                   loading="lazy"
                   decoding="async"

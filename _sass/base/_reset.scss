@@ -46,7 +46,7 @@ main:focus {
   }
 }
 
-// <picture> is added by `rawfeed minify`. It adds no box, so image CSS keeps working.
+// <picture> is added by `npm run rawfeed -- minify`. It adds no box, so image CSS keeps working.
 picture {
   display: contents;
 }

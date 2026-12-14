@@ -1,371 +1,211 @@
 @use "../components/index";
 
-// mode print
-@media print {
-  @page {
-    size: A4 portrait;
+.resume-notice {
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: .85rem;
+}
+
+.resume {
+  container-type: inline-size;
+  max-width: var(--resume-width);
+  margin: 0 auto var(--margin-bottom);
+  padding: clamp(16px, 4vw, 38px);
+  border: 1px solid var(--resume-border-color);
+  background: var(--resume-bg-color);
+  color: var(--resume-content-text-color);
+  font: 15px/1.5 "Open Sans", sans-serif;
+  overflow-wrap: anywhere;
+
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    border-bottom: 2px solid currentColor;
+    padding-bottom: 1em;
+    margin-bottom: 1.5em;
+
+    &__btn-print {
+      @extend %button;
+    }
   }
 
-  a[target="_blank"]::after {
-    all: unset !important;
+  &-content__name {
+    margin: 0;
+    font-size: 2.2em;
+    font-weight: 750;
+    letter-spacing: -.035em;
   }
 
-  #btn-print,
-  .resume-header__btn-print,
-  button {
-    display: none !important;
-  }
+  &-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+    gap: 2em;
 
-  body,
-  .resume,
-  .container-fluid {
-    background-color: #fff !important;
-    box-shadow: none !important;
-    border: none !important;
-  }
-
-  body * {
-    visibility: hidden;
-  }
-
-  #print-this,
-  #print-this * {
-    visibility: visible;
-  }
-
-  #print-this {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .resume {
-    font-size: 11pt;
-    line-height: 1.5;
-    color: #000;
-
-    a {
-      small {
-        display: block !important;
-      }
+    > div {
+      min-width: 0;
     }
 
-    &-content__sidebar {
-      .section-item {
-        break-inside: avoid; // avoid breaking the content
-      }
+    > div:not(:has(.section, .photo)) {
+      display: none;
     }
 
-    .section {
-      &-title {
-        font-size: 12pt;
-        font-weight: 700;
-      }
-
-      &-item {
-        font-size: 10.5pt;
-        margin-bottom: 0.4em;
-        break-inside: avoid; // avoid breaking the content
-        a {
-          color: black;
-          text-decoration: none;
-          font-weight: normal;
-        }
-
-        .details {
-          break-inside: avoid; // avoid breaking the content
-        }
-      }
+    &:not(:has(> .resume-content__sidebar .section, .photo)),
+    &:not(:has(> .resume-content__body .section)) {
+      grid-template-columns: minmax(0, 1fr);
     }
+  }
 
-    &-content {
+  .section + .section,
+  .photo + .section {
+    margin-top: 1.55em;
+  }
 
-      .title {
-        a {
-          color: black;
-          font-weight: bold;
-          text-decoration: none;
-        }
-      }
+  .section-title {
+    font-size: .88em;
+    font-weight: 750;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+    border-bottom: 1px solid var(--resume-border-color);
+    margin: 0 0 .75em;
+    padding-bottom: .35em;
+  }
 
-      // TWO-COLUMN LAYOUT
-      &__sidebar {
-        display: inline-block;
-        vertical-align: top;
-        width: 35%;
-        padding-right: 1cm;
-        box-sizing: border-box;
-        // border-right: 1px solid #ddd;
-      }
+  .section-item + .section-item {
+    margin-top: .9em;
+  }
 
-      &__body {
-        display: inline-block;
-        vertical-align: top;
-        width: 65%;
-        padding-left: 1cm;
-        box-sizing: border-box;
-      }
+  .section-item__title,
+  .time,
+  .hours,
+  .conference,
+  .description {
+    font-size: .9em;
+    color: var(--resume-text-muted-color);
+  }
 
-      &__name {
-        font-size: 20pt;
-        font-weight: bold;
-      }
+  .section-item__title {
+    display: block;
+    font-weight: 600;
+  }
+
+  .role, .role-company .company, .title, .degree, .group {
+    font-weight: 700;
+  }
+
+  .role-company .time {
+    margin-inline-start: .6em;
+  }
+
+  .details {
+    margin-top: .4em;
+  }
+
+  p, ul, ol {
+    margin: 0;
+  }
+
+  p + p, li + li {
+    margin-top: .3em;
+  }
+
+  ul, ol {
+    padding-left: 1.3em;
+    li { list-style: revert; }
+  }
+
+  .photo {
+    width: min(110px, 100%);
+    aspect-ratio: 11/14;
+  }
+
+  .resume-content__sidebar .section-item + .section-item {
+    margin-top: .55em;
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: .3em;
+  }
+
+  .tool { min-width: 0; }
+  a small { display: none; }
+  img { max-width: 100%; height: auto; }
+  pre { white-space: pre-wrap; }
+  table { width: 100%; table-layout: fixed; }
+}
+
+@media screen {
+  @container (width < 700px) {
+    .resume-columns {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4em;
+
+      > div:has(.section, .photo) { display: contents; }
+      .photo, .resume-contact { order: -2; }
+      .summary { order: -1; }
+      .section { margin-top: 0; }
     }
   }
 }
 
-// page resume
-.resume {
-  font-family: inherit;
-  color: var(--resume-content-text-color);
-  background-color: var(--resume-bg-color);
-  padding: 20px;
-  max-width: 900px;
-  margin: 0 auto;
-  line-height: 1.5;
-  font-size: 11pt;
-  border: 1px solid var(--resume-border-color);
-  margin-bottom: var(--margin-bottom);
-  // box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+@page resume {
+  size: A4 portrait;
+  margin: 10mm;
+}
 
-  .role-company {
+@media print {
+  .resume-page {
+    page: resume;
+    display: block;
+    min-height: 0;
 
-    .role,
-    .company {
-      font-weight: 600;
+    .resume-notice, #btn-print, a[target="_blank"]::after {
+      display: none !important;
     }
 
-    .description {
-      font-style: italic;
-      font-size: 12px;
-      margin-left: 12px;
-    }
-  }
+    .resume {
+      container-type: normal;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: white;
+      color: black;
+      font-size: 9.5pt;
+      line-height: 1.25;
+      --resume-text-muted-color: #444;
+      --resume-border-color: #aaa;
+      --primary-color: #111;
 
-  .details {
-    margin-top: 15px;
-    margin-left: 12px;
+      a { color: black; text-decoration: none; }
 
-    ul {
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-
-    li {
-      margin-bottom: 10px;
-    }
-  }
-
-  .section-title {
-    color: var(--resume-title-text-color);
-    font-weight: 700;
-    margin: 0 !important;
-    font-size: 12pt !important;
-    text-transform: uppercase;
-    // border-bottom: 1px solid #ccc !important;
-    text-decoration: underline;
-    margin-bottom: 12px !important;
-    padding-bottom: 0.2em;
-  }
-
-  .section-item {
-    font-size: 10.5pt;
-    margin-bottom: 0.3em;
-
-    &__title {
-      font-weight: 600;
-    }
-  }
-
-  .time,
-  .hours {
-    font-size: 9.5pt;
-    color: var(--resume-text-muted-color);
-  }
-
-  &-header {
-    margin-bottom: 1rem;
-
-    &__btn-print {
-      @extend %button;
-      width: 100px;
-      min-width: 80px;
-      margin-right: 15px;
-    }
-  }
-
-  &-content {
-
-    &__name {
-      font-size: 20pt !important;
-      font-weight: 700 !important;
-      margin-bottom: 1em !important;
-    }
-
-    &__sidebar {
-      .photo {
-        width: 110px;
-        height: 140px;
-        border-radius: .5rem;
-        margin-bottom: 1em;
-        // border: 1px solid black;
-        // float: right;
-      }
-
-      .section {
-        margin-bottom: 1.5em;
-
-        &-title {
-          width: 180px;
-        }
-      }
-
-
-      .personal_details {
-        .section-item__title {
-          font-weight: 600;
-        }
-      }
-
-      .skills {
-        .section-item {
-          .group {
-            font-weight: 600;
-          }
-
-          .tools {
-            margin-left: 12px;
-            display: flex;
-            flex-wrap: wrap;
-            max-width: 250px;
-            gap: 4px;
-
-            .tool {
-              white-space: nowrap;
-            }
-          }
-        }
-      }
-    }
-
-    &__body {
-      .section {
-
-        &-item {
-          margin-bottom: 12px;
-        }
-      }
-
-      .summary {
-        text-align: justify !important;
-
-      }
-
-      .certificate {
-        margin-bottom: 12px;
-
-        .company {
-          margin-left: 12px;
-
-          .caption {
-            font-weight: bold;
-          }
-        }
-
-        .period {
-          margin-left: 12px;
-
-          .caption {
-            font-weight: bold;
-          }
-        }
-      }
-
-      .publications {
-        .section-item {
-          .row {
-            p {
-              margin: 0 !important;
-            }
-          }
-
-          .authors {
-            margin-left: 12px;
-          }
-        }
-
-        .conference {
-          font-size: 9.5pt;
-          margin-left: 12px;
-          color: var(--resume-text-muted-color);
-        }
-      }
-
-      .projects {
-        margin-top: 12px;
-
-        .section-item {
-          margin-bottom: 0 !important;
-        }
-
-        .details {
-          margin-top: 8px;
-        }
-
-        .row {
-          p {
-            margin: 0 !important;
-          }
-        }
-      }
-
-      .volunteering {
-        margin-top: 12px;
-
-        .details {
-          margin-top: 12px;
-        }
-      }
-
-      .markdown {
-        margin-bottom: 12px;
-
-        .section-content {
-          ul {
-            padding: 0 !important;
-          }
-        }
-      }
-    }
-
-    a {
-      small {
-        font-size: 8pt;
+      a small {
         display: block;
-        color: var(--resume-text-muted-color);
-        text-decoration: none !important;
-        font-weight: normal;
-        margin-left: 15px;
-        margin-top: -2px;
-        display: none;
+        font-size: 8pt;
+        font-weight: 400;
       }
-    }
 
-    .section-item {
-      .title {
-        p {
-          span {
-            font-weight: 600 !important;
-          }
-        }
+      .resume-header {
+        padding-bottom: .5em;
+        margin-bottom: .8em;
       }
-    }
-  }
 
-  .marker {
-    font-size: 1.3rem !important;
-    font-weight: bold;
+      .resume-content__name { font-size: 19pt; }
+      .resume-contact { font-size: 8.5pt; }
+      .certificate .period, .certificate .company { display: inline; }
+      .certificate .period { margin-right: .6em; }
+      .details { margin-top: .25em; }
+      li + li { margin-top: .2em; }
+      .section + .section { margin-top: .7em; }
+      .section-title { margin-bottom: .4em; }
+      .section-item + .section-item { margin-top: .55em; }
+      .section-item { break-inside: avoid; }
+      .role-company, .title { break-after: avoid; }
+    }
   }
 }

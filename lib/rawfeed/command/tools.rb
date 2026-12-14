@@ -31,7 +31,31 @@ module Rawfeed
     # Prints the CLI help documentation to standard output.
     # Exits cleanly.
     # @return [void]
-    def self.help
+    def self.help(command = nil)
+      if command
+        puts "Usage: rawfeed #{command} [options]"
+        options = case command
+                  when "build", "serve", "preview" then "Forward options to Jekyll. Run rawfeed #{command} --help to list them."
+                  when "doctor" then "[PATH] [--html] [--assets] [--seo] [--all]"
+                  when "headers" then "[-t TARGETS] [-o DIR] [--frame-ancestors VALUE] [--coep MODE] [--preload] [--force]"
+                  when "backup" then "[-d PATH] [-a PATH]"
+                  when "new" then "[PATH] [--force]"
+                  when "clean" then "--cache or --all"
+                  when "post:list", "list:posts" then "[--lang CODE] [--tag TAG] [--date PREFIX]"
+                  when "post:draft" then "[--lang CODE]"
+                  when /\Acreate:/ then "[--lang CODE] [--ref REF] [-y]"
+                  when /\Arestore:/ then "[--lang CODE] [-y]"
+                  when "lang:add" then "CODE"
+                  when "lang:rm", "lang:remove" then "CODE [-y]"
+                  when /(?:\A|:)translate\z/
+                    common = "[-a AGENT] [--lang CODE] [-m MODEL] [-e EFFORT] [-i PATTERNS] [--update] [--dry-run] [-y]"
+                    command == "translate" ? "#{common} [--only KINDS] [--install-skill]" : common
+                  when "ai", "ai:status", "ai:models" then "Use rawfeed ai status or rawfeed ai -a AGENT -lm."
+                  when "jekyll" then "Pass Jekyll arguments or use jekyll stop."
+                  end
+        puts options if options
+        return
+      end
       begin
         puts "rawfeed-jekyll - A batteries-included Jekyll framework and CLI".bold
         puts "\nUsage: rawfeed <command> [options]".yellow
@@ -42,6 +66,9 @@ module Rawfeed
         puts "  install           Install dependencies (Bundle)"
         puts "  build [OPTIONS]   Build the site"
         puts "  serve [OPTIONS]   Run local development server"
+        puts "  preview [OPTIONS] Serve the existing build"
+        puts "  test              Build and check the site, then run RSpec if present"
+        puts "  jekyll stop       Stop this project's servers (Linux)"
         puts "  minify            Minify JS, HTML and images in _site/"
         puts "                    (requires ImageMagick for image minification)"
         puts "  backup            Create a backup of your site"
@@ -49,11 +76,13 @@ module Rawfeed
         puts "                      -d, --destination PATH  Save backup to a specific directory"
         puts "                      -a, --append PATH       Add extra files/folders to backup"
         puts "  doctor [PATH]     Check url, baseurl, robots.txt, sitemap, broken links (needs _site/),"
+        puts "                    Optional output checks: --html, --assets, --seo, --all"
         puts "                    contact form, comments and analytics settings"
         puts "  headers           Write HSTS, COOP, frame-ancestors... headers for Netlify, Cloudflare Pages,"
         puts "                    nginx and Caddy into headers/"
         puts "                    Options: -t TARGETS (netlify,cloudflare,nginx,caddy|all)  -o DIR  --preload"
         puts "                             --coep require-corp|credentialless  --frame-ancestors VALUE  -f"
+        puts "  clean:cache, clean:all  Short forms of clean"
         puts "  clean --cache     Clean Jekyll cache"
         puts "  clean --all       Clean entire project"
         puts "\nContent Generators:".bold
@@ -128,12 +157,13 @@ module Rawfeed
     # @param args [Array<String>] Build arguments to pass to Jekyll.
     # @return [void]
     def self.build(*args)
-      if args.include?("--help")
+      if args.any? { |arg| %w[--help -h].include?(arg) }
         output, = Open3.capture2(*["bundle", "exec", "jekyll", "build", "--help"])
         puts output.gsub(/jekyll/, "rawfeed")
       else
         begin
           cmd = ["bundle", "exec", "jekyll", "build"] + args
+          cmd.unshift({ "JEKYLL_ENV" => ENV.fetch("JEKYLL_ENV", "production"), "RAWFEED_OPTIMIZE_BUILD" => "1" })
           run_jekyll(cmd)
         rescue Interrupt
           puts "\n[!] Approached by the user".yellow
@@ -151,11 +181,46 @@ module Rawfeed
 
       status = $?
       # system returns nil when the command cannot be started (for example, bundle is missing).
-      interrupted = interruptible && status && (status.termsig == 2 || status.exitstatus == 130)
+      interrupted = interruptible && status && ([2, 15].include?(status.termsig) || [130, 143].include?(status.exitstatus))
       return if interrupted
 
-      puts "[!] #{cmd.first(3).join(' ')} failed".red
+      puts "[!] #{cmd.grep(String).first(3).join(' ')} failed".red
       exit(status&.exitstatus&.nonzero? ? status.exitstatus : 1)
+    end
+
+    def self.preview(*args)
+      serve("--skip-initial-build", "--no-watch", *args)
+    end
+
+    def self.test
+      build
+      Rawfeed::Doctor.run(["--all"])
+      run_jekyll(%w[bundle exec rspec]) if Dir.exist?("spec")
+    end
+
+    def self.jekyll(*args)
+      return stop_servers if args == ["stop"]
+      return serve(*args.drop(1)) if args.first == "serve"
+
+      run_jekyll(["bundle", "exec", "jekyll", *args], interruptible: true)
+    end
+
+    def self.stop_servers
+      project = File.realpath(".")
+      stopped = Dir.glob("/proc/[0-9]*/cmdline").count do |entry|
+        begin
+          argv = File.binread(entry).tr("\0", " ")
+          next false unless argv.match?(%r{\A(?:(?:[^\s]*/)?ruby[0-9.]*\s+)?(?:[^\s]*/)?jekyll serve(?:\s|\z)})
+          next false unless File.realpath(File.join(File.dirname(entry), "cwd")) == project
+
+          pid = File.basename(File.dirname(entry)).to_i
+          Process.kill("TERM", pid)
+          true
+        rescue Errno::ENOENT, Errno::EACCES, Errno::ESRCH, Errno::EPERM
+          false
+        end
+      end
+      puts(stopped.zero? ? "No Rawfeed server is running in this project." : "Stopped #{stopped} server(s).")
     end
 
     # Wraps the `jekyll serve` command and passes along any specific arguments.
@@ -163,7 +228,7 @@ module Rawfeed
     # @param args [Array<String>] Serve arguments to pass to Jekyll.
     # @return [void]
     def self.serve(*args)
-      if args.include?("--help")
+      if args.any? { |arg| %w[--help -h].include?(arg) }
         output, = Open3.capture2(*["bundle", "exec", "jekyll", "serve", "--help"])
         puts output.gsub(/jekyll/, "rawfeed")
       else

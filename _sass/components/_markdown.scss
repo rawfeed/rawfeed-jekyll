@@ -1,7 +1,7 @@
-%markdown {
-  text-align: justify !important;
-  line-height: 1.6 !important;
-  text-justify: inter-word !important;
+.markdown-content {
+  text-align: justify;
+  line-height: 1.6;
+  text-justify: inter-word;
 
   h1 {
     font-size: 1.8rem;
@@ -41,8 +41,12 @@
     background-color: var(--blockquote-bg-color);
   }
 
-  li {
-    list-style: disc !important;
+  ul > li:not(.task-list-item) {
+    list-style-type: disc;
+  }
+
+  ol > li:not(.task-list-item) {
+    list-style-type: decimal;
   }
 
   .task-list {
@@ -50,7 +54,7 @@
     padding-left: 18px;
 
     &-item {
-      list-style-type: none !important;
+      list-style-type: none;
 
       &-checkbox {
         position: relative;
@@ -405,7 +409,8 @@
     border: 1px solid var(--video-border-color);
   }
 
-  .video-wrapper iframe {
+  .video-wrapper iframe,
+  .video-wrapper video {
     position: absolute;
     top: 0;
     left: 0;

@@ -26,9 +26,19 @@ seo:
 # served without a prefix. Other languages are optional: they get their own folders and addresses
 # (/pt-br/...) and the header shows a language selector. Add one with: rawfeed lang:add pt-br
 layout:
+  colors:
+    accent:
+      light: "#9D272A"
+      dark: "#F2A99D"
+    palette:
+      light: {}
+      dark: {}
   language:
     default: "en-US"
     available: ["en-us", "pt-br"]
+
+theme:
+  default: auto
 
 default:
   # Some compatible separators: ⨟∫⦁;⬨⬖︙︰𐄛🢝

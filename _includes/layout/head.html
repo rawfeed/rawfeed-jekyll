@@ -179,6 +179,7 @@
         font-src 'self' {{ head.csp["font-src"] | join: ' ' }} data:;
         connect-src 'self' {{ head.csp["connect-src"] | join: ' ' }} {{ csp_captcha_connect }} {{ csp_ga_connect }} {{ csp_an_connect }} {{ csp_disqus_connect }};
         frame-src {{ head.csp["frame-src"] | join: ' ' }} {{ csp_captcha_frame }};
+        media-src 'self' {{ head.csp["media-src"] | join: ' ' }};
         object-src 'none';
         base-uri 'self';
         form-action 'self';
@@ -208,6 +209,9 @@
   {%- endcomment -%}
   {%- assign font_slug = default.font.style | split: ',' | first | remove: "'" | remove: '"' | strip | downcase | replace: ' ', '-' -%}
   {%- assign font_slugs = 'ubuntu,inconsolata,jetbrains-mono,roboto-mono,open-sans,suse-mono' | split: ',' -%}
+  {% if page.layout == 'resume' and font_slug != 'open-sans' %}
+    <link rel="stylesheet" href="{{ '/assets/fonts/open-sans/open-sans.css' | relative_url }}">
+  {% endif %}
   {%- if font_slugs contains font_slug -%}
     <link rel="stylesheet" href="{{ '/assets/fonts/' | append: font_slug | append: '/' | append: font_slug | append: '.css' | relative_url }}">
   {%- endif -%}
@@ -221,6 +225,7 @@
   {%- comment -%} load theme {%- endcomment -%}
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 
+  {{ generic.layout.colors | rawfeed_theme_colors }}
   {%- comment -%} custom theme {%- endcomment -%}
   {%- assign file_path = '/assets/css/custom.css' -%}
   {%- assign file_exists = site.static_files | where: 'path', file_path | size -%}

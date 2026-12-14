@@ -86,6 +86,7 @@ module Rawfeed
       # --- files and folders to copy ---
       items_to_copy = [
         [File.join(gem_dir, "Gemfile"), "Gemfile"],
+        [File.join(gem_dir, "package.json"), "package.json"],
         [File.join(gem_dir, "_config.yml"), "_config.yml"],
         [File.join(gem_dir, "index.md"), "index.md"],
         [File.join(gem_dir, "404.html"), "404.html"],

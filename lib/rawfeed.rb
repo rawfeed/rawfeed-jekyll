@@ -45,4 +45,6 @@ if defined?(Jekyll)
   require_relative "rawfeed/plugin/github_alerts"
   require_relative "rawfeed/plugin/feeds"
   require_relative "rawfeed/plugin/blog_pages"
+  require_relative "rawfeed/plugin/presentation"
+  require_relative "rawfeed/plugin/video"
 end

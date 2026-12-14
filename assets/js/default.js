@@ -1,6 +1,3 @@
----
----
-
 document.addEventListener("DOMContentLoaded", () => {
   /* lock menu context (click right mouse)
   --------------------------------------------------------------------------------------------------
@@ -11,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   -------------------------------------------------------------------------------------------------
   */
   const modalEl = document.getElementById('avatarModal');
-  if (modalEl) {
+  if (modalEl && window.bootstrap && window.bootstrap.Modal) {
     const flipperAvatars = document.querySelectorAll('.avatar-flipper__open-true');
     const modalAvatar = document.getElementById('modalAvatar');
     const navigation = document.querySelector('.navigation');
@@ -20,14 +17,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
     flipperAvatars.forEach((flipper) => {
+      let opening = false;
       const open = () => {
+        if (opening || modalEl.classList.contains("show")) return;
         const card = flipper.querySelector('.avatar-card');
         const backImage = flipper.querySelector('.avatar-back img');
         const backImageSrc = backImage.src;
         const front = flipper.querySelector('.avatar-front img');
         modalAvatar.alt = front ? front.alt : '';
 
+        let fallback;
         const showModal = () => {
+          opening = false;
+          clearTimeout(fallback);
+          card.removeEventListener("animationend", showModal);
           card.classList.remove("flip-avatar");
           modalAvatar.src = backImageSrc;
           bsModal.show();
@@ -39,7 +42,9 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
+        opening = true;
         card.classList.add("flip-avatar");
+        fallback = setTimeout(showModal, 700);
         card.addEventListener("animationend", showModal, { once: true });
       };
 
@@ -156,8 +161,8 @@ document.addEventListener("DOMContentLoaded", () => {
       toggleButton.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     }
 
-    // Saved choice, else the system preference (the same rule as theme_load.js). The system
-    // preference is not saved: only a click on the button stores a choice.
+    // Saved choice, else theme.default from the page ("light" or "dark"), else the system
+    // preference (the same rule as theme_load.js). Only a click on the button stores a choice.
     const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const savedTheme = () => {
       try {
@@ -167,7 +172,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return null;
       }
     };
-    const systemTheme = () => (darkQuery && darkQuery.matches ? 'dark' : 'light');
+    const fixedDefault = root.getAttribute('data-theme-default');
+    const systemTheme = () =>
+      fixedDefault === 'light' || fixedDefault === 'dark'
+        ? fixedDefault
+        : darkQuery && darkQuery.matches ? 'dark' : 'light';
 
     let preference = savedTheme();
     setTheme(preference || systemTheme());
@@ -199,7 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* heading anchors (content.heading_anchors in generic.yml)
+  /* heading anchors (heading_anchors in _config/generic/markdown.ts)
   --------------------------------------------------------------------------------------------------
   */
   if (document.body.dataset.headingAnchors) {

@@ -6,22 +6,13 @@ layout: default
 
 <div class="container posts_by_tag{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
   <div class="row">
-    <h1 class="posts_by_tag__title">
-      <span>[&nbsp;{{ blog.post.posts_by_tags.title }}:&nbsp;</span>
-      {{ page.title | escape }}<span>&nbsp;]</span>
-    </h1>
+    <h1 class="posts_by_tag__title">[&nbsp;{{ page.title | escape }} <small>({{ page.posts.size }})</small>&nbsp;]</h1>
 
     {%- assign tag_per_page = blog.tags.per_page | default: 0 | plus: 0 -%}
     <ul class="blog-list posts_by_tag__list"
       {%- if tag_per_page > 0 %} data-per-page="{{ tag_per_page }}" data-newer="{{ blog.pagination.newer_text | escape }}" data-older="{{ blog.pagination.older_text | escape }}" data-counter-page="{{ blog.pagination.counter[0] | escape }}" data-counter-of="{{ blog.pagination.counter[1] | escape }}"{% endif %}>
       {%- for post in page.posts -%}
-        <li class="blog-list__item posts_by_tag__list__item">
-          <time class="blog-list__meta" datetime="{{ post.date | date_to_xmlschema }}">{% datelang post.date %}</time>
-          <a class="posts_by_tag__list__link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-          {%- if post.draft -%}
-            <span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: "this is a draft" }}&nbsp;]</span>
-          {%- endif -%}
-        </li>
+        {% include layout/post_item.html post=post item_class="posts_by_tag__list__item" link_class="posts_by_tag__list__link" %}
       {%- endfor -%}
     </ul>
 

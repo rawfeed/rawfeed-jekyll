@@ -54,7 +54,7 @@ RSpec.describe "markdown/image include and theme images" do
     ThemeSite.build(files: { "_pixels/2025-10-15-luffy.md" => pixel }) do |site|
       home = site.read("index.html")
       expect(home).to match(/id="avatarImgLight"\s+decoding="async"/)
-      expect(home.scan(/class="avatar-img"\s+src="[^"]*back[^"]*"\s+loading="lazy"\s+decoding="async"/).size).to eq(2)
+      expect(home.scan(/class="avatar-img(?: avatar-hexagon)?"\s+src="[^"]*back[^"]*"\s+loading="lazy"\s+decoding="async"/).size).to eq(2)
       expect(site.read("pixels/index.html")).to match(/<img src="[^"]*luffy[^"]*" alt="[^"]*" decoding="async">/)
       expect(site.read("pixels/luffy/index.html")).to include('decoding="async" fetchpriority="high"')
     end

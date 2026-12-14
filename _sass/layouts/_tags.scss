@@ -5,7 +5,6 @@
   // border: 1px solid #ddd;
   // background-color: white;
   // padding: 20px;
-  @extend %markdown;
   margin-bottom: var(--margin-bottom);
 
   &__title {
@@ -23,23 +22,10 @@
       margin: 0;
     }
   }
-
-  &__list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-
-    &__item {
-      margin-bottom: 8px;
-      @extend %tags-badge;
-    }
-  }
 }
 
 // Archive by year and by category (layout blog/archive)
 .archive {
-  @extend %markdown;
   margin-bottom: var(--margin-bottom);
 
   &__title {
@@ -52,32 +38,227 @@
     margin-bottom: 30px;
   }
 
-  &__index {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    padding-left: 0.75rem; // same inset as the .row columns of the lists below
-    margin-bottom: 24px;
+  // Archive lists do not have bullets.
+  li {
+    list-style: none;
   }
 
-  // %markdown draws a disc on every li (`list-style: disc !important`); these lists have no bullets.
-  li,
-  &__index-item {
-    list-style: none !important;
+  // The years hang from one vertical line, each with a short branch to its heading.
+  &__tree {
+    --tree-step: 28px;
+    --tree-gap: 10px; // between the end of a branch and the year
+    --tree-row: 1.6rem; // height of a year heading: the branch leaves from its middle
+    margin-left: 0.75rem; // same inset as the title and the index above
+    width: 100%;
+
+    @media (max-width: 630px) {
+      --tree-step: 18px;
+      --tree-gap: 6px;
+    }
   }
 
-  &__list {
-    padding-left: 0;
+  &__year {
+    position: relative;
+    padding: 0 0 0 var(--tree-step);
+
+    // the trunk
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      border-left: 1px solid var(--border-color);
+    }
+
+    &:not(:last-child) {
+      padding-bottom: 28px;
+    }
+
+    &:first-child::before {
+      top: calc(var(--tree-row) / 2);
+    }
   }
 
   &__group {
+    position: relative;
     font-size: 1rem !important;
     font-weight: bold;
-    margin: 24px 0 10px 0 !important;
+    line-height: var(--tree-row) !important;
+    margin: 0 0 8px !important;
+
+    // the branch
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(var(--tree-row) / 2 - 0.5px);
+      left: calc(-1 * var(--tree-step));
+      width: calc(var(--tree-step) - var(--tree-gap));
+      border-top: 1px solid var(--border-color);
+    }
 
     small {
       font-weight: normal;
       color: var(--text-muted-color);
+    }
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: var(--tree-step) !important;
+    text-align: left; // the text styles justify, which spreads a short line of a title
+  }
+}
+
+// The index of the tags, categories and archive pages: "name (count)" for each term.
+.term-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-left: 0.75rem !important; // same inset as the .row columns of the lists below
+  margin-bottom: 24px;
+
+  li {
+    list-style: none;
+  }
+
+  small {
+    color: var(--text-muted-color);
+  }
+}
+
+// The tags page: each term is a small square tag, "#name | count", in the terminal style of the theme.
+.term-index--chips {
+  gap: 10px;
+
+  .term-index__link {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    text-decoration: none;
+    line-height: 1.9;
+
+    > span,
+    small {
+      color: inherit;
+    }
+
+    .term-index__hash {
+      padding-left: 9px;
+      color: var(--primary-color);
+    }
+
+    .term-index__name {
+      padding: 0 9px 0 2px;
+    }
+
+    small {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.4em;
+      padding: 0 7px;
+      border-left: 1px solid var(--border-color);
+      background: var(--code-block-header-color);
+      color: var(--text-muted-color);
+    }
+
+    // the same fill as the other links of the theme
+    &:hover,
+    &:focus-visible {
+      border-color: var(--primary-color);
+      background: var(--primary-color);
+      color: var(--bg-color);
+
+      .term-index__hash,
+      small {
+        border-color: var(--bg-color);
+        background: transparent;
+        color: var(--bg-color);
+      }
+    }
+  }
+}
+
+// The categories page: each category is a directory of one tree, "name/ ····· count". The whole
+// row is the link.
+.term-index--tree {
+  --branch: 26px; // length of the line from the trunk to a name
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+  max-width: 34rem;
+
+  .term-index__item {
+    position: relative;
+    padding-left: var(--branch);
+    margin: 0;
+
+    // the trunk
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      border-left: 1px solid var(--border-color);
+    }
+
+    // the branch
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: calc(var(--branch) - 8px);
+      border-top: 1px solid var(--border-color);
+    }
+
+    // the trunk ends at the last branch
+    &:last-child::before {
+      bottom: 50%;
+    }
+  }
+
+  .term-index__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    color: var(--text-color);
+    text-decoration: none;
+
+    .term-index__name {
+      padding: 0 4px;
+      color: var(--primary-color);
+      overflow-wrap: anywhere;
+    }
+
+    .term-index__leader {
+      flex: 1;
+      min-width: 24px;
+      border-bottom: 1px dotted var(--border-color);
+    }
+
+    small {
+      color: var(--text-muted-color);
+    }
+
+    // the name fills like the other links of the theme, and its line follows
+    &:hover,
+    &:focus-visible {
+      background: transparent;
+      color: var(--text-color);
+
+      .term-index__name {
+        background: var(--primary-color);
+        color: var(--bg-color);
+      }
+
+      .term-index__leader {
+        border-color: var(--primary-color);
+      }
     }
   }
 }

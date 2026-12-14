@@ -1,7 +1,6 @@
 @use "../components/index";
 
 .donation {
-  @extend %markdown;
   margin-bottom: var(--margin-bottom);
 
   &__offset_input {

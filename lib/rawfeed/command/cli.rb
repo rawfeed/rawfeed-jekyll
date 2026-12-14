@@ -23,14 +23,14 @@ module Rawfeed
     # @return [void]
     def self.run(args)
       if args.empty?
-        puts "Use: rawfeed help"
-        exit 1
+        Rawfeed::Tools.help
+        return
       end
 
       first_arg = args.shift
 
       if %w[--help -h help].include?(first_arg)
-        Rawfeed::Tools.help
+        Rawfeed::Tools.help(args.first)
         return
       end
 
@@ -50,8 +50,21 @@ module Rawfeed
         return
       end
 
+      if args == ["help"] || (args == ["--help"] && !%w[build serve preview jekyll].include?(first_arg))
+        return Rawfeed::Tools.help(first_arg)
+      end
+
+      first_arg = "list:posts" if first_arg == "post:list"
+      if first_arg == "ai" && args.first == "status"
+        args.shift
+        first_arg = "ai:status"
+      end
+      return Rawfeed::Translate.list_models(args) if first_arg == "ai" && args.any? { |arg| %w[-lm --list-models].include?(arg) }
+      validate_args(first_arg, args)
+      return Rawfeed::Tools.clean("--#{first_arg.split(':').last}") if %w[clean:all clean:cache].include?(first_arg)
+
       # Internal tools
-      if %w[minify clean help new install build serve backup doctor headers].include?(first_arg)
+      if %w[minify clean help new install build serve backup doctor headers preview test jekyll].include?(first_arg)
         case first_arg
         when "minify"
           Rawfeed::Tools.minify
@@ -73,6 +86,12 @@ module Rawfeed
           Rawfeed::Backup.site(*args)
         when "doctor"
           Rawfeed::Doctor.run(args)
+        when "preview"
+          Rawfeed::Tools.preview(*args)
+        when "test"
+          Rawfeed::Tools.test
+        when "jekyll"
+          Rawfeed::Tools.jekyll(*args)
         when "headers"
           Rawfeed::Headers.run(args)
         end
@@ -80,7 +99,7 @@ module Rawfeed
       end
 
       # Separate namespace and task for the main commands.
-      namespace, task = first_arg.split(":")
+      namespace, task = first_arg.split(":", 2)
       if task.nil? && TASK_NAMESPACES.include?(namespace)
         puts "[x] #{namespace} needs a task, for example: rawfeed #{namespace}:#{TASK_NAMESPACES[namespace]}".red
         puts "    See: rawfeed help".yellow
@@ -195,6 +214,27 @@ module Rawfeed
         puts "  rawfeed help"
         exit 1
       end
+    end
+    def self.validate_args(command, args)
+      invalid = case command
+                when "minify", "install", "test", "clean:cache", "clean:all",
+                     "home:about", "home:blog", "blog:enable", "blog:disable",
+                     "pixels:enable", "pixels:disable", "ai:status"
+                  args
+                when "clean"
+                  args - %w[--cache --all]
+                when "new"
+                  args.drop(args.first && !args.first.start_with?("-") ? 1 : 0) - ["--force"]
+                when "post:draft", "list:posts"
+                  names = command == "list:posts" ? %w[lang tag date] : %w[lang]
+                  Rawfeed::Utils.cli_options(args, names).last
+                else
+                  []
+                end
+      return if invalid.empty?
+
+      warn "Unexpected argument #{invalid.first.inspect}. See rawfeed help #{command}."
+      exit 1
     end
   end
 end

@@ -53,8 +53,9 @@ RSpec.describe "Archive, categories and related posts" do
   it "groups posts by category and skips language folders" do
     ThemeSite.build(config: "timezone: UTC", posts: posts, pages: { "categories.md" => pages["categories.md"] }) do |site|
       html = site.read("categories/index.html")
-      expect(html.scan(/id="category-([a-z]+)"/).flatten).to eq(%w[news tech])
-      expect(html).to include('id="category-news">news <small>(2)</small>')
+      expect(html.scan(%r{href="/categories/([a-z]+)/"}).flatten).to eq(%w[news tech])
+      expect(html).to include('news/</span>', '<small>2</small>')
+      expect(site.read("categories/news/index.html").scan(/posts_by_tag__list__link/).size).to eq(2)
     end
   end
 
@@ -101,7 +102,7 @@ RSpec.describe "Tag page pagination" do
     ThemeSite.build(config: "timezone: UTC", posts: posts, data: { "screen/blog.yml" => yaml }) do |site|
       html = site.read("blog/tags/big/index.html")
       expect(html).to match(/<ul class="blog-list posts_by_tag__list"\s+data-per-page="2" data-newer="newer posts" data-older="older posts" data-counter-page="page" data-counter-of="of">/)
-      expect(html).to include('<script src="/assets/js/tag_pages.js"></script>')
+      expect(html).to include('<script src="/assets/js/tag_pages.js" defer></script>')
       expect(html.scan(/posts_by_tag__list__link/).size).to eq(5) # all are still in the HTML
     end
   end

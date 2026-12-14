@@ -31,15 +31,7 @@ layout: default
         {%- endif -%}
 
         {%- for post in posts -%}
-          <li class="blog-list__item">
-            <time class="blog-list__meta" datetime="{{ post.date | date_to_xmlschema }}">{% datelang post.date %}</time>
-            <div>
-              <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
-              {%- if post.draft %}
-                <span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: "this is a draft" }}&nbsp;]</span>
-              {%- endif -%}
-            </div>
-          </li>
+          {% include layout/post_item.html post=post %}
         {%- endfor -%}
       </ul>
     {%- endif -%}

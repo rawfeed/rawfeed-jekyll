@@ -18,7 +18,7 @@ module Rawfeed
         "'#{path.to_s.gsub("'", "'\\\\''")}'"
       end
 
-      def self.minify_images
+      def self.minify_images(build_dir = BUILD_DIR)
         im = imagemagick_command
         unless im
           print_install_hint
@@ -27,7 +27,7 @@ module Rawfeed
 
         puts "Minifying images...".yellow
 
-        image_files = Dir.glob("#{BUILD_DIR}/assets/images/**/*.{jpg,jpeg,png}", File::FNM_CASEFOLD)
+        image_files = Dir.glob("#{build_dir}/assets/images/**/*.{jpg,jpeg,png}", File::FNM_CASEFOLD)
 
         if image_files.empty?
           puts "No images found."

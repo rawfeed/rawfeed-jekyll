@@ -151,6 +151,19 @@ RSpec.describe Rawfeed::Doctor do
     end
   end
 
+  it "checks HTML, assets and SEO in the configured destination" do
+    write("_config.yml", "url: https://example.com\ndestination: public\n")
+    write("public/index.html", '<meta name="robots" content="index, follow"><p id="same"></p><p id="same"></p><img src="picture.png">')
+    write("public/assets/site.css", "/*# sourceMappingURL=site.css.map */")
+    results = described_class.check(@root, checks: %w[--html --assets --seo])
+    expect(results.map { |finding| [finding.area, finding.level] }).to include(
+      ["html", :error], ["assets", :warn], ["seo", :warn]
+    )
+    expect(results.select { |finding| finding.area == "html" }.map(&:message).join(" ")).to include(
+      "duplicate ID same", "image missing alt"
+    )
+  end
+
   describe ".run" do
     it "exits with status 1 when there is an error and prints a summary" do
       write("_config.yml", "url: https://example.com/\n")

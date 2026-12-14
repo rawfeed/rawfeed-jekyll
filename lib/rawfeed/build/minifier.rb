@@ -12,7 +12,7 @@ module Rawfeed
       PRESERVED_BLOCK = %r{<(pre|code|textarea|svg|script|style)\b[^>]*>.*?</\1>}mi.freeze
       PLACEHOLDER = "\uE000".freeze
 
-      def self.minify_javascript
+      def self.minify_javascript(build_dir = BUILD_DIR)
         begin
           require "uglifier"
         rescue LoadError
@@ -23,7 +23,7 @@ module Rawfeed
         end
 
         puts "Minifying JavaScript files...".yellow
-        js_files = Dir.glob("#{BUILD_DIR}/assets/js/**/*.js")
+        js_files = Dir.glob("#{build_dir}/assets/js/**/*.js")
 
         if js_files.empty?
           puts "No JavaScript files found."
@@ -45,9 +45,9 @@ module Rawfeed
         end
       end
 
-      def self.minify_html
+      def self.minify_html(build_dir = BUILD_DIR)
         puts "Minifying HTML files...".yellow
-        html_files = Dir.glob("#{BUILD_DIR}/**/*.html")
+        html_files = Dir.glob("#{build_dir}/**/*.html")
 
         if html_files.empty?
           puts "No HTML files found."
@@ -93,14 +93,14 @@ module Rawfeed
         File.delete(tmp) if tmp && File.exist?(tmp)
       end
 
-      def self.minify_all
+      def self.minify_all(build_dir = BUILD_DIR, baseurl: site_baseurl)
         puts "Starting minify process...".cyan
         begin
-          minify_javascript
-          minify_images
+          minify_javascript(build_dir)
+          minify_images(build_dir)
           # After the images (their .webp/.avif copies must exist) and before the HTML is minified.
-          rewrite_pictures
-          minify_html
+          rewrite_pictures(build_dir, baseurl: baseurl)
+          minify_html(build_dir)
           puts "\n Minify completed successfully!\n".bold.green
         rescue => e
           puts "\n An error occurred during minify.\n".bold.red
@@ -109,13 +109,13 @@ module Rawfeed
         end
       end
 
-      def self.minify_images
-        ImageMinifier.minify_images
+      def self.minify_images(build_dir = BUILD_DIR)
+        ImageMinifier.minify_images(build_dir)
       end
 
       # Turns <img> tags that have a .avif/.webp copy into <picture> elements.
-      def self.rewrite_pictures
-        count = PictureRewriter.rewrite_site(build_dir: BUILD_DIR, baseurl: site_baseurl)
+      def self.rewrite_pictures(build_dir = BUILD_DIR, baseurl: site_baseurl)
+        count = PictureRewriter.rewrite_site(build_dir: build_dir, baseurl: baseurl)
         puts "Pictures: #{count} image(s) now offer AVIF/WebP.".green if count.positive?
       end
 

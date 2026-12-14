@@ -1,0 +1,17 @@
+<li class="blog-list__item {{ include.item_class }}">
+  <time class="blog-list__meta" datetime="{{ include.post.date | date_to_xmlschema }}">{% datelang include.post.date %}</time>
+  <div>
+    <a class="{{ include.link_class | default: 'blog-list__link' }}" href="{{ include.post.url | relative_url }}">{{ include.post.title | escape }}</a>
+    {% if include.post.draft %}<span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: 'this is a draft' }}&nbsp;]</span>{% endif %}
+    {% if blog.list.description != false and include.post.description %}<p class="blog-list__description">{{ include.post.description | escape }}</p>{% endif %}
+    {% if blog.list.tags != false and include.post.tags.size > 0 %}
+      <ul class="blog-list__tags" aria-label="{{ blog.post.tags_label | default: 'tags' | escape }}">
+        {% assign item_tags = include.post.tags | sort_natural %}
+        {% for item_tag in item_tags %}
+          {% assign item_slug = item_tag | slugify %}
+          <li><a href="{{ tags_path | append: item_slug | append: '/' | relative_url }}">{{ item_tag | escape }}</a>{% unless forloop.last %}<strong class="separator" aria-hidden="true">{{ default.separator | escape }}</strong>{% endunless %}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</li>

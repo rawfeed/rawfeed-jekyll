@@ -1,12 +1,20 @@
 {%- include assigned -%}
-
-
+{%- assign player = include.url | rawfeed_video: head.csp["frame-src"] -%}
+{%- assign video_title = include.title | default: 'Video' | escape -%}
+{%- if player.kind == 'link' -%}
+<p class="video-link"><a href="{{ player.href | escape }}" target="_blank" rel="noopener noreferrer">{{ video_title }} ↗</a></p>
+{%- else -%}
 <div class="video-wrapper{% if default.rounding %} rounding-plugins{% endif %}">
-  <iframe src="{{ include.url }}" title="{{ include.title | default: 'Video' | escape }}"
+{%- if player.kind == 'file' %}
+  <video src="{{ player.src | relative_url | escape }}" title="{{ video_title }}" controls preload="metadata"></video>
+{%- else %}
+  <iframe src="{{ player.src | escape }}" title="{{ video_title }}"
     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
   </iframe>
   <noscript>
-    <p>The video is not available for embedding. Watch it on <a href="{{ include.url }}" target="_blank" rel="noopener noreferrer">YouTube</a>.
+    <p>The video is not available for embedding. <a href="{{ player.href | escape }}" target="_blank" rel="noopener noreferrer">Watch it on its original page</a>.
     </p>
   </noscript>
+{%- endif %}
 </div>
+{%- endif -%}

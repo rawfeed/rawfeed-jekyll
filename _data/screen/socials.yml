@@ -2,6 +2,9 @@
 # note: if you want more, just add more "title" and "url".
 socials:
   enable: true
+  icons:
+    enable: true
+    position: navbar
   description:
     text: |
       These are my social networks:
@@ -13,8 +16,10 @@ socials:
         description: |
           Click on a link and go directly to my social network:
   links:
-    - title: github
+    - icon: fa-brands fa-github
+      title: github
       url: https://github.com/rawfeed/rawfeed-jekyll
 
-    - title: rubygems
+    - icon: fa-solid fa-gem
+      title: rubygems
       url: https://rubygems.org/gems/rawfeed

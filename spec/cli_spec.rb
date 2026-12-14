@@ -157,11 +157,13 @@ RSpec.describe Rawfeed::CLI do
 
     it "delegates pixels:enable to Rawfeed::Layout" do
       expect(Rawfeed::Layout).to receive(:pixels_index).with(true)
+      expect(Rawfeed::Layout).to receive(:change_yml).with("defaults", "published", true, "_pixels")
       described_class.run(["pixels:enable"])
     end
 
     it "delegates pixels:disable to Rawfeed::Layout" do
       expect(Rawfeed::Layout).to receive(:pixels_index).with(false)
+      expect(Rawfeed::Layout).to receive(:change_yml).with("defaults", "published", false, "_pixels")
       described_class.run(["pixels:disable"])
     end
 
@@ -214,10 +216,8 @@ RSpec.describe Rawfeed::CLI do
         .and raise_error(SystemExit) { |e| expect(e.status).to eq(1) }
     end
 
-    it "exits with status 1 when no arguments are provided" do
-      expect { described_class.run([]) }.to raise_error(SystemExit) do |error|
-        expect(error.status).to eq(1)
-      end
+    it "shows help when no arguments are provided" do
+      expect { described_class.run([]) }.to output(/Usage: rawfeed/).to_stdout
     end
   end
 end

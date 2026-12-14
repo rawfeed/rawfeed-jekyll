@@ -26,12 +26,11 @@ module Rawfeed
 
     # JavaScript and JSON files rendered with Liquid, so each language gets its own copy.
     LOCALIZED_ASSETS = %w[
-      assets/js/blog.js
+      assets/js/search.js
       assets/js/contact.js
       assets/js/home.js
       assets/js/donate.js
       assets/js/discus.js
-      assets/js/toc.js
       assets/json/blog_search.json
     ].freeze
 

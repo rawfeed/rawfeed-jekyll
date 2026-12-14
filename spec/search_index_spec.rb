@@ -50,14 +50,14 @@ RSpec.describe "Search index" do
   it "feeds Fuse with the keys and weights from blog.yml" do
     yaml = blog_yml("    content: true").sub("title: 3", "title: 5")
     ThemeSite.build(config: "timezone: UTC", posts: posts, data: { "screen/blog.yml" => yaml }) do |site|
-      js = site.read("assets/js/blog.js")
+      js = site.read("assets/js/search.js")
       expect(js).to include("{ name: 'title', weight: 5 }")
       expect(js).to include("{ name: 'excerpt', weight: 1 }")
       expect(js).to include("{ name: 'content', weight: 0.5 }")
       expect(js).to include("ignoreLocation: true")
     end
     ThemeSite.build(config: "timezone: UTC", posts: posts) do |site|
-      expect(site.read("assets/js/blog.js")).not_to include("name: 'content'")
+      expect(site.read("assets/js/search.js")).not_to include("name: 'content'")
     end
   end
 

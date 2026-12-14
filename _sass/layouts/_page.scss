@@ -1,12 +1,5 @@
 @use "../components/index";
 
 .page {
-  @extend %markdown;
   margin-bottom: var(--margin-bottom);
-
-  .dt-published,
-  .dt-modified {
-    font-weight: normal !important;
-    color: var(--text-muted-color);
-  }
 }

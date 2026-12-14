@@ -1,0 +1,11 @@
+{%- assign icon_position = socials.icons.position -%}
+{%- unless icon_position == 'home' or icon_position == 'footer' -%}{%- assign icon_position = 'navbar' -%}{%- endunless -%}
+{%- if socials.enable and socials.icons.enable and icon_position == include.position -%}
+  {%- capture icons -%}
+    {%- for link in socials.links -%}
+      {%- assign icon = link.icon | rawfeed_social_icon -%}
+      {%- if icon != '' -%}<a href="{{ link.url | escape }}" title="{{ link.title | escape }}" aria-label="{{ link.title | escape }}" target="_blank" rel="noopener noreferrer">{{ icon }}</a>{%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if icons != '' -%}<div class="social-icons social-icons--{{ include.position }}">{{ icons }}</div>{%- endif -%}
+{%- endif -%}
