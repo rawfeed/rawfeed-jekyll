@@ -17,13 +17,14 @@
   <a href="https://github.com/rawfeed/rawfeed-jekyll/issues"><img src="https://img.shields.io/github/issues/rawfeed/rawfeed-jekyll" alt="GitHub issues"></a>
   <a href="https://github.com/rawfeed/rawfeed-jekyll/pulls"><img src="https://img.shields.io/github/issues-pr/rawfeed/rawfeed-jekyll" alt="GitHub pull requests"></a>
   <a href="https://www.rubydoc.info/gems/rawfeed"><img src="https://img.shields.io/badge/docs-rubydoc-blue" alt="RubyDoc"></a>
-  <br><br>
+  <br>
+  <br>
   <a href="https://rawfeed.github.io/rawfeed-jekyll/docs/">Documentation</a>
 </div>
 
-# rawfeed-jekyll
+## About
 
-**rawfeed-jekyll** is a Jekyll theme and Ruby gem that includes a site framework and the `rawfeed` command line. Start with the [starter project](https://github.com/rawfeed/rawfeed-jekyll-starter) to get a ready-to-run site, or add the gem to an existing Jekyll project.
+RAWFeed Jekyll is a customizable static site framework and Ruby gem for blogs, personal pages, and portfolios. It combines Jekyll's build workflow with RAWFeed's terminal-inspired home page and content tools. Start with the [starter project](https://github.com/rawfeed/rawfeed-jekyll-starter), or add the gem to an existing Jekyll project.
 
 ## Features
 
