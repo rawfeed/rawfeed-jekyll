@@ -17,9 +17,9 @@ module Rawfeed
     API = "https://api.github.com/repos/rawfeed/rawfeed-jekyll"
     VERSION_FILE = "lib/rawfeed/core/version.rb"
     STABLE = /\A\d+\.\d+\.\d+\z/
-    SOURCE_FILES = %w[Gemfile package.json rawfeed.gemspec Rakefile assets/style.scss].freeze
+    SOURCE_FILES = %w[Gemfile package.json rawfeed.gemspec assets/style.scss].freeze
     SOURCE_DIRS = %w[lib exe _includes _layouts _sass assets/css assets/js assets/json
-                     assets/fonts assets/icons assets/vendors docs spec].freeze
+                     assets/fonts assets/icons assets/vendors].freeze
     GEM_DECLARATION = /^(\s*gem\s+["']rawfeed["']\s*,\s*)(["'])[^"'\r\n]+\2(?=\s*(?:#.*)?$)/
 
     class Error < StandardError; end

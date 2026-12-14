@@ -7,15 +7,15 @@ defaults, how to restore the default pages, and how to create a backup of your s
 
 Run `npm run update` from the site root to install the latest stable GitHub release. It also works as `bundle exec rawfeed update`. The updater handles a Jekyll checkout and a site that uses the `rawfeed` gem. For a gem-based site, it updates the literal `rawfeed` version in `Gemfile` and resolves the bundle.
 
-Preview the planned changes with `npm run update -- --dry-run`. Configuration updates add newly introduced keys while retaining local values and keys removed by the site owner. Code edits are merged where possible. Conflicts stop the update before source files are applied. A successful update keeps a backup under `tmp/rawfeed-update-backup-*`, including a `changes.json` manifest of changed paths.
+Preview the planned changes with `npm run update -- --dry-run`. The checkout updater handles project runtime files and configuration, while excluding documentation, specs, and Rake tasks. Configuration updates add newly introduced keys while retaining local values and keys removed by the site owner. Code edits are merged where possible. Conflicts in managed project files stop the update before source files are applied. A successful update keeps a backup under `tmp/rawfeed-update-backup-*`, including a `changes.json` manifest of changed paths.
 
-A Jekyll checkout can run `npm run update` directly. To use `bundle exec rawfeed update`, configure the development bundle with `RAWFEED_DEV_PATH` pointing to the checkout. A gem-based site uses the npm command or `bundle exec rawfeed update` with its installed bundle. If a site does not yet have the update command, extract the latest release to a separate directory and run its updater against the site. Pass `--base` only when the installed-version archive is unavailable, using a pristine copy of that version:
+A Jekyll checkout can run `npm run update` directly. To use `bundle exec rawfeed update`, configure the development bundle with `RAWFEED_DEV_PATH` pointing to the checkout. A gem-based site uses the npm command or `bundle exec rawfeed update` with its installed bundle. If an older updater stops on a conflict in documentation or specs, extract the corrected release to a separate directory and run its updater against the existing site. Pass `--base` only when the installed-version archive is unavailable, using a pristine copy of that version:
 
 ```sh
-ruby lib/rawfeed/command/update.rb --project /path/to/site --base /path/to/clean-installed-version
+ruby lib/rawfeed/command/update.rb --project /path/to/site
 ```
 
-`--base` must point to a pristine copy of the installed version. For gem-based sites, the updater stops if the `Gemfile` does not contain exactly one literal `rawfeed` version declaration.
+Pass `--base /path/to/clean-installed-version` only when the installed-version archive is unavailable. It must point to a pristine copy of the installed version. For gem-based sites, the updater stops if the `Gemfile` does not contain exactly one literal `rawfeed` version declaration.
 
 ## Check the release notes
 

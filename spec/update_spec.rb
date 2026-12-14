@@ -53,6 +53,24 @@ RSpec.describe Rawfeed::Update do
     expect(Dir.glob(File.join(@project, "tmp/rawfeed-update-backup-*/#{path}")).length).to eq(1)
   end
 
+  it "ignores release documentation and development files while applying a code update" do
+    update = prepare
+    guide = "docs/user-guide/02-commands.md"
+    write(@project, guide, "Local guide")
+    write(@release, guide, "Release guide")
+    write(@release, "spec/release_spec.rb", "# Release spec")
+    write(@release, "Rakefile", "# Release tasks")
+    write(@release, "lib/feature.rb", "# Runtime code")
+    allow(update).to receive(:stage_bundle)
+
+    expect { update.run }.to output(/lib\/feature.rb/).to_stdout
+    expect(File.read(File.join(@project, guide))).to eq("Local guide")
+    expect(File.exist?(File.join(@project, "spec/release_spec.rb"))).to be(false)
+    expect(File.exist?(File.join(@project, "Rakefile"))).to be(false)
+    manifest = Dir.glob(File.join(@project, "tmp/rawfeed-update-backup-*/changes.json")).fetch(0)
+    expect(JSON.parse(File.read(manifest))).to contain_exactly(described_class::VERSION_FILE, "lib/feature.rb")
+  end
+
   it "reports conflicts without applying a non-conflicting config update" do
     update = prepare
     write(@old, "lib/feature.rb", "feature = :base\n")
