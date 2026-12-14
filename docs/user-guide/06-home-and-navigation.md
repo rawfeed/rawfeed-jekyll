@@ -279,3 +279,5 @@ remove or hide it. You can keep your own text in `message` and `copyright`.
 - [Configuration](03-configuration.md): the other `_data/screen` files.
 - [Appearance](08-appearance.md): colours, fonts and the light and dark themes.
 - [Blog](07-blog.md): the blog entries in the menu, search and tags.
+
+The `pub` link in the site navigation opens the public files index in a new browser tab. It is shown when the site has files in `pub/`.
