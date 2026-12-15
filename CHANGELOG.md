@@ -1,6 +1,16 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v2.0.4] - 2026-12-15
+
+### Miscellaneous
+
+- Merge branch 'main' of github:rawfeed/rawfeed-jekyll ([`71f4963`](https://github.com/rawfeed/rawfeed-jekyll/commit/71f4963c1c995e4ea51cac1c03506e7d03e80264))
+
+### Styling
+
+- Add spacing before external link icon ([`7d32d32`](https://github.com/rawfeed/rawfeed-jekyll/commit/7d32d322c84713bfc48ea02ee0f2e53637ee0aab))
+
 ## [v2.0.3] - 2026-12-15
 
 ### Bug Fixes
