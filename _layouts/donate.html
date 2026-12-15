@@ -37,11 +37,11 @@ layout: default
                 <div class="row">
                   <div class="col">
                     <a
-                      class="fw-bold donation__btn"
+                      class="text-link"
                       href="{{ service.address }}"
                       target="_blank"
                       rel="noopener">
-                      Open
+                      {{ donate.open_button.text | default: 'Open' | escape }}
                     </a>
                   </div>
                 </div>

@@ -41,7 +41,14 @@
                           <span class="section-item__title">{{ item.key }}:&nbsp;</span>
                         {%- endif -%}
                         {%- if item.link -%}
-                          <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.value }}</a>
+                          {%- assign href = item.link | strip -%}
+                          {%- if href contains '@' -%}
+                            {%- unless href contains ':' or href contains '/' or href contains ' ' -%}
+                              {%- assign href = href | prepend: 'mailto:' -%}
+                            {%- endunless -%}
+                          {%- endif -%}
+                          {%- assign scheme = href | slice: 0, 7 | downcase -%}
+                          <a href="{{ href | escape }}"{% unless scheme == 'mailto:' %} target="_blank" rel="noopener noreferrer"{% endunless %}>{{ item.value }}</a>
                         {%- else -%}
                           {{ item.value }}
                         {%- endif -%}

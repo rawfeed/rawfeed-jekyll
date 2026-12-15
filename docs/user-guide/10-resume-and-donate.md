@@ -186,3 +186,11 @@ logo files.
 ### Classes for contact items and skill groups
 
 In `_data/screen/resume.yml`, each object in `sidebar.contact.items` and `sidebar.skills.section` accepts an optional `classes` string. The theme adds its space-separated CSS classes to that contact row or skills group. For example, set `classes: 'mb-4'` to add bottom margin. Leave it empty or omit it to use the default styling.
+
+### Email links in contact details
+
+In `_data/screen/resume.yml`, a bare email address in `sidebar.contact.items[].link` is converted to a `mailto:` link. Regular URLs continue to open as external links.
+
+### Donation link label
+
+Add `donate.open_button.text` in `_data/screen/donate.yml` to customize the label for donation service links. It defaults to `Open` when omitted. The copy button label remains controlled by `donate.copy_button.text`.
