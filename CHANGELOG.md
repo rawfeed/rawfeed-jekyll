@@ -1,6 +1,13 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v2.0.8] - 2026-12-15
+
+### Miscellaneous
+
+- Merge branch 'main' of github:rawfeed/rawfeed-jekyll ([`a6e4322`](https://github.com/rawfeed/rawfeed-jekyll/commit/a6e432271f78896d50ce7ebdf8eff0a7357c3316))
+- Fix terminal and contact link colors ([`5caff57`](https://github.com/rawfeed/rawfeed-jekyll/commit/5caff57f1455afc2d738dc0092c1c91b45903107))
+
 ## [v2.0.7] - 2026-12-15
 
 ### Miscellaneous
