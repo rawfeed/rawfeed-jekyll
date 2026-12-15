@@ -1,6 +1,16 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v2.0.5] - 2026-12-15
+
+### Features
+
+- Move donation intro into centered Markdown ([`5a8e220`](https://github.com/rawfeed/rawfeed-jekyll/commit/5a8e2205f5995bfb8e3b4bc9bc7a9a56c8875ba6))
+
+### Miscellaneous
+
+- Merge branch 'main' of github:rawfeed/rawfeed-jekyll ([`73e2220`](https://github.com/rawfeed/rawfeed-jekyll/commit/73e2220dc04a47ae9e0cb0bc7eda512602979185))
+
 ## [v2.0.4] - 2026-12-15
 
 ### Miscellaneous
