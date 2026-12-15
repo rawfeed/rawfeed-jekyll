@@ -1,6 +1,14 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v2.0.6] - 2026-12-15
+
+### Miscellaneous
+
+- Merge branch 'main' of github:rawfeed/rawfeed-jekyll ([`ab54d2f`](https://github.com/rawfeed/rawfeed-jekyll/commit/ab54d2f67131c4f543ca7b5b5ac381fb4d7518be))
+- Document resume item classes ([`27eefae`](https://github.com/rawfeed/rawfeed-jekyll/commit/27eefae803706950ee6fb6161b545a1cbebc342c))
+- Add per-item resume classes ([`fc8f847`](https://github.com/rawfeed/rawfeed-jekyll/commit/fc8f847b3e2c577eecbbaa61fcf9159600679c19))
+
 ## [v2.0.5] - 2026-12-15
 
 ### Features
