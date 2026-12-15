@@ -36,7 +36,7 @@
                   <section class="section resume-contact">
                     <h2 class="section-title">{{ resume.sidebar.contact.caption }}</h2>
                     {%- for item in resume.sidebar.contact.items -%}
-                      <div class="section-item">
+                      <div class="section-item{% assign classes = item.classes | strip %}{% unless classes == empty %} {{ classes | escape }}{% endunless %}">
                         {%- if item.key -%}
                           <span class="section-item__title">{{ item.key }}:&nbsp;</span>
                         {%- endif -%}
@@ -93,7 +93,7 @@
                   <section class="section skills">
                     <h2 class="section-title">{{ resume.sidebar.skills.caption }}</h2>
                     {%- for item in resume.sidebar.skills.section -%}
-                      <div class="section-item">
+                      <div class="section-item{% assign classes = item.classes | strip %}{% unless classes == empty %} {{ classes | escape }}{% endunless %}">
                         <div class="group">
                           {{ item.group }}:</div>
                         <div class="tools">
