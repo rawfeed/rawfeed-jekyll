@@ -182,3 +182,7 @@ logo files.
 - [Appearance](08-appearance.md) for colors and fonts that also apply to these pages.
 - [SEO, security and analytics](11-seo-security-analytics.md) for the external domains that embeds may need.
 - [Troubleshooting](14-troubleshooting.md) for the warning that the resume shows.
+
+### Classes for contact items and skill groups
+
+In `_data/screen/resume.yml`, each object in `sidebar.contact.items` and `sidebar.skills.section` accepts an optional `classes` string. The theme adds its space-separated CSS classes to that contact row or skills group. For example, set `classes: 'mb-4'` to add bottom margin. Leave it empty or omit it to use the default styling.
