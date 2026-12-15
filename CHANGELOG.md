@@ -1,6 +1,12 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v2.0.3] - 2026-12-15
+
+### Bug Fixes
+
+- Document and test Jekyll site updates ([`5d2ba84`](https://github.com/rawfeed/rawfeed-jekyll/commit/5d2ba84ad52a65c63a0b1979b295e9083d5f1a51))
+
 ## [v2.0.2] - 2026-12-14
 
 ### Bug Fixes
