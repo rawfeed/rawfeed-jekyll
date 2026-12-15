@@ -1,8 +1,6 @@
 # section: [donate]
 # Tip: use svg images for better quality (https://www.iconpacks.net)
 donate:
-  title: "Support the Project"
-  description: "If this project helps you, consider supporting it"
   input:
     label:
       key: Chave

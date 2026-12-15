@@ -106,9 +106,10 @@ overwriting the file.
 Each command also works as `bundle exec rawfeed restore:<name>`. A restored page has `published: false`, so set it
 to `true` to show it again.
 
-`restore:resume` does not change `_data/screen/resume.yml`, so your resume content is kept. The donate and
-contact pages read their content from `_data/screen/` as well (see [Resume and donate](10-resume-and-donate.md)
-and [Contact form](09-contact-form.md)).
+`restore:resume` does not change `_data/screen/resume.yml`, so your resume content is kept. The donate page's
+heading and introductory text are in `_pages/donate.md`; its methods and form labels are in
+`_data/screen/donate.yml`. Contact form settings are in `_data/screen/contact.yml`. See [Resume and donate](10-resume-and-donate.md)
+and [Contact form](09-contact-form.md).
 
 ## Back up your site
 

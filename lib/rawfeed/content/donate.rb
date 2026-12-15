@@ -39,7 +39,11 @@ module Rawfeed
         file.puts("permalink: /donate/")
         file.puts("---")
         file.puts("")
-        file.puts "<!-- Implement your catchy text here. -->"
+        file.puts "# Support the Project"
+        file.puts ""
+        file.puts "If this project helps you, consider supporting it."
+        file.puts ""
+        file.puts "Every contribution helps me to continue my work."
       end
 
       puts "[*] Restore donate #{filepath} successfully!".green

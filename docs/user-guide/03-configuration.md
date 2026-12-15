@@ -105,7 +105,7 @@ Each file controls one screen or part of the site. The keys are in the file itse
 | `footer.yml`          | `footer`        | Footer message, copyright line, "back to top" button, licenses link and the optional analytics consent banner | [Home and navigation](06-home-and-navigation.md)            |
 | `blog.yml`            | `blog`          | Blog texts, search, pagination labels, reading time, related posts, comments, archive and categories pages, alert titles, copy button label | [Blog](07-blog.md)                                         |
 | `contact.yml`         | `contact`       | Contact form placeholders, messages, button text and captcha messages            | [Contact form](09-contact-form.md)                         |
-| `donate.yml`          | `donate`        | Donation page title, text, and the list of payment services                      | [Resume and donate](10-resume-and-donate.md)               |
+| `donate.yml`          | `donate`        | Donation method list, form labels and copy button text                            | [Resume and donate](10-resume-and-donate.md)               |
 | `resume.yml`          | none            | Resume data: name, photo, contact, sections and print button                     | [Resume and donate](10-resume-and-donate.md)               |
 | `maintenance.yml`     | `maintenance`   | Maintenance mode (replaces every page with a maintenance screen)                 | [SEO, security and analytics](11-seo-security-analytics.md) |
 | `page.yml`            | `page`          | Table of contents title, "updated on" text and the 404 error page                | [SEO, security and analytics](11-seo-security-analytics.md) |

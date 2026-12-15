@@ -104,19 +104,21 @@ bundle exec rawfeed restore:donate
 
 The restore writes `published: false`. Set it back to `true`.
 
+The centered heading and introductory description at the top of the page are Markdown content in `_pages/donate.md`. Edit that file to change them. `_data/screen/donate.yml` contains the donation method list and the interface labels.
+
 ### donate.yml keys
 
 The page is configured in `_data/screen/donate.yml`:
 
 | Key | Purpose |
 |---|---|
-| `donate.title` | Page heading. |
-| `donate.description` | Text under the heading. |
 | `donate.input.label.key` | Label of the read-only field for Pix keys (default `Chave`). |
 | `donate.input.label.address` | Label of the read-only field for other addresses (default `Address`). |
 | `donate.copy_button.text` | Text of the copy button (default `Copy`). |
 | `donate.copy_button.clicked` | Text shown after a successful copy (default `Copied!`). |
 | `donate.services` | The list of donation methods. |
+
+Each method's `description` remains a field in `donate.services` and is rendered as Markdown under that method's name.
 
 ### Services
 

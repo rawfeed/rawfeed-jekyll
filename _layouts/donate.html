@@ -5,19 +5,8 @@ layout: default
 
 <div id="donation" class="donation py-5{% if default.background_focus %} background_focus{% endif %}{% if default.rounding %} rounding{% endif %}">
   <div class="container">
-    {%- if donate.title or donate.description -%}
-      <div class="row justify-content-center mb-5">
-        <div class="col-lg-8 text-center">
-          <h1 class="display-5 fw-bold mb-3 donation__title">{{ donate.title }}</h1>
-          <p class="mb-0 donation__description">
-            {{ donate.description }}
-          </p>
-        </div>
-      </div>
-    {%- endif -%}
-
     <div class="row mt-5">
-      <div class="col donation__content markdown-content">
+      <div class="col donation__content markdown-content text-center">
         {{ content }}
       </div>
     </div>
