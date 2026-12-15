@@ -1,6 +1,13 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [v2.0.7] - 2026-12-15
+
+### Miscellaneous
+
+- Merge branch 'main' of github:rawfeed/rawfeed-jekyll ([`81e8a8c`](https://github.com/rawfeed/rawfeed-jekyll/commit/81e8a8cc11eb4215bcd208b50086c083d3585fcf))
+- Fix resume and link styling bugs ([`37ea48f`](https://github.com/rawfeed/rawfeed-jekyll/commit/37ea48f56b9676f2f38ff8bcaec1b98593000507))
+
 ## [v2.0.6] - 2026-12-15
 
 ### Miscellaneous
