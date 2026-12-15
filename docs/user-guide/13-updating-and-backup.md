@@ -5,17 +5,40 @@ defaults, how to restore the default pages, and how to create a backup of your s
 
 ## Update the theme
 
-Run `npm run update` from the site root to install the latest stable GitHub release. It also works as `bundle exec rawfeed update`. The updater handles a Jekyll checkout and a site that uses the `rawfeed` gem. For a gem-based site, it updates the literal `rawfeed` version in `Gemfile` and resolves the bundle.
+Update from the site root in this order:
 
-Preview the planned changes with `npm run update -- --dry-run`. The checkout updater handles project runtime files and configuration, while excluding documentation, specs, and Rake tasks. Configuration updates add newly introduced keys while retaining local values and keys removed by the site owner. Code edits are merged where possible. Conflicts in managed project files stop the update before source files are applied. A successful update keeps a backup under `tmp/rawfeed-update-backup-*`, including a `changes.json` manifest of changed paths.
+1. Back up your site. For the starter, run `npm run backup`. For a site created from the gem, run `bundle exec rawfeed backup`. The archive is saved in `tmp/backup-<timestamp>.zip` by default.
+2. Read the [release notes](https://github.com/rawfeed/rawfeed-jekyll/releases), then preview the changes with `npm run update -- --dry-run`. A gem-based site can use `bundle exec rawfeed update --dry-run`.
+3. Apply the update with `npm run update` or `bundle exec rawfeed update`.
+4. Build with `npm run build` or `bundle exec rawfeed build`, then start the site with `npm run serve` or `bundle exec rawfeed serve` and inspect it.
 
-A Jekyll checkout can run `npm run update` directly. To use `bundle exec rawfeed update`, configure the development bundle with `RAWFEED_DEV_PATH` pointing to the checkout. A gem-based site uses the npm command or `bundle exec rawfeed update` with its installed bundle. If an older updater stops on a conflict in documentation or specs, extract the corrected release to a separate directory and run its updater against the existing site. Pass `--base` only when the installed-version archive is unavailable, using a pristine copy of that version:
+In Docker mode, start the service with `docker compose up -d`, then run the same commands through `docker compose exec jekyll`. For example, use `docker compose exec jekyll npm run update -- --dry-run` to preview and `docker compose exec jekyll npm run update` to apply. For a one-off container, run `docker compose run --rm jekyll sh -lc 'bundle install && npm run update -- --dry-run'`, then repeat with `npm run update` to apply.
+
+The updater compares the installed version, the latest stable release and your local files. It adds new configuration keys while keeping your values. A checkout update excludes documentation, specs and Rake tasks. If the preview reports a conflict, it stops before applying changes. Review the listed local edits and resolve them before retrying. The updater also saves changed files under `tmp/rawfeed-update-backup-*` with a `changes.json` list. The separate ZIP backup from step 1 remains in `tmp/backup-<timestamp>.zip`.
+
+### Repair the updater
+
+The installer pins a Jekyll starter snapshot and a `rawfeed-jekyll` release at version 2.0.1 or newer. It adds the `npm run update` script to new sites. If an existing gem-based site has a `Gemfile.lock` resolving `rawfeed` 2.0.1 or newer but lacks the script, run the repair from the site root:
+
+```sh
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --repair-updater
+```
+
+The site path is optional and defaults to the current directory. For a Docker site, add `--docker` before `--repair-updater`. The repair adds the npm script only when it is missing and the lockfile has a supported gem version. It also repairs the original updater in a v2.0.1 theme checkout. It is safe to repeat and leaves customized or unsupported checkout updaters unchanged.
+
+For a gem older than 2.0.1, use the standalone updater from a rawfeed-jekyll v2.0.2 checkout. Run it with Ruby and point it at the existing site:
 
 ```sh
 ruby lib/rawfeed/command/update.rb --project /path/to/site
 ```
 
-Pass `--base /path/to/clean-installed-version` only when the installed-version archive is unavailable. It must point to a pristine copy of the installed version. For gem-based sites, the updater stops if the `Gemfile` does not contain exactly one literal `rawfeed` version declaration.
+For a Docker site, mount the v2.0.2 checkout into a one-off container and set the project path to `/site`:
+
+```sh
+docker compose run --rm -v /path/to/rawfeed-jekyll-v2.0.2:/updater jekyll ruby /updater/lib/rawfeed/command/update.rb --project /site
+```
+
+If the updater reports a conflict, review the listed files and resolve local edits before retrying. If it cannot download the installed-version archive, pass `--base /path/to/clean-installed-version` to the standalone command. That directory must be a pristine copy of the installed version. For a gem-based site, the updater also requires one literal `rawfeed` version declaration in `Gemfile`.
 
 ## Check the release notes
 

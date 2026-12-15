@@ -33,10 +33,10 @@ sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)"
 
 The installer asks whether to run the site locally or with Docker, then asks for the destination directory. The default is `my-site`. It checks the selected mode's requirements, creates the site without the starter repository's Git history, and installs dependencies. The destination must not already exist.
 
-The installer downloads a tag archive from `rawfeed-jekyll-starter` with `curl` and extracts it with `tar`. That repository currently has no version tags, so installation will work after a tag is created. Once tags are available, the installer uses `jq` by default to select the highest numeric stable `x.y.z` tag. To pin a version and skip that lookup, pass `-v 1.0.1` or `-v v1.0.1`. The installer downloads the canonical `v1.0.1` tag. To choose the mode without a prompt, pass `--local` or `--docker`. You can also pass a destination without a mode and choose the mode interactively:
+The installer extracts a pinned snapshot of `rawfeed-jekyll-starter` and installs a tagged `rawfeed-jekyll` release. It pins the gem version in the project, which must be 2.0.1 or newer, and adds the `npm run update` script. By default, the installer uses `jq` to select the highest numeric stable `x.y.z` release. To pin a version and skip that lookup, pass `-v 2.0.1` or `-v v2.0.1`. The installer uses the canonical `v2.0.1` tag. To choose the mode without a prompt, pass `--local` or `--docker`. You can also pass a destination without a mode and choose the mode interactively:
 
 ```sh
-sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --local -v 1.0.1 my-site
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-jekyll.sh)" -- --local -v 2.0.1 my-site
 ```
 
 When the installer finishes, enter the project directory and run the command for the selected mode:
@@ -47,6 +47,8 @@ npm run serve
 ```
 
 For Docker mode, run `docker compose up` instead of `npm run serve`. The site is available at `http://localhost:4000`.
+
+For update and backup instructions, see [Updating and backup](13-updating-and-backup.md).
 
 ## Option 4: Alternative with the `rawfeed` gem
 

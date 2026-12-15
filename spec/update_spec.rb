@@ -56,6 +56,9 @@ RSpec.describe Rawfeed::Update do
   it "ignores release documentation and development files while applying a code update" do
     update = prepare
     guide = "docs/user-guide/02-commands.md"
+    write(@old, guide, "Previous guide")
+    write(@old, "spec/release_spec.rb", "# Previous spec")
+    write(@old, "Rakefile", "# Previous tasks")
     write(@project, guide, "Local guide")
     write(@release, guide, "Release guide")
     write(@release, "spec/release_spec.rb", "# Release spec")
