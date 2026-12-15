@@ -58,10 +58,11 @@
   cursor: text;
 
   a {
-    color: var(--primary-color);
+    $link-color: #AADF94;
+    color: $link-color;
 
     &:hover {
-      background: var(--primary-color);
+      background: $link-color;
       color: var(--terminal-bg-color);
     }
   }

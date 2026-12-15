@@ -35,7 +35,7 @@
     }
   }
 
-  button {
+  button:not(.text-link) {
     @extend %button;
   }
 }
